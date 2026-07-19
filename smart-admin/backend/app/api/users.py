@@ -1,6 +1,6 @@
 """User management API routes."""
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..database import get_db
@@ -41,3 +41,14 @@ async def unlock_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db),
                                user=Depends(get_current_user)):
     await user_service.unlock_user(db, user_id)
     return ApiResponse()
+
+
+@router.delete("/{user_id}")
+async def delete_user_endpoint(user_id: int, db: AsyncSession = Depends(get_db),
+                               user=Depends(get_current_user)):
+    """Delete a user. Rejects self-deletion and users who created other users."""
+    try:
+        await user_service.delete_user(db, user_id, user.id)
+        return ApiResponse()
+    except ValueError as e:
+        return ApiResponse(code=400, message=str(e))

@@ -1,20 +1,3 @@
-<template>
-  <div class="page"><el-card><template #header><span>{{ $t('menu.inspectionReport') }}</span></template>
-    <el-table :data="list" border v-loading="loading">
-      <el-table-column prop="report_name" :label="$t('report.reportNo')" />
-      <el-table-column prop="detect_time" :label="$t('report.detectTime')" width="180" />
-      <el-table-column prop="total_score" :label="$t('report.totalScore')" width="120" />
-      <el-table-column :label="$t('common.operation')" width="120"><template #default="{row}"><el-button text @click="$router.push(`/report/${row.reportver_id}`)">{{ $t('common.edit') }}</el-button></template></el-table-column>
-    </el-table>
-    <el-pagination :total="total" v-model:current-page="page" :page-size="pageSize" layout="total,prev,pager,next" @change="fetchList" />
-  </el-card></div>
-</template>
-
-<script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import api from '@/api/client';
-const list=ref<any[]>([]);const total=ref(0);const page=ref(1);const pageSize=ref(10);const loading=ref(false);
-async function fetchList(){loading.value=true;const r=await api.get('/reports',{params:{page:page.value,page_size:pageSize.value}});list.value=r.data.records;total.value=r.data.total;loading.value=false;}
-onMounted(fetchList);
-</script>
-<style scoped>.page{padding:20px}</style>
+<template><div class="page"><h2 class="page-title">{{ $t('menu.inspectionReport') }}</h2><div class="card"><el-table :data="list" v-loading="loading" stripe><el-table-column prop="report_name" :label="$t('report.reportNo')" /><el-table-column prop="order_no" :label="$t('report.totalScore')" width="120" /><el-table-column :label="$t('common.operation')" width="100"><template #default><el-button text type="primary" size="small">{{ $t('common.edit') }}</el-button></template></el-table-column></el-table><div class="pager"><el-pagination :total="total" v-model:current-page="page" :page-size="pageSize" layout="total,prev,pager,next" @change="fetchList" background /></div></div></div></template>
+<script setup lang="ts">import {ref,onMounted} from 'vue';import api from '@/api/client';const list=ref<any[]>([]);const total=ref(0);const page=ref(1);const pageSize=ref(10);const loading=ref(false);async function fetchList(){loading.value=true;const r=await api.get('/reports',{params:{page:page.value,page_size:pageSize.value}});list.value=r.data.records;total.value=r.data.total;loading.value=false;}onMounted(fetchList);</script>
+<style scoped>.page{max-width:1400px}.page-title{font-size:22px;font-weight:600;color:#1e293b;margin-bottom:20px}.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}.pager{margin-top:16px;display:flex;justify-content:flex-end}</style>

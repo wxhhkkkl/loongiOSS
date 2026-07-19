@@ -6,8 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .api import auth, dashboard, devices, menus, organizations, reports, roles, users
-from .config import settings
+from .database import async_session
 from .i18n import get_message
+from .services.organization_service import seed_root_org
 
 # Structured logging
 structlog.configure(
@@ -34,7 +35,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -67,6 +68,30 @@ async def unauthorized_handler(request: Request, exc: Exception):
 async def forbidden_handler(request: Request, exc: Exception):
     lang = request.headers.get("Accept-Language", "zh-CN")
     return JSONResponse(status_code=403, content={"code": 403, "message": get_message("common.forbidden", lang), "data": None})
+
+
+@app.exception_handler(500)
+async def internal_error_handler(request: Request, exc: Exception):
+    import traceback
+    traceback.print_exc()
+    return JSONResponse(status_code=500, content={"code": 500, "message": str(exc), "data": None})
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    import traceback
+    print(f"\n{'='*60}")
+    print(f"UNHANDLED ERROR: {request.method} {request.url.path}")
+    traceback.print_exc()
+    print(f"{'='*60}\n")
+    return JSONResponse(status_code=500, content={"code": 500, "message": str(exc), "data": None})
+
+
+@app.on_event("startup")
+async def startup_event():
+    """Ensure root organization exists on application startup."""
+    async with async_session() as db:
+        await seed_root_org(db)
 
 
 @app.get("/api/v1/health")

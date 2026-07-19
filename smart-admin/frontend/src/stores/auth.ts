@@ -22,7 +22,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = res.data.token;
     localStorage.setItem('token', res.data.token);
     user.value = res.data.user;
-    roles.value = res.data.roles?.map((r: any) => r.roleCode) || [];
+    await fetchUserInfo();
     return res.data;
   }
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="neReportver">
+	<select id="getNeReportList" parameterType="map" resultType="map">
+      	select nr.*
+		from ne_reportver nr
+		Where 1=1
+		<if test="report_name != null and report_name != ''">
+				AND nr.report_name LIKE '%${report_name}%'
+		 </if>
+		<if test="reportver_id != null and reportver_id != ''">
+				AND nr.reportver_id=#{reportver_id}
+		 </if>
+		
+		 ORDER BY nr.order_no DESC
+	</select>
+</mapper> 
+

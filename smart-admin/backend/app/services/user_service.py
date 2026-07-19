@@ -1,0 +1,60 @@
+"""User service — CRUD with org and role assignment."""
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from ..models.new.sa_junctions import SAUserOrg, SAUserRole
+from ..models.new.sa_user import SAUser
+from ..security.password import hash_password
+
+
+async def list_users(db: AsyncSession, page=1, page_size=10, keyword="", org_id: int = None):
+    base = select(SAUser)
+    if keyword:
+        base = base.where(SAUser.username.contains(keyword) | SAUser.real_name.contains(keyword))
+    total = (await db.execute(select(func.count()).select_from(base.subquery()))).scalar() or 0
+    result = await db.execute(base.offset((page - 1) * page_size).limit(page_size))
+    return {"records": result.scalars().all(), "total": total, "page": page, "page_size": page_size}
+
+
+async def create_user(db: AsyncSession, data, created_by: int):
+    existing = (await db.execute(select(SAUser).where(SAUser.username == data.username))).scalar_one_or_none()
+    if existing:
+        raise ValueError("user.exists")
+    user = SAUser(
+        username=data.username, password=hash_password(data.password),
+        real_name=data.real_name, lang_pref=data.lang_pref, created_by=created_by,
+    )
+    db.add(user)
+    await db.flush()
+    for org_id in data.org_ids:
+        db.add(SAUserOrg(user_id=user.id, org_id=org_id))
+    for role_id in data.role_ids:
+        db.add(SAUserRole(user_id=user.id, role_id=role_id))
+    await db.commit()
+    return user
+
+
+async def update_user(db: AsyncSession, user_id: int, data):
+    user = (await db.execute(select(SAUser).where(SAUser.id == user_id))).scalar_one()
+    if data.real_name is not None:
+        user.real_name = data.real_name
+    if data.status is not None:
+        user.status = data.status
+    if data.org_ids is not None:
+        old = (await db.execute(select(SAUserOrg).where(SAUserOrg.user_id == user_id))).scalars().all()
+        for o in old: await db.delete(o)
+        for org_id in data.org_ids: db.add(SAUserOrg(user_id=user.id, org_id=org_id))
+    if data.role_ids is not None:
+        old = (await db.execute(select(SAUserRole).where(SAUserRole.user_id == user_id))).scalars().all()
+        for o in old: await db.delete(o)
+        for role_id in data.role_ids: db.add(SAUserRole(user_id=user.id, role_id=role_id))
+    await db.commit()
+    return user
+
+
+async def unlock_user(db: AsyncSession, user_id: int):
+    user = (await db.execute(select(SAUser).where(SAUser.id == user_id))).scalar_one()
+    user.login_fail_count = 0
+    user.locked_until = None
+    await db.commit()

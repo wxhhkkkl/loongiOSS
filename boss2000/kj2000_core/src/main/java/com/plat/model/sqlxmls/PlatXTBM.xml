@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="platXTBM">
+ 
+ 	
+	<!-- 搜索总条数 -->
+	<select id="findCnt" parameterType="PlatXTBM" resultType="int">
+			SELECT count(1) 
+				FROM `xtbm` c
+				<where>
+					<if test="groupId != null and groupId != ''">
+					    	AND c.group_id = #{groupId}
+				    </if>
+				</where> 
+		        <if test="valid != null">
+		          AND c.isvalid =  #{valid}  
+		        </if>
+	</select>
+ 
+ 	<select id="find" parameterType="PlatXTBM" resultType="PlatXTBM"> 
+	     SELECT xtbm_id as xtbmId,id,name,pid,group_id as groupId,order_no as orderNo,isvalid as valid,remark FROM `xtbm` c
+	    <where>
+			<if test="groupId != null and groupId != ''">
+			    	AND c.group_id = #{groupId}
+		    </if>
+			<if test="xtbmId != null and xtbmId != ''">
+			    	AND c.xtbm_id = #{xtbmId}
+		    </if>
+		    <if test="pid != null and pid != ''">
+			    	AND c.pid = #{pid}
+		    </if>
+	        <if test="valid != null">
+	          AND c.isvalid =  #{valid}  
+	        </if>
+	    </where>
+	    ORDER BY order_no
+	</select>
+	
+	
+	<select id="findById" parameterType="String" resultType="PlatXTBM">
+	   SELECT  xtbm_id as xtbmId,id,name,pid,group_id as groupId,order_no as orderNo,isvalid as valid,remark 
+	       FROM `xtbm` WHERE xtbm_id = #{xtbmId}
+	</select>
+	
+ 
+	<insert id="save" parameterType="PlatXTBM" >
+	    INSERT INTO xtbm(xtbm_id,id,name,pid,group_id,order_no,isvalid,remark) 
+	    VALUES(#{xtbmId},#{id},#{name},#{pid},#{groupId},#{orderNo},#{valid},#{remark})
+	</insert>
+	
+	<update id="update" parameterType="PlatUser" >
+	     UPDATE xtbm 
+	     <set>
+	     <if test="xtbmId !='' and xtbmId != null">xtbm_id = #{xtbmId},</if>
+	     <if test="id != null">id = #{id},</if>
+	     <if test="name !='' and name != null"> name = #{name},</if>
+	     <if test="pid != null">pid = #{pid},</if>
+	     <if test="orderNo != null">order_no = #{orderNo},</if>
+	     <if test="valid != null">isvalid = #{valid},</if>
+	     <if test="remark !='' and remark != null">remark = #{remark}</if>
+	     </set>
+	     WHERE xtbm_id = #{xtbmId}
+	</update>
+	
+	<delete id="delete" parameterType="java.util.List">
+	    DELETE FROM xtbm WHERE xtbm_id IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+ 
+ 
+<!-- 以下 -->
+	<!-- 查所有大场景的id和name -->
+    <select id="getBigScene" resultType="map" >
+		select id ,name from xtbm where group_id = 'SCENE1' order by id 
+	</select>
+ 	<!-- 当前数据的最大id -->
+    <select id="getMaxIdByGroupId" parameterType="string" resultType="int" >
+		select max(id) from xtbm  where group_id = #{group_id}
+	</select>
+<!-- 字典列表 -->
+    <select id="getDicList" parameterType="PlatXTBM" resultType="map">
+		select 
+			xtbm_id,id as sign,name,pid,group_id,order_no,isvalid,remark 
+		from xtbm 
+		where 
+			group_id not like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="groupId!=null and groupId!=''">and group_id LIKE '%${groupId}%'</if>
+	</select>
+	<!-- 字典数据总数 -->
+	<select id="getTotalCount" parameterType="PlatXTBM" resultType="int">
+		select 
+			count(1) 
+		from 
+			xtbm
+		where group_id not like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="xtbmId!=null and xtbmId!=''">and xtbm_id LIKE '%${xtbmId}%'</if>
+			<if test="groupId!=null and groupId!=''">and group_id LIKE '%${groupId}%'</if>
+	</select> 
+
+<!-- 场景列表 -->
+	<select id="getSceneList" parameterType="PlatXTBM" resultType="map">
+		select 
+			x1.xtbm_id, x1.id as sign, x1.name, x1.pid, x1.group_id, x1.order_no, x1.isvalid, x1.remark, x2.name as pname
+		from 
+			xtbm x1 
+		left join (select xtbm_id, id as sign, name, pid, group_id, order_no, isvalid, remark, name as pname from xtbm where group_id = 'SCENE1') x2 
+		on x1.pid = x2.sign
+		where x1.group_id like '%SCENE%'
+			<if test="name!=null and name!=''">and x1.name LIKE '%${name}%'</if>
+			<if test="xtbmId!=null and xtbmId!=''">and x1.xtbm_id LIKE '%${xtbmId}%'</if>
+		group by x1.xtbm_id 
+		order by x1.pid
+	</select>
+	<!-- 场景数据总数 -->
+	<select id="getSceneTotalCount" parameterType="PlatXTBM" resultType="int">
+		select 
+			count(1) 
+		from 
+			xtbm
+		where group_id like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="xtbmId!=null and xtbmId!=''">and xtbm_id LIKE '%${xtbmId}%'</if>
+	</select>
+	<!-- 场景/字典删除 -->
+	<delete id="delFather" parameterType="map">
+	    delete from xtbm where xtbm_id=#{xtbm_id}
+	</delete>
+	<delete id="delSon" parameterType="String">
+	    delete from xtbm where pid=#{id}
+	</delete>
+	
+	
+	
+	<!-- 场景新增 -->
+	<insert id="saveScene" parameterType="map">
+	 	insert into xtbm(xtbm_id,id,name,pid,group_id,order_no,isvalid,remark)
+		values(#{xtbm_id},#{id},#{name},#{pid},#{group_id},#{order_no},#{isvalid},#{remark})
+	</insert>
+	
+	
+	
+	<!-- 获得Ne表中所有得一级场景 -->
+	<select id="getNeScene1List" resultType="String">
+		select scene1_id from ne where scene1_id is not null GROUP BY scene1_id
+	</select>
+	<!-- 获得Ne表中所有得二级场景 -->
+	<select id="getNeScene2List" resultType="String">
+		select scene2_id from ne where scene2_id is not null GROUP BY scene2_id
+	</select>
+	<!-- 场景：根据上级pid查询 -->
+	<select id="findByPid" parameterType="String"  resultType="PlatXTBM">  
+        SELECT  xtbm_id as xtbmId,id,name,pid,group_id as groupId,order_no as orderNo,isvalid as valid,remark  FROM xtbm WHERE pid = #{pid}  
+    </select> 
+	
+	
+	<update id="upDic" parameterType="PlatXTBM" >
+	     UPDATE xtbm 
+	     <set>
+	     <if test="xtbmId !='' and xtbmId != null">xtbm_id = #{xtbmId},</if>
+	     <if test="id != null">id = #{id},</if>
+	     <if test="name !='' and name != null"> name = #{name},</if>
+	     <if test="pid != null">pid = #{pid},</if>
+	     <if test="orderNo != null">order_no = #{orderNo},</if>
+	     <if test="valid != null">isvalid = #{valid},</if>
+	     <if test="remark !='' and remark != null">remark = #{remark}</if>
+	     </set>
+	     WHERE xtbm_id = #{xtbmId}
+	</update>
+	
+</mapper> 

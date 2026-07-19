@@ -1,0 +1,51 @@
+package com.plat.dao;
+
+import java.util.List;
+import java.util.Map;
+
+public interface IProfitDao {
+    public List<Map<String,Object>> findFeeSplitRule(Map<String,String> map);
+    public Integer findFeeSplitRuleCnt(Map<String,String> map);
+    public Integer insertFeeSplitRule(Map<String,String> map);
+    public Integer checkRuleUserOrNot(Map<String,String> map);
+    public Integer updateFeeSplitRule(Map<String,String> map);
+    public Integer delRuleById(Map<String,String> map);
+    public Integer switchStatus(Map<String,String> map);
+    public List<Map<String,Object>> findNeAndRule(Map<String,String> map);
+    public Integer findNeAndRuleCnt(Map<String,String> map);
+    public List<Map<String,Object>> findRuleByCompany(Map<String,String> map);
+    public Integer delAlterNeRule(Map<String,String> map);
+    public Integer setRuleForNe(Map<String,String> map);
+    public Map<String,Object> findRuleById(Map<String,String> map);
+    public List<Map<String,Object>> findRuleByNeId(Map<String,String> map);
+    public List<Map<String,Object>> findAllCheckData(Map<String,String> map);
+    public List<Map<String,Object>> findFeePayOrder(Map<String,String> map);
+    public Integer findFeePayOrderCnt(Map<String,String> map);
+    public List<Map<String,Object>> findFeePayOrderRefund(Map<String,String> map);
+    public Integer findFeePayOrderRefundCnt(Map<String,String> map);
+    public Map<String, Object> findFeePayOrderSum(Map<String,String> map);
+    public Map<String, Object> findFeePayOrderRefundSum(Map<String,String> map);
+    public List<Map<String,Object>> findLastSettleTime(Map<String,String> map);
+    public void addAccount(Map<String,Object> map);
+    public Integer accountOrder(Map<String,String> map);
+    public Integer accountRefund(Map<String,String> map);
+    public List<Map<String,Object>> findHisAccount(Map<String,String> map);
+    public Integer findHisAccountCnt(Map<String,String> map);
+    public Integer delAccountById(Map<String,String> map);
+    public Integer clearAccountForPayOrder(Map<String,String> map);
+    public Integer clearAccountForRefund(Map<String,String> map);
+    public Map<String,Object> checkLastAccount(Map<String,String> map);
+    public Integer deleteAllFeeNeByNeId(Map<String,String> map);
+    public Integer delFeeReverse(Map<String,String> map);
+    public List<Map<String,Object>> findNeRuleDetail(Map<String,String> map);
+    public Integer findNeRuleDetailCnt(Map<String,String> map);
+	public Integer updEnableStatus(Map<String, String> map);
+	public Integer delBannerById(Map<String, String> map);
+	public Integer delBannerResById(Map<String, String> map);
+	public Integer delrBannerResById(Map<String, String> map);
+	public Integer updGoodsEnableStatus(Map<String, String> map);
+	public Integer delGoodsById(Map<String, String> map);
+	public Integer delGoodsResById(Map<String, String> map);
+	public Integer delrGoodsResById(Map<String, String> map);
+	public String findFeePayOrderPriceSum(Map<String, String> searhmap);
+}

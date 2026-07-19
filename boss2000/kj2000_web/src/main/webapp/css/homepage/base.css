@@ -1,0 +1,55 @@
+* {
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-size: 14px;
+}
+
+li {
+	list-style: none
+}
+
+a {
+	text-decoration: none;
+	color: #000
+}
+
+img {
+	border: none;
+	width: 100%;
+}
+
+.fl {
+	float: left
+}
+
+.fr {
+	float: right
+}
+
+.clearfix:after {
+	content: "";
+	display: block;
+	clear: both;
+	height: 0;
+	line-height: 0;
+	visibility: hidden;
+}
+
+.clearfix {
+	zoom: 1;
+}
+
+.wrapper {
+	width: 1000px;
+	margin: 0px auto;
+}
+
+.hide {
+	display: none;
+}
+.whiteBg{
+	background: #fff;
+}

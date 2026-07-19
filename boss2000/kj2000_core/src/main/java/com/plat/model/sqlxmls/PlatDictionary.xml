@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platDic"> 
+    <!-- 
+    <resultType id="flatDicMap" type="PlatDictionary" >
+      <id property="id" column="id"/>
+      <result property="keyname" column="keyname"/>
+      <result property="keyvalue" column="keyvalue"/>
+      <result property="status" column="status"/>
+      <association property="parentDictionary" column="parentid" select="getFlatDicById" />
+    </resultType>
+	 -->
+	 
+	<select id="findNeModel" parameterType="PlatNeModel" resultType="PlatNeModel"> 
+	     SELECT ne_model_id as neModelId,ne_model_name as neModelName,track_table as trackTable,command_type as commandType,command_download as commandDownload,server_port as serverPort,command_url as commandUrl,batch_command_url as batchCommandUrl 
+	       FROM `ne_model` c
+	    <where>
+			<if test="neModelId != null and neModelId != ''">
+			    	AND c.ne_model_id = #{neModelId}
+		    </if>
+			<if test="serverPort != null and serverPort != ''">
+			    	AND c.server_port = #{serverPort}
+		    </if>
+	    </where>
+	    ORDER BY ne_model_id
+	</select>
+	
+	
+	<select id="findNeModelById" parameterType="String" resultType="PlatNeModel">
+	     SELECT ne_model_id as neModelId,ne_model_name as neModelName,track_table as trackTable,command_type as commandType,command_download as commandDownload,server_port as serverPort,command_url as commandUrl,batch_command_url as batchCommandUrl 
+	       FROM `ne_model` 
+	       WHERE ne_model_id = #{neModelId}
+	</select>
+	 
+	 
+	 
+	<select id="findPlatDic" parameterType="PlatDictionary" resultType="PlatDictionary"> 
+	      SELECT a.id parentid,a.keyname parentname,a.keyvalue parentvalue,a.status parentstatus,
+	      b.id,b.keyname,b.keyvalue,b.status  
+	      FROM plat_dictionary a 
+	      LEFT  JOIN plat_dictionary b ON a.id = b.parentid
+	    <where>
+	       a.parentid = 0
+	       <if test="parentid != '' and parentid != null">
+	          AND b.parentid = #{parentid}
+	       </if>
+	        <if test="keyvalue != '' and keyvalue != null">
+	          AND a.keyvalue = #{keyvalue}
+	       </if>
+	    </where>
+	</select>
+	
+	<select id="findPlatDicCount" parameterType="PlatDictionary"
+		resultType="int"> 
+	      SELECT COUNT(1) FROM plat_dictionary a 
+	      LEFT  JOIN plat_dictionary b ON a.id = b.parentid
+	    <where>
+	       a.parentid = 0
+	       <if test="parentid != '' and parentid != null">
+	          AND b.parentid = #{parentid}
+	       </if>
+	        <if test="keyvalue != '' and keyvalue != null">
+	          AND a.keyvalue = #{keyvalue}
+	       </if>
+	    </where>
+	</select>
+	
+	
+	 <select id="getFlatDicById" parameterType="int" resultType="PlatDictionary">  
+        SELECT * FROM plat_dictionary WHERE id = #{id}  
+    </select> 
+    
+
+	<select id="findPlatDicCombo" parameterType="PlatDictionary" resultType="PlatDictionary"> 
+	     <if test="keyvalue != '' and keyvalue != null">
+	       SELECT a.* FROM  plat_dictionary a , plat_dictionary b WHERE a.parentid = b.id 
+	       AND b.keyvalue = #{keyvalue}  AND a.status = 1
+	      </if>
+	      <if test="keyvalue =='' or keyvalue == null ">
+	       SELECT * FROM plat_dictionary WHERE parentid = '0'
+	      </if>
+	</select>
+	
+	<insert id="savePlatDic" parameterType="PlatDictionary" >
+	    INSERT INTO plat_dictionary(parentid,keyname,keyvalue,status) 
+	    VALUES(#{parentid},#{keyname},#{keyvalue},#{status})
+	</insert>
+	
+	
+	<update id="updatePlatDic" parameterType="PlatDictionary" >
+	     UPDATE plat_dictionary 
+	     <set>
+	     keyname = #{keyname},
+	    <!--  <if test="keyvalue !='' and keyvalue != null">keyvalue = #{keyvalue},</if> -->
+	     <if test="parentid != null">parentid = #{parentid},</if>
+	     <if test="status != null">status = #{status}</if>
+	     </set>
+	     WHERE id = #{id}
+	</update>
+	
+	 <!-- 根据要删除ids 查询得到parentid-->
+	 <select id="findParentidById" parameterType="java.util.List" resultType="java.lang.String">
+	 	SELECT distinct parentid FROM plat_dictionary WHERE id IN
+	 	<foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	 </select>
+	 <!-- 根据parentid得到 keyvalues -->
+	 <select id="findKeyValuesById" parameterType="java.util.List" resultType="java.lang.String">
+	 	SELECT keyvalue FROM plat_dictionary WHERE id IN
+	 	<foreach item="parentids" index="index" collection="list" open="(" separator="," close=")">
+            #{parentids}
+       </foreach>
+	 </select>
+	 
+	<delete id="deletePlatDicById" parameterType="java.util.List">
+	    DELETE FROM plat_dictionary WHERE id IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+	
+	
+	<!-- 以下 -->
+	<!-- 场景列表 -->
+	<select id="getSceneList" parameterType="map" resultType="map">
+		select 
+			x1.xtbm_id, x1.id as sign, x1.name, x1.pid, x1.group_id, x1.order_no, x1.isvalid, x1.remark, x2.name as pname
+		from 
+			xtbm x1 
+		left join (select * from xtbm where group_id = 'SCENE1') x2 
+		on x1.pid = x2.id
+		where x1.group_id like '%SCENE%'
+			<if test="name!=null and name!=''">and x1.name LIKE '%${name}%'</if>
+			<if test="isvalid!=null and isvalid!=''">and x1.isvalid = #{isvalid}</if>
+			<if test="xtbm_id!=null and xtbm_id!=''">and x1.xtbm_id LIKE '%${xtbm_id}%'</if>
+		group by x1.xtbm_id 
+		order by x1.pid, x1.id
+		limit ${start},${limit}
+	</select>
+	<!-- 场景数据总数 -->
+	<select id="getSceneTotalCount" parameterType="map" resultType="int">
+		select 
+			count(1) 
+		from 
+			xtbm
+		where group_id like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="isvalid!=null and isvalid!=''">and isvalid = #{isvalid}</if>
+			<if test="xtbm_id!=null and xtbm_id!=''">and xtbm_id LIKE '%${xtbm_id}%'</if>
+	</select>
+	<!-- 场景新增 -->
+	<insert id="saveScene" parameterType="map">
+	 	insert into xtbm(xtbm_id,id,name,pid,group_id,order_no,isvalid,remark)
+		values(#{xtbm_id},#{id},#{name},#{pid},#{group_id},#{order_no},#{isvalid},#{remark})
+	</insert>
+	<!-- 场景/字典修改 -->
+	<update id="upPlatDic" parameterType="map" >
+		update 
+			xtbm 
+		<trim prefix="set" suffixOverrides=",">
+			<if test="group_id!=null and group_id!=''">group_id=#{group_id},</if>
+			<if test="name!=null and name!=''">name=#{name},</if>
+			<if test="id!=null and id!=''">id=#{id},</if>
+			<if test="pid!=null and pid!=''">pid=#{pid},</if>
+			<if test="order_no!=null and order_no!=''">order_no=#{order_no},</if>
+			<if test="isvalid!=null and isvalid!=''">isvalid=#{isvalid},</if>
+			<if test="remark!=null and remark!=''">remark=#{remark},</if>
+		</trim>
+		where xtbm_id=#{xtbm_id}
+	</update>
+	<!-- 场景/字典删除 -->
+	<delete id="delFather" parameterType="map">
+	    delete from xtbm where xtbm_id=#{xtbm_id}
+	</delete>
+	<delete id="delSon" parameterType="map">
+	    delete from xtbm where pid=#{id}
+	</delete>
+	<!-- 场景：根据上级pid查询 -->
+	<select id="findByPid" parameterType="string" resultType="map">  
+        SELECT 
+			xtbm_id,id,name,pid,group_id,order_no,isvalid,remark 
+		FROM xtbm 
+		WHERE pid = #{id}  
+    </select> 
+    <!-- 当前数据的最大id -->
+    <select id="getMaxIdByGroupId" parameterType="string" resultType="int" >
+		select max(id) from xtbm  where group_id = #{group_id}
+	</select>
+	<!-- 查所有大场景的id和name -->
+    <select id="getBigScene" resultType="map" >
+		select id ,name from xtbm where group_id = 'SCENE1' order by id 
+	</select>
+    
+    
+    
+    
+    <!-- 字典 -->
+    <!-- 字典列表 -->
+    <select id="getDicList" parameterType="map" resultType="map">
+		select 
+			xtbm_id,id as sign,name,pid,group_id,order_no,isvalid,remark 
+		from xtbm 
+		where 
+			group_id not like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="isvalid!=null and isvalid!=''">and isvalid = #{isvalid}</if>
+			<if test="xtbm_id!=null and xtbm_id!=''">and xtbm_id LIKE '%${xtbm_id}%'</if>
+			<if test="group_id!=null and group_id!=''">and group_id LIKE '%${group_id}%'</if>
+		limit ${start},${limit}
+	</select>
+	<!-- 字典数据总数 -->
+	<select id="getTotalCount" parameterType="map" resultType="int">
+		select 
+			count(1) 
+		from 
+			xtbm
+		where group_id not like '%SCENE%'
+			<if test="name!=null and name!=''">and name LIKE '%${name}%'</if>
+			<if test="isvalid!=null and isvalid!=''">and isvalid = #{isvalid}</if>
+			<if test="xtbm_id!=null and xtbm_id!=''">and xtbm_id LIKE '%${xtbm_id}%'</if>
+			<if test="group_id!=null and group_id!=''">and group_id LIKE '%${group_id}%'</if>
+	</select>
+    <!-- 字典新增 -->
+    <insert id="addDic" parameterType="map">
+	 	insert into xtbm(xtbm_id,id,name,pid,group_id,order_no,isvalid,remark)
+		values(#{xtbm_id},#{id},#{name},#{pid},#{group_id},#{order_no},#{isvalid},#{remark})
+	</insert>
+</mapper> 

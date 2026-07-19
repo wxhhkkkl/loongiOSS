@@ -1,0 +1,422 @@
+html {
+  font-size: 100px;
+}
+body {
+  min-width: 1360px;
+  max-width: 1920px;
+}
+body .box {
+  font-size: 14px;
+  min-width: 1360px;
+  max-width: 1920px;
+  border: 1px solid red;
+  padding: 18px 19px 40px 19px;
+  background: #060A4A;
+}
+body .box .header {
+  background: url(../img/header_bg.png) no-repeat center;
+  height: 76px;
+  color: #fff;
+  text-align: center;
+}
+body .box .header .h2 {
+  font-size: 24px;
+  padding-top: 8px;
+}
+body .box .header span {
+  font-size: 18px;
+  padding-top: 2px;
+}
+body .box .header .month {
+  margin-right: 24px;
+}
+body .box .header .time {
+  margin-right: 24px;
+}
+body .box .content {
+  font-size: .14rem;
+  color: #fff;
+  padding-left: .33rem;
+  position: relative;
+  top: -0.5rem;
+}
+body .box .content .paiming {
+  width: 4.3rem;
+  margin: 0 auto;
+  float: left;
+}
+body .box .content .paiming .top {
+  background: url(../img/zjg.png) no-repeat center;
+  height: 2.8rem;
+  width: 4.27rem;
+  background-size: 4.3rem 2.8rem;
+}
+body .box .content .paiming .top .tab_cd {
+  font-size: .14rem;
+  line-height: .25rem;
+}
+body .box .content .paiming .top .tab_cd > .head_tab1 {
+  display: inline-block;
+  font-size: .18rem;
+}
+body .box .content .paiming .top .tab_cd > .head_tab2 {
+  display: inline-block;
+  color: #2794FD;
+}
+body .box .content .paiming .top .tab_cd > a {
+  margin-top: 10px;
+  width: 190px;
+  text-align: center;
+  margin-left: 10px;
+}
+body .box .content .paiming .top .section .show1 {
+  display: none;
+}
+body .box .content .paiming .top .section .show1 .table {
+  width: 3.2rem;
+  margin: 0 auto;
+  margin-top: .2rem;
+}
+body .box .content .paiming .top .section .show1 .table .head {
+  font-size: .18rem;
+}
+body .box .content .paiming .top .section .show1 .table .head span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .top .section .show1 .table .head .ranking {
+  width: .6rem;
+  text-align: left;
+}
+body .box .content .paiming .top .section .show1 .table .head .name {
+  width: 1.1rem;
+}
+body .box .content .paiming .top .section .show1 .table .head .total {
+  width: 1.2rem;
+}
+body .box .content .paiming .top .section .show1 .table .body {
+  max-height: 174px;
+  overflow: auto;
+  font-size: .18rem;
+}
+body .box .content .paiming .top .section .show1 .table .body p {
+  margin-top: .12rem;
+}
+body .box .content .paiming .top .section .show1 .table .body p:nth-child(1) {
+  color: #FFAA00;
+}
+body .box .content .paiming .top .section .show1 .table .body p:nth-child(2) {
+  color: #C7D3E0;
+}
+body .box .content .paiming .top .section .show1 .table .body p:nth-child(3) {
+  color: #D28D43;
+}
+body .box .content .paiming .top .section .show1 .table .body span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .top .section .show1 .table .body .ranking {
+  width: .6rem;
+  text-align: left;
+}
+body .box .content .paiming .top .section .show1 .table .body .ranking img {
+  width: .32rem;
+  height: .26rem;
+  vertical-align: -0.06rem;
+}
+body .box .content .paiming .top .section .show1 .table .body .ranking:not(.no3) {
+  padding-left: .1rem;
+}
+body .box .content .paiming .top .section .show1 .table .body .name {
+  width: 1.1rem;
+}
+body .box .content .paiming .top .section .show1 .table .body .total {
+  width: 1.2rem;
+}
+body .box .content .paiming .top .section .show2 .table {
+  width: 3.2rem;
+  margin: 0 auto;
+  margin-top: .2rem;
+}
+body .box .content .paiming .top .section .show2 .table .head {
+  font-size: .18rem;
+}
+body .box .content .paiming .top .section .show2 .table .head span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .top .section .show2 .table .head .ranking {
+  width: .6rem;
+  text-align: left;
+}
+body .box .content .paiming .top .section .show2 .table .head .name {
+  width: 1.1rem;
+}
+body .box .content .paiming .top .section .show2 .table .head .total {
+  width: 1.2rem;
+}
+body .box .content .paiming .top .section .show2 .table .body {
+  max-height: 1.82rem;
+  overflow: auto;
+  font-size: .18rem;
+}
+body .box .content .paiming .top .section .show2 .table .body p {
+  margin-top: .12rem;
+}
+body .box .content .paiming .top .section .show2 .table .body p:nth-child(1) {
+  color: #FFAA00;
+}
+body .box .content .paiming .top .section .show2 .table .body p:nth-child(2) {
+  color: #C7D3E0;
+}
+body .box .content .paiming .top .section .show2 .table .body p:nth-child(3) {
+  color: #D28D43;
+}
+body .box .content .paiming .top .section .show2 .table .body span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .top .section .show2 .table .body .ranking {
+  width: .6rem;
+  text-align: left;
+}
+body .box .content .paiming .top .section .show2 .table .body .ranking img {
+  width: .32rem;
+  height: .26rem;
+  vertical-align: -0.06rem;
+}
+body .box .content .paiming .top .section .show2 .table .body .ranking:not(.no3) {
+  padding-left: .1rem;
+}
+body .box .content .paiming .top .section .show2 .table .body .name {
+  width: 1.1rem;
+}
+body .box .content .paiming .top .section .show2 .table .body .total {
+  width: 1.2rem;
+}
+body .box .content .paiming .bottom {
+  background: url(../img/sb.png) no-repeat center;
+  height: 2.8rem;
+  width: 4.27rem;
+  background-size: 4.27rem 2.8rem;
+}
+body .box .content .paiming .bottom .jc p {
+  font-size: .18rem;
+  padding-left: .12rem;
+  position: relative;
+  top: .13rem;
+}
+body .box .content .paiming .bottom .show_jc .table {
+  width: 3.3rem;
+  margin: 0 auto;
+  margin-top: .4rem;
+}
+body .box .content .paiming .bottom .show_jc .table .head {
+  font-size: .18rem;
+}
+body .box .content .paiming .bottom .show_jc .table .head span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .bottom .show_jc .table .head .ranking {
+  width: .6rem;
+  text-align: left;
+}
+body .box .content .paiming .bottom .show_jc .table .head .name {
+  width: 1.6rem;
+}
+body .box .content .paiming .bottom .show_jc .table .head .total {
+  width: .8rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body {
+  max-height: 1.82rem;
+  overflow: auto;
+  font-size: .18rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body p {
+  margin-top: .12rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body p:nth-child(1) {
+  color: #F49A09;
+}
+body .box .content .paiming .bottom .show_jc .table .body p:nth-child(2) {
+  color: #F8DD5A;
+}
+body .box .content .paiming .bottom .show_jc .table .body p:nth-child(3) {
+  color: #3AB9E4;
+}
+body .box .content .paiming .bottom .show_jc .table .body span {
+  display: inline-block;
+  text-align: center;
+}
+body .box .content .paiming .bottom .show_jc .table .body .ranking {
+  width: .5rem;
+  text-align: left;
+}
+body .box .content .paiming .bottom .show_jc .table .body .ranking img {
+  width: .32rem;
+  height: .26rem;
+  vertical-align: -0.06rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body .ranking:not(.no3) {
+  padding-left: .1rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body .name {
+  width: 1.8rem;
+}
+body .box .content .paiming .bottom .show_jc .table .body .total {
+  width: .6rem;
+}
+body .box .content .ditu {
+  width: 9.5rem;
+  float: left;
+  position: relative;
+  min-height: 5rem;
+}
+body .box .content .ditu .float1 {
+  width: 2rem;
+  height: .9rem;
+  background: url(../img/zs.png);
+  background-size: 2rem .9rem;
+  position: absolute;
+  top: .61rem;
+  left: .53rem;
+  z-index: 10;
+}
+body .box .content .ditu .float1 .name {
+  font-size: .14rem;
+  color: #00F0FF;
+  position: relative;
+  top: .09rem;
+  left: .14rem;
+}
+body .box .content .ditu .float1 .num {
+  font-size: .24rem;
+  position: relative;
+  top: .26rem;
+  left: .18rem;
+}
+body .box .content .ditu .float1 .num span {
+  margin-right: .08rem;
+}
+body .box .content .ditu .float2 {
+  width: .24rem;
+  font-size: .24rem;
+  line-height: .38rem;
+  position: absolute;
+  bottom: 0;
+  left: .4rem;
+}
+body .box .content .ditu .float3 {
+  width: 2rem;
+  height: .9rem;
+  background: url(../img/jr.png);
+  background-size: 2rem .9rem;
+  position: absolute;
+  top: .61rem;
+  right: .53rem;
+  z-index: 10;
+}
+body .box .content .ditu .float3 .name {
+  font-size: .14rem;
+  color: #00F0FF;
+  position: relative;
+  top: .09rem;
+  left: 1.1rem;
+}
+body .box .content .ditu .float3 .num {
+  font-size: .24rem;
+  position: relative;
+  top: .26rem;
+  left: .2rem;
+}
+body .box .content .ditu .float3 .num span {
+  margin-right: .08rem;
+}
+body .box .content .ditu .echar {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.58rem;
+}
+body .box .content .zb {
+  width: 4.31rem;
+  float: left;
+}
+body .box .content .zb .head_zb {
+  background: url(../img/sb.png) no-repeat center;
+  height: 2.8rem;
+  position: relative;
+  background-size: 4.3rem 2.8rem;
+}
+body .box .content .zb .head_zb .name {
+  font-size: .18rem;
+  padding-top: .1rem;
+  padding-left: .1rem;
+  margin-bottom: .4rem;
+}
+body .box .content .zb .head_zb .content {
+  width: 3.5rem;
+  height: 1.52rem;
+  text-align: center;
+  padding-top: .2rem;
+}
+body .box .content .zb .head_zb .num {
+  position: absolute;
+  bottom: .2rem;
+  left: .25rem;
+  color: #3AB9E4;
+}
+body .box .content .zb .body_sb {
+  background: url(../img/sb.png) no-repeat center;
+  height: 2.8rem;
+  position: relative;
+  background-size: 4.3rem 2.8rem;
+}
+body .box .content .zb .body_sb .name {
+  font-size: .18rem;
+  padding-top: .1rem;
+  padding-left: .1rem;
+  margin-bottom: .2rem;
+}
+body .box .content .zb .body_sb .list {
+  padding-left: .62rem;
+  font-size: .18rem;
+}
+body .box .content .zb .body_sb .list div {
+  width: 3.3rem;
+  height: .6rem;
+  background: url(../img/yd.png) no-repeat center;
+  position: relative;
+  margin-bottom: .1rem;
+  background-size: 3rem .6rem;
+}
+body .box .content .zb .body_sb .list div .no1 {
+  position: absolute;
+  top: .03rem;
+  left: .2rem;
+  display: inline-block;
+  width: 1.2rem;
+  text-align: center;
+}
+body .box .content .zb .body_sb .list div .no2 {
+  position: absolute;
+  top: .2rem;
+  right: .43rem;
+  display: inline-block;
+  width: 1.2rem;
+  text-align: center;
+}
+body .box .content .zb .body_sb .list div:nth-child(2) {
+  background: url(../img/yz.png) no-repeat center;
+  background-size: 3rem .6rem;
+}
+body .box .content .zb .body_sb .list div:nth-child(3) {
+  background: url(../img/lz.png) no-repeat center;
+  background-size: 3rem .6rem;
+}
+body .box .footer {
+  width: 18.12rem;
+  margin-left: .35rem;
+  background: url(../img/zzt.png) no-repeat center;
+  height: 2.7rem;
+}

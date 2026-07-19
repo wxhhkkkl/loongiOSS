@@ -1,0 +1,105 @@
+/*!
+ * Ext JS Library 3.2.1
+ * Copyright(c) 2006-2010 Ext JS, Inc.
+ * licensing@extjs.com
+ * http://www.extjs.com/license
+ */
+Ext.onReady(function(){
+
+    // create the Data Store
+    var store = new Ext.data.JsonStore({
+        root: 'data',
+        totalProperty: 'totalCount',
+        idProperty: 'menuid',
+        remoteSort: true,
+
+        fields: [
+            'menuid', 'createtime'
+        ],
+
+        // load using script tags for cross domain, if the data in on the same domain as
+        // this page, an HttpProxy would be better
+        proxy: new Ext.data.HttpProxy({method:'post',url:'/auth_menus/ajax'})
+        //proxy: new Ext.data.ScriptTagProxy({
+                //url: 'http://extjs.com/forum/topics-browse-remote.php'
+          //  url: 'http://ext.vboss.dev.voole.com/auth_menus/ajax'
+            //http://extjs.com/forum/topics-browse-remote.php
+        //})
+    });
+    store.setDefaultSort('lastpost', 'desc');
+
+
+    // pluggable renders
+    function renderTopic(value, p, record){
+        return String.format(
+                '<b><a href="http://extjs.com/forum/showthread.php?t={2}" target="_blank">{0}</a></b><a href="http://extjs.com/forum/forumdisplay.php?f={3}" target="_blank">{1} Forum</a>',
+                value, record.data.forumtitle, record.id, record.data.forumid);
+    }
+    function renderLast(value, p, r){
+        return String.format('{0}<br/>by {1}', value.dateFormat('M j, Y, g:i a'), r.data['createtime']);
+    }
+
+    var grid = new Ext.grid.GridPanel({
+        /*
+        width:700,
+        height:500,
+        */
+        autoHeight:true,
+        title:'数据结果显示',
+        store: store,
+        trackMouseOver:false,
+        disableSelection:true,
+        loadMask: true,
+
+        // grid columns
+        columns:[{
+            id: 'menuid', // id assigned so we can apply custom css (e.g. .x-grid-col-topic b { color:#333 })
+            header: "标题",
+            dataIndex: 'menuid',
+            width: 420,
+            //renderer: renderTopic,
+            sortable: true
+        }],
+
+        // customize view config
+//        viewConfig: {
+//            forceFit:true,
+//            enableRowBody:true,
+//            showPreview:true,
+//            getRowClass : function(record, rowIndex, p, store){
+//                if(this.showPreview){
+//                    p.body = '<p>'+record.data.excerpt+'</p>';
+//                    return 'x-grid3-row-expanded';
+//                }
+//                return 'x-grid3-row-collapsed';
+//            }
+//        },
+
+        // paging bar on the bottom
+        bbar: new Ext.PagingToolbar({
+            pageSize: 10,
+            store: store,
+            displayInfo: true,
+            displayMsg: 'Displaying topics {0} - {1} of {2}',
+            emptyMsg: "No topics to display",
+            items:[
+                '-', {
+                pressed: true,
+                enableToggle:true,
+                text: 'Show Preview',
+                cls: 'x-btn-text-icon details',
+                toggleHandler: function(btn, pressed){
+                    var view = grid.getView();
+                    view.showPreview = pressed;
+                    view.refresh();
+                }
+            }]
+        })
+    });
+
+    // render it
+    grid.render('topic-grid');
+
+    // trigger the data store load
+    store.load({params:{start:0, limit:10,page:'/page:2'}});
+});

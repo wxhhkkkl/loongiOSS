@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platResource"> 
+
+	<select id="findPlatResource" parameterType="PlatResource"
+		resultType="PlatResource"> 
+	      SELECT * FROM plat_resource
+	    <where>
+	       <if test="resourceName != '' and resourceName != null">
+	          resourceName like '%${resourceName}%'
+	       </if>
+	       <if test="resourceCode != '' and resourceCode != null">
+	          AND resourceCode like '%${resourceCode}%'
+	       </if>
+	       <!-- 
+	       <if test="resoureId != null">
+	          AND resoureId = #{resoureId}   
+	       </if>
+	        -->
+	       <if test="status !=  null">
+	          AND status = #{status}   
+	       </if>
+	    </where>
+	    ORDER BY sort
+	</select>
+	
+	<select id="findAllPlatResource" parameterType="PlatResource"
+		resultType="PlatResource"> 
+	      SELECT * FROM plat_resource ORDER BY sort
+	</select>
+	
+	<select id="findLeafResource" resultType="PlatResource"> 
+	      SELECT * FROM plat_resource WHERE isLeaf = 1 AND status = 1 ORDER BY sort
+	</select>
+	
+	<select id="findTopResource" resultType="PlatResource" parameterType="long" >
+	    select pr.*  from plat_resource pr 
+	       where   exists (select '1' from plat_role_resource prr where prr.resourceId= pr.resourceId
+	          and exists (select '1' from plat_role_user pru,plat_role prole where pru.roleId = prr.roleId
+	          and pru.userId = #{userId})) 
+	       and pr.resourcePid = 0 AND pr.status = 1
+       order by pr.sort
+	</select>
+	
+	<select id="findAllTopResource" resultType="PlatResource" parameterType="long" >
+	    SELECT pr.*  from plat_resource pr 
+	    WHERE   pr.resourcePid = 0 AND pr.status = 1
+        ORDER BY pr.sort
+	</select>
+	
+	<select id="findNavResource" parameterType="long" resultType="PlatResource"> 
+	    select pr.*  from plat_resource pr 
+          where exists (select '1' from plat_role_resource prr where prr.resourceId= pr.resourceId
+          and exists (select '1' from plat_role_user pru,plat_role prole,plat_user pu where pru.roleId = prr.roleId
+        and pru.userId = #{userId})) AND pr.status = 1 order by pr.sort
+	</select>
+	
+	<insert id="saveResource" parameterType="PlatResource" >
+	    INSERT INTO plat_resource(resourceName,resourceCode,resourceUrl,resourcePid,status,isLeaf,sort,creator,createTime) 
+	    VALUES(#{resourceName},#{resourceCode},#{resourceUrl},#{resourcePid},#{status},#{isLeaf},#{sort},#{creator},#{createTime})
+	</insert>
+	
+	
+	<update id="updateResource" parameterType="PlatResource" >
+	    UPDATE plat_resource 
+	     <set>
+	     resourceName = #{resourceName},
+	     resourceUrl = #{resourceUrl},
+	     sort = #{sort},
+	     <if test="resourceCode !='' and resourceCode != null">resourceCode = #{resourceCode},</if>
+	     <if test="status != null">status = #{status},</if>
+	     <if test="memo !='' and memo != null">memo = #{memo},</if>
+	     <if test="creator !='' and creator != null">creator = #{creator},</if>
+	     <if test="createTime !='' and createTime != null">createTime = #{createTime}</if>
+	     </set> 
+	    WHERE resourceId = #{resourceId}
+	</update>
+	
+	<update id="updateResourceLeaf" parameterType="map" >
+	    UPDATE plat_resource SET isLeaf = #{isLeaf} WHERE resourceId = #{resourceId}
+	</update>
+	
+	<delete id="deleteResourceById" parameterType="java.util.List">
+	    DELETE FROM plat_resource WHERE resourceId IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+	
+	<select id="findResourceSys" resultType="map"  parameterType="string">
+			SELECT pr.resourceid,pr.resourcename,pr.resourceurl,pr.resourcepid  FROM plat_resource pr  LEFT JOIN plat_resource ro on pr.resourcePid=ro.resourceId
+			          WHERE EXISTS (SELECT '1' FROM plat_role_resource prr WHERE prr.resourceId= pr.resourceId 
+			          AND EXISTS (SELECT '1' FROM plat_role_user pru,plat_role prole,plat_user pu WHERE pru.roleId = prr.roleId
+			        AND pru.userId = #{userId})) AND pr.status = 1
+			        <if test="resourceId !='' and resourceId != null">
+			        	AND pr.resourcepid=#{resourceId}
+			        </if>
+			         <if test="resourceUrl !='' and resourceUrl != null">
+			        	AND pr.resourceUrl=#{resourceUrl}
+			        </if>
+			        <if test="resourceName !='' and resourceName != null">
+			        	AND pr.resourceName=#{resourceName}
+			        </if>
+			         <if test="resourcePUrl !='' and resourcePUrl != null">
+			        	AND ro.resourceUrl=#{resourcePUrl}
+			        </if>
+			        <if test="resourcePId !='' and resourcePId != null">
+			        	AND ro.resourcepid=#{resourcePId}
+			        </if>
+			          ORDER BY pr.sort 
+	</select>
+	<select id="findCompany" resultType="map"  parameterType="string">
+		 	SELECT c.`hierarchy` FROM `company` c WHERE c.`company_id`= #{company_id}
+	</select>
+   
+</mapper> 

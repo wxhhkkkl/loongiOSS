@@ -1,0 +1,442 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="spread"> 
+	<select id="findVoucherSpread" parameterType="map" resultType="map">
+		SELECT
+			cvs.spread_id,
+			par.activity_rule_id,
+			cvs.activity_id,
+			c.company_name,
+			cvs.user_id,
+			cvs.user_name,
+			cvs.user_mobile,
+			pa.activity_name,
+			cvs.batch_no,
+			par.discount_name as activity_rule_name,
+			DATE_FORMAT(cvs.start_date,'%Y-%m-%d') as start_time,
+			DATE_FORMAT(cvs.end_date,'%Y-%m-%d') as end_time
+		FROM
+			customer_voucher_spread cvs
+		JOIN company c ON cvs.company_id = c.company_id
+		JOIN promotion_activity pa ON pa.activity_id = cvs.activity_id
+		JOIN promotion_activity_rule par ON par.activity_rule_id = cvs.activity_rule_id
+		WHERE
+			1 = 1
+			<if test="user_name!=null and user_name!=''"> and cvs.user_name LIKE '%${user_name}%'</if>
+			<if test="batch_no!=null and batch_no!=''">and cvs.batch_no LIKE '%${batch_no}%'</if>
+			<if test="hierarchy!=null and hierarchy!=''"> and cvs.hierarchy LIKE '%${hierarchy}%'</if>
+			<if test="company_id!=null and company_id!=''"> and cvs.company_id=#{company_id}</if>
+			<if test="select_hierarchy!=null and select_hierarchy!=''">
+				and cvs.hierarchy LIKE '%${select_hierarchy}%'
+			</if>
+		ORDER BY
+			cvs.batch_no DESC
+		LIMIT ${start},${pageSize}
+	</select>
+	
+	<select id="findVoucherSpreadCnt" parameterType="map" resultType="int">
+			SELECT
+				count(1)
+			FROM
+				customer_voucher_spread
+			WHERE
+				1 = 1
+				<if test="user_name!=null and user_name!=''"> and user_name LIKE '%${user_name}%'</if>
+				<if test="batch_no!=null and batch_no!=''"> and batch_no LIKE '%${batch_no}%'</if>
+				<if test="hierarchy!=null and hierarchy!=''"> and hierarchy LIKE '%${hierarchy}%'</if>
+				<if test="company_id!=null and company_id!=''"> and company_id=#{company_id}</if>
+				<if test="select_hierarchy!=null and select_hierarchy!=''">
+					and hierarchy LIKE '%${select_hierarchy}%'
+				</if>
+	</select>
+
+	<select id="findUser" parameterType="map" resultType="map">
+		select u.userId as user_id,u.realName as user_name 
+		from plat_user u
+		join plat_role_user ru on u.userId=ru.userId
+		join company c on c.company_id=u.orgId
+		where ru.roleId=44 and u.status=1
+		<if test="company_id!=null and company_id!=''"> and c.company_id =#{company_id}</if>
+		
+		order by u.createTime
+	</select>
+	<select id="findUserById" parameterType="string" resultType="map">
+		select userId as user_id,realName,userTel from plat_user where userId=#{userId}
+	</select>
+	<select id="findLastBatchNo" resultType="int">
+		SELECT
+			ifnull(batch_no,100000)
+		FROM
+			customer_voucher_spread
+		ORDER BY
+			batch_no DESC
+		limit 1
+	</select>
+	
+	<select id="findAllActivityRule" parameterType="map" resultType="map">
+		SELECT DISTINCT
+			a.activity_rule_id,
+			a.discount_name as activity_rule_name
+		FROM
+			promotion_activity_rule a
+		JOIN promotion_target pt on pt.activity_id=a.activity_id and pt.rule_type=2
+		join promotion_target_detail ptd on pt.target_id=ptd.target_id
+		where 1=1 and (ptd.res_id=#{company_id} or ptd.res_id in (
+			select ne_id from ne where hierarchy like '%${company_id}%'
+		)) and a.activity_id=#{activity_id}
+		ORDER BY
+			a.create_date DESC
+	</select>
+	<select id="findAllActivityRuleByCId" parameterType="map" resultType="map">
+		SELECT DISTINCT
+			a.activity_rule_id,
+			a.discount_name as activity_rule_name
+		FROM
+			promotion_activity_rule a
+		JOIN promotion_target pt on pt.activity_id=a.activity_id
+		join promotion_target_detail ptd on pt.target_id=ptd.target_id and ptd.target_type=1
+		where 1=1 and (ptd.res_id=#{company_id}
+		or
+		ptd.res_id in (
+				select ne_id from ne where hierarchy like '%${company_id}%'
+			)
+		)
+		ORDER BY
+			a.create_date DESC
+	</select>
+	<select id="findActivityByCompany" parameterType="map" resultType="map">
+		select DISTINCT pa.activity_id,pa.activity_name
+		from promotion_activity pa
+		join promotion_target pt on pa.activity_id=pt.activity_id
+		join promotion_target_detail ptd on ptd.target_id=pt.target_id
+		where (ptd.target_type=1 AND pt.rule_type=2 and ptd.res_id=#{company_id})
+		 or
+		 (ptd.target_type=2 and pt.rule_type=2 and ptd.res_id in (
+		 	select ne_id from ne where hierarchy like '%${company_id}%'
+		 ))
+	</select>
+
+	<select id="addVoucherSpread" parameterType="map" statementType="CALLABLE" resultType="map">
+	 <![CDATA[{
+		call prcPromotionSpread(
+		#{mobile,mode=IN,jdbcType=VARCHAR},
+		#{activity_id,mode=IN,jdbcType=INTEGER},
+		#{start_date,mode=IN,jdbcType=VARCHAR},
+		#{end_date,mode=IN,jdbcType=VARCHAR},
+		#{batchNo,mode=IN,jdbcType=INTEGER},
+		#{batch_no,mode=IN,jdbcType=INTEGER},
+		#{userId,mode=IN,jdbcType=INTEGER},
+		#{errorcode,mode=OUT,jdbcType=INTEGER})
+			}    
+       ]]>
+	</select>
+	<select id="findLastInsertSpread" parameterType="int" resultType="map">
+		select spread_id from customer_voucher_spread order by batch_no desc limit #{batch_no}
+	</select>
+	<update id="updateVoucherSpread" parameterType="map">
+		update customer_voucher_spread set user_id=#{user_id},user_name=#{user_name},user_mobile=#{user_mobile} where spread_id=#{spread_id}
+	</update>
+	
+	<select id="findVoucherSpreadDc" parameterType='map' resultType="map">
+		SELECT cvs.batch_no,cvs.user_name,cv.voucher_id,cv.discount_name,CONCAT(cv.voucher_id,',',cv.customer_id) as url
+		from customer_voucher cv,customer_voucher_spread cvs 
+		where (cv.voucher_id BETWEEN cvs.batch_no*100  and cvs.batch_no*100+99) 
+		and cvs.batch_no in (${batchs})
+	</select>
+	<select id="findSpreadByDay" parameterType="map" resultType="map">
+		SELECT
+			c.company_name,
+			u.realName,
+			a.batch_no,
+			pa.discount_name,
+			date_format(a.report_day, '%Y-%m-%d') AS date,
+			a.send_count,
+			a.use_count
+		FROM
+			report_customer_voucher_spread a
+		left JOIN promotion_activity_rule pa ON a.activity_rule_id = pa.activity_rule_id
+		left JOIN company c ON c.company_id = a.company_id
+		left JOIN plat_user u on a.user_id=u.userId and u.userId!=1 <if test="user_name!=  null and user_name!= ''">and u.realName LIKE '%${user_name}%'</if>
+		WHERE 
+			1=1
+			<if test="hierarchy!= null and hierarchy!=''">
+				and a.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				and a.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+
+			<if test="activity_rule_id != null and activity_rule_id!= ''">
+				and a.activity_rule_id = #{activity_rule_id}
+			</if>
+			<if test="user_id!=null and user_id !=''">and a.user_id=#{user_id}</if>
+			<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and a.report_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and a.report_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+
+		ORDER BY
+			date_format(a.report_day, '%Y-%m-%d') DESC
+		LIMIT ${start},${pageSize}
+	</select>
+	
+	<select id="findSpreadByDayCnt" parameterType="map" resultType="int">
+		
+			SELECT
+				count(*)
+			FROM
+				report_customer_voucher_spread a
+			left JOIN promotion_activity_rule pa ON a.activity_rule_id = pa.activity_rule_id
+		left JOIN company c ON c.company_id = a.company_id
+		left JOIN plat_user u on a.user_id=u.userId and u.userId!=1
+		WHERE 
+			1=1
+			<if test="hierarchy!= null and hierarchy!=''">
+				and a.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				and a.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="user_id!=  null and user_id!= ''">
+				and a.user_id = #{user_id}
+			</if>
+			<if test="activity_rule_id != null and activity_rule_id!= ''">
+				and a.activity_rule_id = #{activity_rule_id}
+			</if>
+			<if test="user_id!=null and user_id !=''">and a.user_id=#{user_id}</if>
+			<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and a.report_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and a.report_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	</select>
+	
+	<select id="finDownrewod" parameterType="map" resultType="map">
+		select
+		sum(t.send_count) as priceSum,
+		sum(t.use_count) as countSum 
+		from
+		(SELECT
+			c.company_name,
+			u.realName,
+			a.batch_no,
+			pa.discount_name,
+			date_format(a.report_day, '%Y-%m-%d') AS date,
+			a.send_count,
+			a.use_count
+		FROM
+			report_customer_voucher_spread a
+		left JOIN promotion_activity_rule pa ON a.activity_rule_id = pa.activity_rule_id
+		left JOIN company c ON c.company_id = a.company_id
+		left JOIN plat_user u on a.user_id=u.userId and u.userId!=1
+		WHERE 
+			1=1
+			<if test="hierarchy!= null and hierarchy!=''">
+				and a.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				and a.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="user_name!=  null and user_name!= ''">
+				and u.realName LIKE '%${user_name}%'
+			</if>
+			<if test="activity_rule_id != null and activity_rule_id!= ''">
+				and a.activity_rule_id = #{activity_rule_id}
+			</if>
+			<if test="user_id!=null and user_id !=''">and a.user_id=#{user_id}</if>
+			<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and a.report_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and a.report_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	) as t
+	</select>
+
+	<select id="findPromoyionUser"  parameterType="map" resultType="map">
+		SELECT u.userId,c.company_name,pa.activity_id,u.realName,u.userTel,u.spread_code,c.company_id,u.status,par.discount_name,pa.activity_name,
+		count(cv.voucher_id) as send_count,(select count(cvr.voucher_id) from customer_voucher cvr where  u.userId = cvr.spread_user_id and cvr.use_status=1) as use_count
+		from plat_user u
+		join company c on c.company_id=u.orgId
+		join plat_role_user pru on pru.userId=u.userId
+		left join promotion_activity_rule par on par.activity_rule_id=u.spread_code
+		left join promotion_activity pa on pa.activity_id=par.activity_id
+		LEFT JOIN customer_voucher cv ON u.userId = cv.spread_user_id
+		where pru.roleId=44
+		<if test="company_id!=null and company_id!=''">and c.company_id=#{company_id} </if>
+		<if test="user_name!=null and user_name!=''">and u.realName like '%${user_name}%'</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">and c.hierarchy like '%${select_hierarchy}%'</if>
+		group by u.userId
+		limit ${start},${limit}
+	</select>
+	<select id="findPromoyionUserCnt" parameterType="map" resultType="int">
+		select  count(1)
+		from  plat_user u
+		join company c on c.company_id=u.orgId
+		join plat_role_user pru on pru.userId=u.userId
+		where pru.roleId=44
+		<if test="company_id!=null and company_id!=''">and c.company_id=#{company_id} </if>
+		<if test="user_name!=null and user_name!=''">and u.realName like '%${user_name}%'</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">and c.hierarchy like '%${select_hierarchy}%'</if>
+	</select>
+
+	<update id="setSpreadCode" parameterType="map">
+		update plat_user set spread_code=#{activity_rule_id} where userId=#{userId}
+
+	</update>
+
+	<select id="findCompanyHierarchyByCompanyId" parameterType="String" resultType="String">
+		SELECT hierarchy FROM company WHERE company_id = #{company_id}
+	</select>
+
+	<update id="distribution" parameterType="map">
+		UPDATE customer_voucher_spread  SET
+			company_id = #{company_id} , remark = #{remark},
+			update_by = #{userId},update_date = #{currentTime},
+			hierarchy = #{hierarchy}
+		WHERE batch_no IN
+		<foreach collection="batchList" index="batchList" item="item" separator="," open="(" close=")">
+	        #{item}
+	    </foreach>
+	</update>
+
+	<update id="clearSpreadCode" parameterType="map">
+		update plat_user set spread_code=null where userId=#{user_id}
+	</update>
+	
+	<!-- 以下渠道优惠券 -->
+	<select id="findPromotionUserCounts"  parameterType="map" resultType="map">
+		select
+			a.userId,
+			a.realName,
+			c.company_name,
+			par.discount_name,
+			pa.activity_name,
+			a.userTel,
+			a.spread_code,
+			a.orgId,
+			a.date,
+			sum(a.send_out_num) as send_count,
+			sum(a.use_num) as use_count
+		from(
+		select
+			*
+		from (
+			SELECT
+			u.userId as userId,
+			u.realName as realName,
+			u.userTel as userTel,
+			u.orgId as orgId,
+			u.spread_code as spread_code,
+			date_format(cv.create_date, '%Y-%m-%d')as date,
+			count(1) as send_out_num,
+			0 as use_num
+		FROM
+			plat_user u
+		left JOIN plat_role_user pru ON pru.userId = u.userId
+		LEFT JOIN customer_voucher cv ON cv.spread_user_id=u.userId
+		WHERE
+			pru.roleId = 44
+			<if test="userId!=null and userId!=''">and u.userId =#{userId}</if>
+		<if test="starttime!=null and starttime!=''">and cv.create_date <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %h-%i-%s')</if>
+		<if test="endtime!=null and endtime!=''">and cv.create_date <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %h-%i-%s')</if>
+		GROUP BY u.userId,date_format(cv.create_date, '%Y-%m-%d')
+		union
+			SELECT
+				u.userId AS userId,
+				u.realName AS realName,
+				u.userTel AS userTel,
+				u.orgId AS orgId,
+				u.spread_code AS spread_code,
+				date_format(cv.use_date, '%Y-%m-%d') AS date,
+				0 as send_out_num,
+				count(1) AS use_num
+			FROM
+				plat_user u
+			left JOIN plat_role_user pru ON pru.userId = u.userId
+			LEFT JOIN customer_voucher cv ON u.userId = cv.spread_user_id
+			WHERE
+				pru.roleId = 44
+				<if test="userId!=null and userId!=''">and u.userId =#{userId}</if>
+			<if test="starttime!=null and starttime!=''">and cv.use_date <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %h-%i-%s')</if>
+			<if test="endtime!=null and endtime!=''">and cv.use_date <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %h-%i-%s')</if>
+			GROUP BY u.userId,date_format(cv.use_date, '%Y-%m-%d')
+		)as t)as a
+		 left join company c on c.company_id=a.orgId
+		LEFT JOIN promotion_activity_rule par on par.activity_rule_id = a.spread_code
+		LEFT JOIN promotion_activity pa on pa.activity_id=par.activity_id
+		where 1=1
+		<if test="company_id!=null and company_id!=''">and c.company_id=#{company_id} </if>
+		<if test="activityRuleId!=null and activityRuleId!=''">and a.spread_code=#{activityRuleId} </if>
+		<if test="user_name!=null and user_name!=''">and a.realName like '%${user_name}%'</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">and c.hierarchy like '%${select_hierarchy}%'</if>
+		group by a.userId,a.date
+		limit ${start},${limit}
+	</select>
+	<select id="findPromoyionUsercountsCnt" parameterType="map" resultType="int">
+		select
+		count(*)
+		from (
+		SELECT
+		u.userId as userId,
+		u.realName as realName,
+		u.userTel as userTel,
+		u.orgId as orgId,
+		u.spread_code as spread_code,
+		date_format(cv.create_date, '%Y-%m-%d')as date,
+		count(1) as send_out_num,
+		null as use_num
+		FROM
+		plat_user u
+		left JOIN plat_role_user pru ON pru.userId = u.userId
+		LEFT JOIN customer_voucher cv ON cv.spread_user_id=u.userId
+		WHERE
+		pru.roleId = 44
+		<if test="userId!=null and userId!=''">and u.userId =#{userId}</if>
+		<if test="starttime!=null and starttime!=''">and cv.create_date <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %h-%i-%s')</if>
+		<if test="endtime!=null and endtime!=''">and cv.create_date <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %h-%i-%s')</if>
+		GROUP BY u.userId,date_format(cv.create_date, '%Y-%m-%d')
+		union
+		SELECT
+		u.userId AS userId,
+		u.realName AS realName,
+		u.userTel AS userTel,
+		u.orgId AS orgId,
+		u.spread_code AS spread_code,
+		date_format(cv.use_date, '%Y-%m-%d') AS date,
+		null as send_out_num,
+		count(1) AS use_num
+		FROM
+		plat_user u
+		left JOIN plat_role_user pru ON pru.userId = u.userId
+		LEFT JOIN customer_voucher cv ON u.userId = cv.spread_user_id
+		WHERE
+		pru.roleId = 44
+		<if test="userId!=null and userId!=''">and u.userId =#{userId}</if>
+		<if test="starttime!=null and starttime!=''">and cv.use_date <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %h-%i-%s')</if>
+		<if test="endtime!=null and endtime!=''">and cv.use_date <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %h-%i-%s')</if>
+		GROUP BY u.userId,date_format(cv.use_date, '%Y-%m-%d')
+		)as a
+		left join company c on c.company_id=a.orgId
+		LEFT JOIN promotion_activity_rule par on par.activity_rule_id = a.spread_code
+		LEFT JOIN promotion_activity pa on pa.activity_id=par.activity_id
+		where 1=1
+		<if test="company_id!=null and company_id!=''">and c.company_id=#{company_id} </if>
+		<if test="activityRuleId!=null and activityRuleId!=''">and a.spread_code=#{activityRuleId} </if>
+		<if test="user_name!=null and user_name!=''">and a.realName like '%${user_name}%'</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">and c.hierarchy like '%${select_hierarchy}%'</if>
+	</select>
+	<select id="findRules"  parameterType="map" resultType="map">
+		SELECT 
+			par.activity_rule_id,par.discount_name as activity_rule_name
+		from plat_user u
+		join company c on c.company_id=u.orgId
+		join plat_role_user pru on pru.userId=u.userId
+		left join promotion_activity_rule par on par.activity_rule_id=u.spread_code
+		left join promotion_activity pa on pa.activity_id=par.activity_id
+		LEFT JOIN customer_voucher cv ON u.userId = cv.spread_user_id
+		where pru.roleId=44
+		<if test="company_id!=null and company_id!=''">and c.company_id=#{company_id} </if>
+		<if test="user_name!=null and user_name!=''">and u.realName like '%${user_name}%'</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">and c.hierarchy like '%${select_hierarchy}%'</if>
+		group by u.userId
+	</select>
+
+</mapper>
+

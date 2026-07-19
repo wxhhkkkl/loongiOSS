@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.system.mapper.InspectTargetMapper">
+
+
+    <select id="queryByInspectName" resultType="com.kangjia.modules.system.entity.InspectTarget">
+        select * from inspect_target
+        WHERE another_name = #{inspectName} AND del_flag = 1 AND inspect_level = 3
+    </select>
+</mapper>

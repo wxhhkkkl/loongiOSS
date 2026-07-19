@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="res">
+ 
+ 	
+	<!-- 搜索总条数 -->
+	<select id="findResCnt" parameterType="map" resultType="int">
+					SELECT count(1) 
+					FROM ${res.table} c 
+	</select>
+	
+	<!-- 搜索 -->
+	<select id="findRes" parameterType="map" resultType="map">
+				SELECT c.* 
+					FROM ${res.table} c 
+	</select>
+ 
+	
+	<!-- 搜索总条数 -->
+	<select id="findResBySearchCnt" parameterType="map" resultType="int">
+					SELECT count(1) 
+					FROM ${res.table} c 
+					<where>
+						<if test="res_id != null and res_id != '' and res_id != 0">
+						    	AND c.res_id = #{res_id}
+					    </if>
+					</where> 
+	</select>
+	
+	<!-- 搜索 -->
+	<select id="findResBySearch" parameterType="map" resultType="map">
+				SELECT c.* 
+					FROM ${res.table} c 
+					<where>
+						<if test="res_id != null and res_id != '' and res_id != 0">
+						    	AND c.res_id = #{res_id}
+					    </if>
+					</where> 
+					    order by c.res_id desc limit ${start},${limit}
+	</select>
+
+	<!-- 搜索终端信息 -->
+	<select id="exportExcel" parameterType="map" resultType="map">
+				 SELECT v.* 
+					FROM ${res.table} v   
+					<where>
+						<if test="hierarchy != null and hierarchy != ''">
+					    	AND  (v.hierarchy like '%${hierarchy}%')
+				    	</if>
+					    <if test="ne_no != null and ne_no != ''">
+						    	AND  (v.ne_nos like '%${ne_no}%' or v.car_number like '%${ne_no}%')
+					    </if>
+					</where>
+					order by ${res.orderby} limit ${start}, ${limit}
+	</select>
+ 
+	<insert id="addRes"  parameterType="map">
+	   <selectKey resultType="int" keyProperty="id">
+       		SELECT LAST_INSERT_ID()
+       </selectKey>
+			INSERT INTO ${res.table}
+           ( ${res.fields})
+		VALUES (${res.fieldValues})
+	</insert>
+ 
+	<update id="updateRes" parameterType="map">
+		UPDATE ${res.table}
+        	<set>
+           		<if test="res_name!=null">res_name=#{resname},</if>
+           </set>
+				WHERE ${res.resid} =#{res_id}
+	</update>
+	
+		<!-- 删除终端 -->
+	<delete id="deleteRes" parameterType="string">
+				DELETE FROM ${res.table} WHERE ${res.resid} = #{res_id}
+	</delete>
+	
+
+	
+</mapper> 

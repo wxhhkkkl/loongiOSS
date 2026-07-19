@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cloudmap">
+
+    <select id="findTableId" resultType="map">
+      select property_value from rs_property where property_key=#{property_key}
+    </select>
+
+    <select id="findNeDataToUpdate" parameterType="map" resultType="map">
+      SELECT ne.ne_id,ne.ne_no,ne.device_name,ne.manager_phone,ne.gps_lat,ne.gps_lon,ne.gdcloud_id,ne.address,a1.area_name as city_name,a2.area_name as province_name,ne.scene_main_img_url,ne.city_id,ne.province_id
+        from ne left join areas a1 on ne.city_id=a1.area_id
+        left join areas a2 on a2.area_id=ne.province_id
+        where gdcloud_id is not null
+        <if test="time!=null and time!=''">
+            and update_date <![CDATA[ > ]]> #{time}
+        </if>
+        <if test="neId != null and neId !='' ">
+            and ne.ne_id= #{neId}
+        </if>
+    </select>
+    <select id="findNeDataToUpload" resultType="map">
+        SELECT ne.ne_id,ne.ne_no,ne.device_name,ne.manager_phone,ne.gps_lat,ne.gps_lon,ne.address,a1.area_name as city_name,ne.scene_main_img_url,a2.area_name as province_name,ne.city_id,ne.province_id
+        FROM ne left join areas a1 on ne.city_id=a1.area_id
+        left join areas a2 on ne.province_id=a2.area_id
+        WHERE device_type_id=2 and gdcloud_id IS NULL and (hierarchy like ',0,1,%' or hierarchy like ',0,6,%') and device_status=2 and gps_lat is not null and gps_lon is not null and city_id is not null
+    </select>
+
+    <update id="updateNeCloudId" parameterType="map">
+        update ne set gdcloud_id=#{cloudId} where ne_id=#{ne_id}
+    </update>
+    <select id="findNetoDeleteInCloud" resultType="map">
+        select gdcloud_id,ne_id,ne_no,hierarchy
+        from ne
+        where gdcloud_id is not null and(
+            device_status!=2 or device_type_id=1
+        )
+    </select>
+
+    <update id="clearGdCloudIdByNeId" parameterType="map">
+        update ne set gdcloud_id=null where ne_id in (${ne_id})
+    </update>
+</mapper>

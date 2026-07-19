@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="payOrder">
+	
+	<insert id="refundInsert">
+		insert into pay_order_refund_pre (pay_channel_id,tradeTime,transationId,outTradeNo,refundId,outRefundNo,settlementRefundFee,refundState,remark) 
+		values(#{pay_channel_id},#{tradeTime},#{transationId},#{outTradeNo},#{refundId},#{outRefundNo},#{settlementRefundFree},#{refundState},#{remark})
+	</insert>
+	
+	<select id="findNoPayOrderByList" parameterType="java.util.List" resultType="map">
+		select p.order_id,p.order_num
+		from pay_order p
+		where p.pay_status !=2
+		and p.order_num in
+		<foreach item="item" collection="list" separator=","  open="(" close=")" >
+			#{item}
+		</foreach> 
+	</select>
+	
+	<update id="payOrderUpdate" parameterType="map">
+		update pay_order p set p.pay_time=#{payTime},p.pay_status=#{payStatus},p.pay_num=#{payNum},p.pay_type=#{payType},p.pay_channel_id=#{pay_channel_id},p.remark=#{remark}
+		where p.order_id=#{order_id}
+	</update>
+	
+	<select id="findrefundOrderList" parameterType="map" resultType="map">
+		select por.order_num,por.pay_num,por.device_name,por.sn_num,por.tradeTime,
+		por.commodity_name,por.pay_price,c.company_name,cm.company_name AS province_company_name,cm.company_code AS province_company_code,
+		por.pay_channel_id,spc.pay_channel_name,spc.pay_channel_aliasname
+		from pay_order_refund por 
+		 LEFT JOIN company c on c.company_id=por.dept_id
+		 LEFT JOIN company cm ON cm.company_id = SUBSTRING(por.hierarchy,6,6) 
+		 LEFT JOIN saas_pay_channel spc ON por.pay_channel_id = spc.pay_channel_id
+		where 1=1
+		<choose>
+			<when test="query!=null and query!=''">
+				and por.hierarchy like '%,${company_id}%'					
+			</when>
+			<otherwise>
+				and por.dept_id=#{company_id}
+			</otherwise>
+		</choose>
+		<if test="order_num!=null and order_num!=''">
+			and por.order_num LIKE '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and por.pay_num LIKE '%${pay_num}%'
+		</if>
+		<if test="pay_channel_id!=null and pay_channel_id!=''">
+			and por.pay_channel_id = #{pay_channel_id}
+		</if>
+		<if test="startDate != null and startDate != ''">and por.tradeTime >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and por.tradeTime <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		 ORDER BY por.tradeTime DESC
+		 <if test="pageSize != null">LIMIT ${start},${pageSize}</if>
+	</select>
+	
+	<select id="findrefundOrderListCnt" parameterType="map" resultType="int">
+		select count(1) from(
+			select por.order_num,por.pay_num,por.device_name,por.sn_num,por.tradeTime,por.commodity_name,por.pay_price,c.company_name
+			from pay_order_refund por 
+			LEFT JOIN company c on c.company_id=por.dept_id
+			where 1=1
+			<choose>
+				<when test="query!=null and query!=''">
+					and por.hierarchy like '%,${company_id}%'					
+				</when>
+				<otherwise>
+					and por.dept_id=#{company_id}
+				</otherwise>
+			</choose>
+			<if test="order_num!=null and order_num!=''">
+				and por.order_num LIKE '%${order_num}%'
+			</if>
+			<if test="pay_num!=null and pay_num!=''">
+				and por.pay_num LIKE '%${pay_num}%'
+			</if>
+			<if test="pay_channel_id!=null and pay_channel_id!=''">
+			and por.pay_channel_id = #{pay_channel_id}
+			</if>
+			<if test="startDate != null and startDate != ''">and por.tradeTime >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and por.tradeTime <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			 ORDER BY por.tradeTime DESC
+		)as s1
+	</select>
+	
+	<select id="findPayChannel" resultType="map">
+		SELECT
+			st.saas_id,
+			st.company_id,
+			st.wx_app_id,
+			spc.pay_secret,
+			spc.pay_tenant_no,
+			spc.pay_channel_id
+		FROM
+			saas_tenant st
+		JOIN saas_pay_channel spc ON st.saas_id = spc.saas_id
+		WHERE
+			spc.pay_channel_type = 1
+	</select>
+
+	<select id="findAllPayChannel" resultType="map">
+		SELECT
+			spc.pay_channel_id,
+			spc.saas_id,
+			spc.pay_channel_type,
+			spc.pay_channel_name,
+			spc.pay_channel_aliasname,
+			su.company_id,
+			su.saas_name
+		FROM
+			saas_pay_channel spc
+		left JOIN saas_tenant su ON spc.saas_id=su.saas_id
+	</select>
+
+	<select id="findPayOrderToCheck" parameterType="map" resultType="map">
+		SELECT
+		order_id,
+		inspect_code,
+		customer_id,
+		device_id,
+		dept_id,
+		pay_channel_id,
+		device_name,
+		sn_num,
+		device_type_id,
+		tariff_package_id,
+		hierarchy,
+		order_num,
+		pay_num,
+		order_time,
+		pay_time,
+		order_price,
+		pay_price,
+		pay_type,
+		pay_status,
+		voucher_id
+		FROM
+		pay_order
+		WHERE 1=1
+		<if test="endtime!=null and endtime!=''">
+			and pay_time <![CDATA[ <= ]]>  DATE_FORMAT(#{endtime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="starttime!=null and starttime!=''">
+			AND pay_time <![CDATA[ >= ]]>  DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="order_id!=null and order_id!=''">
+			and order_id=#{order_id}
+		</if>
+		<if test="order_num!=null and order_num!=''">
+			and order_num  LIKE '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and pay_num=#{pay_num}
+		</if>
+		<if test="ne_no!=null and ne_no!=''">
+			and sn_num LIKE '%${ne_no}%'
+		</if>
+		 and pay_status=2
+	</select>
+
+	<select id="findDevicePayChannel" resultType="map">
+        select channel_device_id,pay_channel_id,ne_id
+        from saas_pay_channel_device
+        where enable_status=1
+    </select>
+
+	<select id="findAllSaasInfo" resultType="map">
+		SELECT
+			saas_id,company_id,saas_name
+		FROM
+			saas_tenant
+	</select>
+</mapper>

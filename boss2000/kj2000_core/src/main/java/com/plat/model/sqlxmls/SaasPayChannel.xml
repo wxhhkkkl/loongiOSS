@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="saasPayChannel">
+
+
+    <!-- 支付方式信息cnt -->
+    <select id="loadSaasPayChannelInfoCnt" parameterType="map" resultType="int">
+        SELECT
+        count(1)
+        FROM saas_pay_channel s
+        WHERE
+        1=1
+        <if test="saas_id!=null and saas_id !=''">AND s.saas_id=#{saas_id}</if>
+        limit ${start},${limit}
+    </select>
+
+    <!-- 查询支付方式信息 -->
+    <select id="loadSaasPayChannelInfo" parameterType="map" resultType="map">
+        SELECT
+        s.*,pu.realName as creatUser
+        FROM saas_pay_channel s
+        left join plat_user pu on pu.userId=s.create_by
+        WHERE
+        1=1
+        <if test="saas_id!=null and saas_id !=''">AND s.saas_id=#{saas_id}</if>
+        <if test="pay_channel_type!=null and pay_channel_type !=''">AND s.pay_channel_type=#{pay_channel_type}</if>
+        ORDER BY s.`create_date` DESC
+        limit ${start},${limit}
+    </select>
+
+    <select id="isExitsChannel" parameterType="map" resultType="map">
+        SELECT
+            s.*
+        FROM saas_pay_channel s
+        WHERE s.saas_id=#{saas_id} AND s.pay_channel_type!=#{sPayChannnelType} AND s.pay_channel_type=#{dPayChannelType}
+    </select>
+
+    <insert id="addSaasPayChannel" parameterType="map" useGeneratedKeys="true" keyProperty="pay_channel_id">
+        INSERT INTO SAAS_PAY_CHANNEL(saas_id,wx_app_type,pay_channel_type,pay_channel_name,pay_channel_aliasname,pay_secret,
+                                     pay_account,pay_tenant_no,access_token,token_update_time,host_url,enable_status,
+                                     terminal_type,is_gloabal,remark,create_by,create_date,notice_url,return_url
+        )
+        VALUES(#{saas_id},#{wx_app_type},#{pay_channel_type},#{pay_channel_name},#{pay_channel_aliasname},#{pay_secret},
+               #{pay_account},#{pay_tenant_no},#{access_token},#{token_update_time},#{host_url},#{enable_status},
+               #{terminal_type},#{is_gloabal},#{remark},#{create_by},#{create_date},#{notice_url},#{return_url})
+    </insert>
+
+    <update id="updSaasPayChannel" parameterType="map">
+
+        update saas_pay_channel
+        <trim prefix="set" suffixOverrides=",">
+            <if test="wx_app_type!=null and wx_app_type!=''">wx_app_type=#{wx_app_type},</if>
+            <if test="pay_channel_type!=null and pay_channel_type!=''">pay_channel_type=#{pay_channel_type},</if>
+            <if test="pay_channel_name!=null and pay_channel_name!=''">pay_channel_name=#{pay_channel_name},</if>
+            <if test="pay_channel_aliasname!=null and pay_channel_aliasname!=''">pay_channel_aliasname=#{pay_channel_aliasname},</if>
+            <if test="pay_secret!=null and pay_secret!=''">pay_secret=#{pay_secret},</if>
+            <if test="pay_account!=null and pay_account !=''">pay_account=#{pay_account},</if>
+            <if test="pay_tenant_no!=null and pay_tenant_no !=''">pay_tenant_no=#{pay_tenant_no},</if>
+            <if test="access_token!=null and access_token!=''">access_token=#{access_token},</if>
+            <if test="token_update_time!=null and token_update_time!=''">token_update_time=#{token_update_time},</if>
+            <if test="host_url!=null and host_url!=''">host_url=#{host_url},</if>
+            <if test="enable_status!=null and enable_status!='' or enable_status==0">enable_status=#{enable_status},</if>
+            <if test="terminal_type!=null and terminal_type!='' or terminal_type==0">terminal_type=#{terminal_type},</if>
+            <if test="is_gloabal!=null and is_gloabal!='' or is_gloabal==0">is_gloabal=#{is_gloabal},</if>
+            <if test="remark!=null and remark !=''">remark=#{remark},</if>
+            <if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+            <if test="update_date!=null and update_date!=''">update_date=#{update_date},</if>
+            <if test="notice_url!=null and notice_url!=''">notice_url=#{notice_url},</if>
+            <if test="return_url!=null and return_url!=''">return_url=#{return_url},</if>
+
+        </trim>
+        where pay_channel_id =#{pay_channel_id}
+    </update>
+
+    <delete id="deleteSaasPayChannelById" parameterType="map">
+        DELETE FROM saas_pay_channel WHERE pay_channel_id=#{pay_channel_id}
+    </delete>
+</mapper>

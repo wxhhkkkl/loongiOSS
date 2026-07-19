@@ -1,0 +1,21 @@
+<!-- <%@ page language="java" import="java.util.*" pageEncoding="UTF-8"%>
+<% 
+	String url = request.getRequestURL().toString();
+	System.print.out(url);
+	String path = request.getContextPath();
+	System.print.out(path);
+	if(null!=url&&url.startsWith("http://8isp.cn")) //如果是8isp.cn则跳转到webapps/8isp工程下里
+	response.sendRedirect("http://www.baidu.com");
+	else //反之则跳转到9isp里
+	response.sendRedirect("http://www.jspkongjian.com/news.jsp?id=570");
+%> -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>管理平台</title>
+
+</head>
+
+</html>
+

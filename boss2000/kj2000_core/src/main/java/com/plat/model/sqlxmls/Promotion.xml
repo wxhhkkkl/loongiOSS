@@ -1,0 +1,380 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="promotion">
+	
+	
+<!-- rule -->	
+	<select id="findPromotionRule" parameterType="map" resultType="map">
+		select rule_id,rule_name,grant_type,rule_type,rule_class
+		from promotion_rule
+		limit ${start},${limit}
+	</select>
+	
+	<select id="findPromotionRuleCnt" resultType="int">
+		select count(1) from promotion_rule
+	</select>
+	
+	<select id="findPromotionRuleByName" parameterType="string" resultType="map">
+		select rule_id,rule_name,grant_type,rule_type,rule_class from promotion_rule where rule_name=#{rule_name}
+	</select>
+	
+	<insert id="insertPromotionRule" parameterType="map">
+		insert into promotion_rule(rule_name,grant_type,rule_type,rule_class) values(#{rule_name},#{grant_type},#{rule_type},#{rule_class})
+	</insert>
+
+	<update id="updatePromtionRuleById" parameterType="map">
+		update promotion_rule 
+		<trim prefix="set" suffixOverrides=",">
+		<if test="rule_name!=null and rule_name!=''">rule_name=#{rule_name},</if>
+		<if test="grant_type!=null and grant_type!=''">grant_type=#{grant_type},</if>
+		<if test="rule_type!=null and rule_type!=''">rule_type=#{rule_type},</if>
+		<if test="rule_class!=null and rule_class!=''">rule_class=#{rule_class},</if>
+		</trim>
+		where rule_id=#{rule_id}
+	</update>
+	
+	<delete id="deletePromotionRule" parameterType="string">
+		delete from promotion_rule where rule_id=#{ruleId}
+	</delete>
+
+
+<!-- activity -->	
+	<insert id="insertActivity" parameterType="map"  keyProperty="activity_id" useGeneratedKeys="true">
+		insert into promotion_activity(activity_name,activity_type,activity_status,start_time,end_time,create_by,create_date,active_time) 
+		values(#{activity_name},#{activity_type},#{activity_status},#{start_time},#{end_time},#{create_by},#{create_date},#{active_time})
+	</insert>
+	
+	<select id="findActivity"  parameterType="map" resultType="map">
+		select t.target_id,a.activity_id,a.activity_name,a.activity_type,a.activity_status,a.start_time,a.end_time,a.active_time,a.create_by,a.create_date,a.remark
+		from promotion_activity a
+		left JOIN promotion_target t 
+		on t.activity_id = a.activity_id
+		where 1=1
+		<if test="activity_name!=null and activity_name!=''">and a.activity_name LIKE '%${activity_name}%'</if>
+		<if test="startDate != null and startDate != ''">and a.create_date <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+		<if test="endDate != null and endDate != ''">and a.create_date <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+		order by create_date desc limit ${start},${limit}
+	</select>
+	
+	<select id="findActivityCnt" parameterType="map" resultType="int">
+		select count(1) from promotion_activity
+		where 1=1
+		<if test="activity_name!=null and activity_name!=''"> and activity_name LIKE '%${activity_name}%'</if>
+		<if test="startDate != null and startDate != ''">and create_date <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+		<if test="endDate != null and endDate != ''">and create_date <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+	</select>
+	
+	<select id="findAllActivity" parameterType="map" resultType="map">
+		select activity_id,activity_name,activity_type,activity_status,start_time,end_time,active_time,create_by,create_date,remark
+		from promotion_activity
+		where 1=1
+		<if test="activity_name!=null and activity_name!=''"> and activity_name LIKE '%${activity_name}%'</if>
+		order by create_date desc
+	</select>
+	
+	<update id="updateActivityById" parameterType="map">
+		update promotion_activity 
+		<trim prefix="set" suffixOverrides=",">
+		<if test="activity_name!=null and activity_name!=''">activity_name=#{activity_name},</if>
+		<if test="activity_type!=null and activity_type!=''">activity_type=#{activity_type},</if>
+		<if test="activity_status !=null and activity_status !=''">activity_status=#{activity_status},</if>
+		<if test="start_time !=null and start_time !=''">start_time=#{start_time},</if>
+		<if test="end_time !=null and end_time !=''">end_time=#{end_time},</if>
+		<if test="active_time !=null and active_time !=''">active_time=#{active_time},</if>
+		<if test="update_by !=null and update_by !=''">update_by=#{update_by},</if>
+		<if test="update_date !=null and update_date !=''">update_date=#{update_date},</if>
+		<if test="remark !=null and remark !=''">remark=#{remark},</if>
+		</trim>
+		where activity_id=#{activity_id}
+	</update>
+		
+	<delete id="delActivityById" parameterType="string">
+		delete from promotion_activity where activity_id=#{activity_id}
+	</delete>
+	
+	
+<!-- target -->	
+	<insert id="addTarget" parameterType="map" keyProperty="target_id" useGeneratedKeys="true">
+		insert into promotion_target(activity_id,target_name,rule_type,enable_status,create_by,create_date,remark)
+		values(#{activity_id},#{target_name},#{rule_type},#{enable_status},#{create_by},#{create_date},#{remark})
+	</insert>
+	
+	<update id="updateTarget" parameterType="map">
+		update promotion_target 
+		<trim prefix="set" suffixOverrides=",">
+		<if test="target_name!=null and target_name!=''">target_name=#{target_name},</if>
+		<if test="rule_type!=null and rule_type!=''">rule_type=#{rule_type},</if>
+		<if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+		<if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+		<if test="update_date !=null and update_date !=''">update_date=#{update_date},</if>
+		<if test="remark!=null !=null and remark !=''">remark=#{remark},</if>
+		</trim>
+		where target_id=#{target_id}
+	</update>
+	
+	<select id="findTargetByActivityId" parameterType="string" resultType="map">
+		select target_id,target_name,rule_type,enable_status,remark from promotion_target where activity_id=#{activity_id}
+	</select>
+
+
+<!-- default_target -->	
+	<select id="findAllDefaultTargetToChoose" resultType="map">
+		select target_default_id,target_default_name,rule_type,enable_status,remark from promotion_target_default order by create_date desc
+	</select>
+	
+	<select id="findDefaultTargetById" parameterType="string" resultType="map">
+		select target_default_name,rule_type,enable_status,update_by,update_date,create_by,create_date,remark
+		from promotion_default_target where target_default_id=#{target_default_id}
+	</select>
+	
+	
+<!-- 以下暂未写dao -->
+<!-- Default_Target_Detail -->
+	<select id="findDefaultTargetDetailByDefaultId" parameterType="string" resultType="map">
+		select target_type,res_id,hierarchy,enable_status from promotion_target_default_detail where target_default_id=#{target_default_id}
+	</select>
+	
+	<insert id="insertDefaultDetail" parameterType="map" >
+		insert into promotion_target_default_detail (target_default_id,target_type,res_id,hierarchy,enable_status,create_by,create_date) 
+		values(#{target_default_id},#{target_type},#{res_id},#{hierarchy},#{enable_status},#{create_by},#{create_date})
+	</insert>
+
+	
+<!-- Target_Detail -->	
+	<insert id="insertTargetDetail" parameterType="map">
+		insert into promotion_target_detail(target_id,target_type,res_id,hierarchy,enable_status,create_by,create_date) 
+		values(#{target_id},#{target_type},#{res_id},#{hierarchy},#{enable_status},#{create_by},#{create_date})
+	</insert>
+	
+	<delete id="removeTargetDetailById" parameterType="string">
+		delete from promotion_target_detail where target_id=#{target_id}
+	</delete>
+	
+	<update id="updateTargetDetailById" parameterType="map">
+		update promotion_target_detail set enable_status=#{enable_status} 
+	</update>
+	
+	<select id="findTargetDetail" parameterType="map" resultType="map">
+	(SELECT
+		c.company_name AS name,
+		null as sn,
+		ptd.target_type,
+		ptd.res_id,
+		pt.rule_type as rule_type,
+		ptd.target_detail_id,
+		ptd.enable_status
+	FROM
+		promotion_target_detail ptd
+	JOIN company c ON c.company_id = ptd.res_id
+	JOIN promotion_target pt ON pt.target_id = ptd.target_id
+	WHERE
+		ptd.target_type = 1 and ptd.target_id=#{target_id}
+		<if test="company_name!=null and company_name!=''"> and c.company_name LIKE '%${company_name}%'</if>
+	ORDER BY ptd.create_date DESC)
+	UNION ALL
+	(SELECT
+		c.company_name as name,
+	ne.ne_no as sn,
+	ptd.target_type,
+	ptd.res_id,
+	pt.rule_type as rule_type,
+	ptd.target_detail_id,
+	ptd.enable_status
+	FROM
+		promotion_target_detail ptd
+	JOIN ne on ne.ne_id=ptd.res_id
+	join company c on c.company_id=ne.company_id
+	JOIN promotion_target pt ON pt.target_id = ptd.target_id
+	WHERE
+		ptd.target_type=2 and ptd.target_id=#{target_id}
+		<if test="ne_no!=null and ne_no!=''">
+		and (ne.device_name LIKE '%${ne_no}%' OR ne.ne_no LIKE '%${ne_no}%')
+		</if>
+	ORDER BY ptd.create_date DESC)
+	</select>
+
+
+	
+<!-- add By Ry -->
+
+<!-- activity_rule -->
+	<delete id="removeActivityRule" parameterType="string">
+		delete from promotion_activity_rule where activity_rule_id=#{activity_rule_id}
+	</delete>
+ 
+	<update id="updateActivityRule" parameterType="map">
+		update promotion_activity_rule 
+		<trim prefix="set" suffixOverrides=",">
+		<if test="discount_name!=null and discount_name!=''">discount_name=#{discount_name},</if>
+		<if test="discount_type!=null and discount_type!=''">discount_type=#{discount_type},</if>
+		<if test="discount_num!=null and discount_num!=''">discount_num=#{discount_num},</if>
+		<if test="rule_id!=null and rule_id!=''">rule_id=#{rule_id},</if>
+		<if test="valid_duration!=null and valid_duration!=''">valid_duration=#{valid_duration},</if>
+		<if test="remark!=null !=null and remark !=''">remark=#{remark},</if>
+		<if test="update_by!=null !=null and update_by !=''">update_by=#{update_by},</if>
+		<if test="update_date!=null !=null and update_date !=''">update_date=#{update_date},</if>
+		<if test="imgUrl !=null and imgUrl !=''">imgUrl=#{imgUrl},</if>
+		</trim>
+		where activity_rule_id=#{activity_rule_id}
+	</update>
+
+	<insert id="addActivityRule" parameterType="map">
+		insert into promotion_activity_rule (activity_id,discount_name,discount_type,discount_num,rule_id,valid_duration,remark,create_by,create_date,imgUrl) 
+		values(#{activity_id},#{discount_name},#{discount_type},#{discount_num},#{rule_id},#{valid_duration},#{remark},#{create_by},#{create_date},#{imgUrl})
+	</insert>
+		
+	<select id="findActivityRuleById" parameterType="map" resultType="map">
+		select ar.activity_rule_id,ar.imgUrl,ar.activity_id,ar.rule_id,ar.discount_type,ar.discount_num,ar.discount_name,ar.valid_duration,ar.create_by,ar.create_date,ar.update_by,ar.update_date,ar.remark,ar.imgUrl,r.rule_name,u.realName
+		from promotion_activity_rule ar 
+		LEFT JOIN promotion_rule r ON ar.rule_id = r.rule_id 
+		left join plat_user u on ar.create_by = u.userId
+		where ar.activity_id=#{activity_id} order by ar.create_date desc limit ${start},${limit}
+	</select>
+	
+	<select id="findActivityRuleCnt" parameterType="map" resultType="int">
+		select count(1) from promotion_activity_rule where activity_id=#{activity_id}
+	</select>
+	
+	
+<!-- target_detail -->	
+	<select id="findAcNameAndTaId" parameterType="map" resultType="map">
+		select a.activity_name,t.target_id,t.target_name,a.create_date from promotion_activity a 
+		left join promotion_target t on a.activity_id = t.activity_id 
+		where 1=1 
+		<if test="activity_name!=null and activity_name!=''"> and a.activity_name LIKE '%${activity_name}%'</if> 
+		order by a.create_date desc
+	</select>
+	
+	<delete id="delTarDetByTarDetId" parameterType="string" >
+		delete from promotion_target_detail where target_detail_id=#{target_detail_id}
+	</delete>
+	<update id="updateTgDetailStatusById" parameterType="map" >
+		update promotion_target_detail set enable_status = #{enable_status} where target_detail_id = #{target_detail_id}
+	</update>
+	
+<!-- ne -->
+	<select id="findNeByCompanyId" parameterType="map" resultType="map">
+		select 
+			n.ne_id,n.company_id,n.ne_no,n.hierarchy,c.company_id 
+		from 
+			company c left join ne n on c.company_id = n.company_id
+		where  c.company_id = #{company_id}
+		
+		<!-- <where>
+			<if test="ne_no != null and ne_no != ''">and ne_no=#{ne_no}</if>
+		</where> -->
+	</select>
+
+
+<!-- tree -->
+	<!-- 树节点搜索 -->
+	<select id="searchCompayTree" parameterType="map" resultType="map">
+		SELECT p.`company_id`,p.`company_name`,p.`p_company_id`, c.`hierarchy`
+		hierarchy,LENGTH(c.`hierarchy`) h_length
+		FROM (SELECT * FROM company v WHERE v.hierarchy REGEXP
+		'${hierarchy}' and v.del_status=0) p LEFT JOIN company c ON p.`company_id`=
+		c.`company_id` 
+		AND c.`company_name` LIKE '%${company_name}%' ORDER BY h_length DESC
+	</select>
+	
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadOrgTreeRoot" parameterType="map" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id)
+		cnt
+		FROM company c 
+		<where>
+			<choose>
+	        	<when test="mgrCompanyIds !=null and mgrCompanyIds != ''">
+					c.p_company_id=#{u_company_id} and c.`hierarchy` REGEXP '${hierarchy}' and c.del_status=0
+	        	</when>
+	        	<otherwise>
+	    			c.company_id=#{u_company_id}  and c.del_status=0
+	        	</otherwise>
+    		</choose>
+			<if test="mgrCompanyIds!=null and mgrCompanyIds!=''"></if>
+		</where>
+	</select>
+	
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadOrgTreeByPid" parameterType="string" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id and m.del_status=0)
+		cnt
+		FROM company c WHERE p_company_id= #{p_company_id} and c.del_status=0
+	</select>
+	
+<!-- 设为默认 -->	
+	<select id="findTgDetailById" parameterType="string" resultType="map">
+		select target_detail_id,target_id,target_type,res_id,hierarchy,enable_status,create_by,create_date,update_by,update_date 
+		from promotion_target_detail 
+		where target_detail_id=#{target_detail_id}
+	</select>
+	<select id="findTargetById" parameterType="string" resultType="map" >
+		select target_id,activity_id,target_name,rule_type,enable_status,update_by,update_date,create_by,create_date,remark 
+		from promotion_target 
+		where target_id = #{target_id}
+	</select>
+  	<insert id="setTargetToDefault" parameterType="map" useGeneratedKeys="true" keyProperty="target_default_id" >
+		insert into promotion_target_default(target_default_name,rule_type,enable_status,update_by,update_date,create_by,create_date,remark) 
+		values(#{target_name},#{rule_type},#{enable_status},#{update_by},#{update_date},#{create_by},#{create_date},#{remark})
+	</insert>
+	
+<!-- 删除rule时，判断规则是否已被优惠券绑定 -->
+	<select id="existsRuleIdInAcRule" parameterType="string" resultType="int">
+		select count(rule_id) from promotion_activity_rule where rule_id = #{rule_id}
+	</select>	
+	
+	<select id="findDetailBytargetId" parameterType="string"  resultType="map" >
+		select 
+			target_detail_id,target_id,target_type,res_id,hierarchy,enable_status,create_by,create_date,update_by 
+		from 
+			promotion_target_detail 
+		where 
+			target_id = #{target_id}
+	</select>
+	
+	
+	<select id="findDetailDefByDefId" parameterType="string"  resultType="map" >
+		select 
+			target_detail_id,target_default_id,target_type,res_id,hierarchy,enable_status,create_by,create_date,update_by,update_date
+		from 
+			promotion_target_default_detail
+		where 
+			target_default_id = #{target_default_id}
+	</select>
+	
+	
+	<select id="getTgIdByAcid" parameterType="string" resultType="string">
+		select target_id from promotion_target where activity_id = #{activity_id}
+	</select>
+	
+<!-- 判断父级 -->	
+	<select id="getConIdByNeId" parameterType="string" resultType="string">
+		select company_id from ne where ne_id = #{res_id}
+	</select>
+	<select id="getTgDetByRid" parameterType="map" resultType="map">
+		select target_detail_id from promotion_target_detail where target_id = #{target_id} and res_id = #{company_id}
+	</select>
+	<select id="getPconIdByCid" parameterType="string" resultType="string">
+		select p_company_id from company where company_id=#{res_id}
+	</select>
+	<select id="getTgDetByTgIdRid" parameterType="map" resultType="map">
+		select target_detail_id from promotion_target_detail where target_id = #{target_id} and res_id = #{res_id}
+	</select>
+	
+	
+	<delete id="delAcRuleByAcId" parameterType="string" >
+		delete from promotion_activity_rule where activity_id=#{activity_id}
+	</delete>
+	<delete id="delTargetByAcId" parameterType="string" >
+		delete from promotion_target where activity_id=#{activity_id}
+	</delete>
+	<delete id="delTgDetailByTgId" parameterType="string" >
+		delete from promotion_target_detail where target_id=#{tgId}
+	</delete>
+	
+</mapper>

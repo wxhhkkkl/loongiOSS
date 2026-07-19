@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.neReportver.mapper.NeReportverMapper">
+	<select id="queryList" resultType="com.kangjia.modules.service.neReportver.entity.NeReportver">
+		SELECT
+		 	DISTINCT nr.*
+		from ne_reportver nr
+		left join ne_type_reportver ntr on ntr.reportver_id=nr.reportver_id
+		left join ne_type nt on ntr.netype_id=nt.netype_id
+		WHERE 1=1
+		<if test=" netypeId != null  and  netypeId != ''">
+			and nt.netype_id = #{netypeId}
+		</if>
+		<if test=" netypeName != null  and  netypeName != ''">
+			and nt.netype_name = #{netypeName}
+		</if>
+		<if test=" reportverId != null  and  reportverId != ''">
+			and nr.reportver_id = #{reportverId}
+		</if>
+		<if test=" reportName != null  and  reportName != ''">
+			and nr.report_name like concat('%',#{reportName},'%')
+		</if>
+		order by nr.order_no
+	</select>
+</mapper>

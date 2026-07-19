@@ -1,0 +1,11 @@
+{
+  "common": { "save": "Save", "cancel": "Cancel", "confirm": "Confirm", "delete": "Delete", "edit": "Edit", "add": "Add", "search": "Search", "reset": "Reset", "export": "Export", "import": "Import", "yes": "Yes", "no": "No", "back": "Back", "loading": "Loading...", "noData": "No Data", "operation": "Operation", "status": "Status", "enabled": "Enabled", "disabled": "Disabled" },
+  "login": { "title": "Smart Device Admin", "username": "Username", "password": "Password", "login": "Login", "changePassword": "Change Password", "oldPassword": "Old Password", "newPassword": "New Password", "confirmPassword": "Confirm Password", "passwordMismatch": "Passwords do not match", "loginSuccess": "Login successful", "loginFailed": "Login failed" },
+  "menu": { "dashboard": "Dashboard", "deviceMgmt": "Device Management", "deviceList": "Device List", "reportMgmt": "Report Management", "inspectionReport": "Inspection Reports", "systemMgmt": "System Management", "userMgmt": "User Management", "roleMgmt": "Role Management", "menuMgmt": "Menu Management", "orgMgmt": "Organization Management" },
+  "user": { "username": "Username", "realName": "Name", "roles": "Roles", "orgs": "Organizations", "createdAt": "Created", "createUser": "Add User", "editUser": "Edit User", "initialPassword": "Initial Password" },
+  "role": { "roleName": "Role Name", "roleCode": "Role Code", "permissions": "Menu Permissions", "createRole": "Add Role", "editRole": "Edit Role", "assignPermissions": "Assign Permissions" },
+  "org": { "orgName": "Org Name", "orgCode": "Org Code", "parentOrg": "Parent Org", "sortOrder": "Order", "createOrg": "Add Org", "editOrg": "Edit Org" },
+  "device": { "deviceId": "Device ID", "deviceName": "Device Name", "model": "Model", "orgName": "Organization", "serialNo": "Serial No", "createdAt": "Registered", "editDevice": "Edit Device", "changeLog": "Change Log" },
+  "report": { "reportNo": "Report No", "deviceName": "Device", "orgName": "Organization", "detectTime": "Detection Time", "totalScore": "Total Score", "inspectionItems": "Inspection Items", "itemName": "Item", "detectValue": "Value", "score": "Score" },
+  "dashboard": { "totalDevices": "Total Devices", "totalInspections": "Total Inspections", "avgScore": "Avg Score", "dateRange": "Date Range", "today": "Today", "thisWeek": "This Week", "thisMonth": "This Month", "custom": "Custom" }
+}

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="logs"> 
+	
+	<insert id="insertSystemLog" parameterType="hashmap" >
+	    INSERT INTO system_log
+            (stamp,
+             action,
+             actionname,
+             method,
+             params,
+             result,
+             operator,
+             timelength,
+             exception,
+             isexception)
+		VALUES (#{stamp},
+		        #{action},
+		        #{actionname},
+		        #{method},
+		        #{params},
+		        #{result},
+		        #{operator},
+		        #{timelength},
+		        #{exception},
+		        #{isexception});
+	</insert>
+	
+ 	<!-- 查询所有系统操作日志信息总数 -->
+	<select id="findPageSystemLogCount" parameterType="SystemLog" resultType="int">
+		SELECT 	
+			count(1)
+		FROM 
+			system_log 
+		<include refid="whereCase" />
+	</select>
+	
+	<!-- 分页查询所有系统操作日志 -->
+	<select id="findPageSystemLog" parameterType="SystemLog" resultType="SystemLog">
+		 SELECT 	stamp, 
+			seqno, 
+			action, 
+			actionname, 
+			method, 
+			params, 
+			result, 
+		    operator, 
+			timelength, 
+			exception, 
+			isexception
+		FROM 
+			system_log 
+		<include refid="whereCase" />
+		ORDER BY stamp DESC
+	</select>
+	
+	<!-- 查询所有系统操作日志 -->
+	<sql id="sqlFindAllSystemLog">
+	    SELECT 	stamp, 
+			seqno, 
+			action, 
+			actionname, 
+			method, 
+			params, 
+			result, 
+			(SELECT t.realName FROM plat_user t where t.userId=operator) operator, 
+			timelength, 
+			exception, 
+			isexception
+		FROM 
+			system_log 
+		WHERE 1=1
+	   <if test="operator != '' and operator != null"> AND operator = #{operator}</if>
+	   <if test="timelength != '' and timelength != null"> AND timelength &gt; #{timelength}</if>
+	   <if test="method != '' and method != null"> AND method like '%${method}%'</if>
+	   <if test="starttime != '' and starttime != null"> AND stamp &gt;= #{starttime}</if>
+	   <if test="endtime != '' and endtime != null"> AND stamp &lt;= #{endtime}</if>
+	   <if test="isexception != '' and isexception != null"> AND isexception = #{isexception}</if>
+	   ORDER BY stamp DESC
+    </sql>
+	
+	<!--查询条件--> 
+	<sql id="whereCase">
+		<where>
+			<if test="timelength != '' and timelength != null"> timelength <![CDATA[>]]> #{timelength}</if>
+			<if test="method != '' and method != null"> AND method LIKE '%${method}%'</if>
+			<if test="actionname != '' and actionname != null"> AND actionname LIKE '%${actionname}%'</if>
+			<if test="starttime != '' and starttime != null"> AND stamp <![CDATA[>=]]> #{starttime}</if>
+			<if test="endtime != '' and endtime != null"> AND stamp <![CDATA[<=]]>  #{endtime}</if>
+			<if test="isexception != '' and isexception != null"> AND isexception = #{isexception}</if>
+		</where>	
+	</sql>
+	
+	
+	
+	
+    <!--查询条件--> 
+	<sql id="epgAdControlWhereCase">
+		<where>
+		   <if test="il.oemid != '' and il.oemid != null"> AND oemid = #{il.oemid}</if>
+		   <if test="il.uid != '' and il.uid != null"> AND uid = #{il.uid}</if>
+		   <if test="il.runtime != '' and il.runtime != null"> AND runtime <![CDATA[ > ]]> #{il.runtime} </if>
+		   <if test="il.starttime != '' and il.starttime != null"> AND requesttime <![CDATA[ >= ]]> #{il.starttime}</if>
+		   <if test="il.endtime != '' and il.endtime != null"> AND requesttime <![CDATA[ <= ]]> #{il.endtime}</if>
+		   <if test="il.resdesc != '' and il.resdesc != null"> AND resdesc = #{il.resdesc}</if>
+		</where>	
+	</sql>
+    
+    
+</mapper> 

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.ne.mapper.NeMapper">
+
+	<update id="updateNeByMap" parameterType="map">
+		update 
+			ne 
+		set
+				<if test=" deviceName != null">
+						<choose>
+							<when test='deviceName !=""'>
+				    			device_name=#{deviceName},
+				    		</when>
+				    		<otherwise>
+				    			device_name=null,
+				    		</otherwise>
+				    	</choose>
+				    </if> 
+				    
+				     <if test="companyId != null  and  companyId != ''">
+							company_id=#{companyId},
+				    </if>
+				    
+				      <if test=" deviceStatus != null  and  deviceStatus != ''">
+						<choose>
+				    		<when test="deviceStatus ==2">
+				    			device_status=#{deviceStatus},
+				    			active_time=#{update_date},
+				    		</when>
+				    		<otherwise>
+				    			device_status=#{deviceStatus},
+				    		</otherwise>
+				    	</choose>
+				    </if> 
+				    <if test=" manager != null">
+						<choose>
+				    		<when test="manager != ''">
+				    			manager=#{manager},
+				    		</when>
+				    		<otherwise>
+				    			manager=null,
+				    		</otherwise>
+				    	</choose>
+				    </if> 
+				    <if test=" managerPhone != null">
+						<choose>
+				    		<when test="managerPhone !=''">
+				    			manager_phone=#{managerPhone},
+				    		</when>
+				    		<otherwise>
+				    			manager_phone=null,
+				    		</otherwise>
+				    	</choose>
+				    </if> 
+				     <if test=" deviceTypeId != null and deviceTypeId != ''">
+						device_type_id=#{deviceTypeId},
+				    </if>
+				    <if test=" tariffPackageId != null">
+						<choose>
+				    		<when test="tariffPackageId !=''">
+				    			tariff_package_id=#{tariffPackageId},
+				    		</when>
+				    		<otherwise>
+				    			tariff_package_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if> 
+				    <if test=" deviceReport != null">
+						<choose>
+				    		<when test="deviceReport !=''">
+				    			device_report=#{deviceReport},
+				    		</when>
+				    		<otherwise>
+				    			device_report=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				     <if test=" paymentType != null">
+						<choose>
+				    		<when test="paymentType !=''">
+				    			payment_type=#{paymentType},
+				    		</when>
+				    		<otherwise>
+				    			payment_type=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				     <if test=" handleMode != null">
+						<choose>
+				    		<when test="handleMode !=''">
+				    			handle_mode=#{handleMode},
+				    		</when>
+				    		<otherwise>
+				    			handle_mode=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				     <if test=" reportSource != null">
+						<choose>
+				    		<when test="reportSource !=''">
+				    			report_source=#{reportSource},
+				    		</when>
+				    		<otherwise>
+				    			report_source=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				   
+				    <if test=" rentStartDate != null">
+						<choose>
+				    		<when test="rentStartDate != ''">
+				    			rent_start_date=#{rentStartDate},
+				    		</when>
+				    		<otherwise>
+				    			rent_start_date=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				     <if test=" rentStatus != null">
+						<choose>
+				    		<when test="rentStatus != ''">
+				    			rent_status=#{rentStatus},
+				    		</when>
+				    		<otherwise>
+				    			rent_status=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				     <if test=" expiryDate != null">
+						<choose>
+				    		<when test="expiryDate != ''">
+				    			expiry_date=#{expiryDate},
+				    		</when>
+				    		<otherwise>
+				    			expiry_date=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				    <if test=" provinceId != null">
+						<choose>
+				    		<when test="provinceId != ''">
+				    			province_id=#{provinceId},
+				    		</when>
+				    		<otherwise>
+				    			province_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    <if test=" cityId != null">
+						<choose>
+				    		<when test=" cityId != ''">
+				    			city_id=#{cityId},
+				    		</when>
+				    		<otherwise>
+				    			city_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				    
+				     <if test=" address != null">
+						<choose>
+				    		<when test=" address != ''">
+				    			address=#{address},
+				    		</when>
+				    		<otherwise>
+				    			address=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				    <if test=" rechargeInsepectCount != null ">
+						<choose>
+				    		<when test=" rechargeInsepectCount != ''">
+				    			recharge_insepect_count=#{rechargeInsepectCount},
+				    		</when>
+				    		<otherwise>
+				    			recharge_insepect_count=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				    <if test=" inspectedCount != null">
+						<choose>
+				    		<when test="inspectedCount != ''">
+				    			inspected_count=#{inspectedCount},
+				    		</when>
+				    		<otherwise>
+				    			inspected_count=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    <if test=" scene1Id != null">
+						<choose>
+				    		<when test="scene1Id != ''">
+				    			scene1_id=#{scene1Id},
+				    		</when>
+				    		<otherwise>
+				    			scene1_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    <if test=" scene2Id != null">
+						<choose>
+				    		<when test=" scene2Id != ''">
+				    			scene2_id=#{scene2Id},
+				    		</when>
+				    		<otherwise>
+				    			scene2_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    
+				     <if test=" remark != null">
+						<choose>
+				    		<when test="remark != ''">
+				    			remark=#{remark},
+				    		</when>
+				    		<otherwise>
+				    			remark=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    update_date=#{updateDate} ,update_by=#{updateBy}
+				    where ne_id = #{neId}  
+		
+	</update>
+
+	<select id="getImportNeInfoById" resultType="java.util.Map">
+	    SELECT ne_no neNo,device_name deviceName,company_name companyName,manager,manager_phone managerPhone,device_status deviceStatus,
+	    device_type_id deviceTypeId,tariff_package_id tariffPackageId,device_report deviceReport,payment_type paymentType,
+	    handle_mode handleMode,report_source reportSource,rent_start_date rentStartDate,rent_status rentStatus,expiry_date expiryDate,
+	    province_id provinceId,city_id cityId,address,
+	    recharge_insepect_count rechargeInsepectCount,inspected_count inspectedCount,
+	    scene1_id scene1Id,scene2_id scene2Id,remark,
+	    company_id,hierarchy,ne_id neId FROM  v_car 
+	    <where>  
+		ne_id =#{neId}   
+	    </where>
+	</select>
+	<select id="queryNeInfoBySn" resultType="com.kangjia.modules.service.ne.entity.Ne">
+	    SELECT * FROM  v_car 
+	    <where>  
+		ne_no =#{neNo}   
+	    </where>
+	</select>
+</mapper>

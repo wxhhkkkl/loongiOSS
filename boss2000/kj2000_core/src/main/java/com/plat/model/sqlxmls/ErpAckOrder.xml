@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="erpAckOrder">
+	<select id="getByOrderNo" parameterType="java.lang.String" resultType="map">
+      	select eao.*
+		from erp_ack_order eao
+		Where eao.order_no=#{order_no,jdbcType=VARCHAR}
+		 limit 1
+	</select>
+</mapper> 
+

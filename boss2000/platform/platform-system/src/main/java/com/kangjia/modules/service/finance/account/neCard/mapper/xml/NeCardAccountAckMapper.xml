@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.finance.account.neCard.mapper.NeCardAccountAckMapper">
+
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.finance.account.neCard.entity.NeCardAccountAck">
+		select ncaa.*,ac.company_name account_company_name,(select count(*) from ne_card_account nca where nca.ack_id=ncaa.ack_id) device_count
+		from ne_card_account_ack ncaa
+		left join company ac on ac.company_id=ncaa.account_company_id
+		where ncaa.account_company_id = #{account_company_id}
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND ncaa.account_hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+		<if test="start_date != null">
+			AND ncaa.ack_date &gt;= #{start_date}
+		</if>
+		<if test="end_date != null">
+			AND ncaa.ack_date &lt;= #{end_date}
+		</if>
+		order by ncaa.account_company_id asc,ncaa.ack_date desc
+		 <if test="start != null">
+			limit #{start},#{limit}
+		</if>
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(*)
+			from ne_card_account_ack ncaa
+		where ncaa.account_company_id = #{account_company_id}
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND ncaa.account_hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+		<if test="start_date != null ">
+			AND ncaa.ack_date &gt;= #{start_date}
+		</if>
+		<if test="end_date != null ">
+			AND ncaa.ack_date &lt;= #{end_date}
+		</if>
+		
+		
+	</select>
+</mapper>

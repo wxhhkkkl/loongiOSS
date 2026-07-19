@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="inspect">
+	<select id="getInspectTarget" parameterType="map"  resultType="map" >
+		select 
+			target_id id,another_name name,parent_id pid,inspect_level level
+		from  inspect_target 
+		where del_flag=1 
+		<if test="inspect_level != null and inspect_level != ''">
+			and inspect_level in(${inspect_level}) 
+		</if>
+		
+		order by inspect_level,parent_id,sort
+	</select>
+	
+	<select id="getInspectScore" parameterType="map"  resultType="map" >
+		select n.company_id,ids.* from inspect_dds_score ids
+		join ne n on n.ne_id=ids.device_id
+		where n.`hierarchy` REGEXP '${hierarchy}'
+		<if test="device_name != null and device_name != ''">
+			AND (n.ne_no like '%${device_name}%' or n.device_name like '%${device_name}%')
+		</if>
+		<if test="startInspectDate != null and startInspectDate != ''">and ids.create_time >= #{startInspectDate}</if>
+		<if test="endInspectDate != null and endInspectDate != ''">and ids.create_time <![CDATA[ < ]]>
+			DATE_FORMAT(DATE_SUB(#{endInspectDate},INTERVAL -1 DAY),'%Y-%m-%d')
+		</if>
+		<if test="inspect_base_id != null and inspect_base_id != ''">and ids.inspect_code = #{inspect_base_id}</if>
+		<if test="company_id != null and company_id != ''">and n.company_id = #{company_id}</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND n.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+	</select>
+	
+	<select id="getInspectScoreById" parameterType="string"  resultType="map" >
+		select ids.* from inspect_dds_score ids
+		where ids.inspect_code=#{inspect_code}
+	</select>
+	
+</mapper>

@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="enterpriseBrain"> 
+   <insert id="insertEnterpriseBrainRequest" parameterType="list">
+		INSERT INTO enterprise_brain_config
+		(
+		granularity_scope,
+		company_id,
+		hierarchy,
+		select_hierarchy,
+		start_time,
+		end_time,
+		ne_nos,
+		scope_type,
+		create_by,
+		search_key,
+		search_url,
+		create_date,
+		remark
+		) VALUES
+		<foreach item="item" collection="list" separator=",">
+		(
+			#{item.granularity_scope},
+			#{item.company_id},
+			#{item.hierarchy},
+			#{item.select_hierarchy},
+			#{item.start_time},
+			#{item.end_time},
+			#{item.ne_nos},
+			#{item.scope_type},
+			#{item.create_by},
+			#{item.search_key},
+			#{item.search_url},
+			#{item.create_date},
+			#{item.remark}
+		)
+		</foreach>
+		
+		<!-- company(company_id,company_name,p_company_id,company_address,company_logo,connect_user,remark,create_user,create_time,domain_name)
+		VALUE(#{company_id},#{company_name},#{p_company_id},#{company_address},#{company_logo},#{connect_user},#{remark},#{create_user},#{create_time},#{domain_name}) -->
+	</insert>
+	
+	
+	<select id="getEnterpriseBrainConfigCnt" parameterType="map" resultType="int">
+		select count(1)
+		 from enterprise_brain_config t
+		LEFT JOIN plat_user u on u.userId=t.create_by
+		<where>
+		1=1
+			<if test="startDate != null and startDate != ''">and t.start_time >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and t.end_time <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND t.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND t.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="granularity_scope != null and granularity_scope != ''">
+				AND t.granularity_scope=#{granularity_scope}
+			</if>
+		</where>
+	</select>
+	<!-- 定时任务-->
+	<select id="getEnterpriseBrainConfig" parameterType="map" resultType="map">
+		select t.*,u.realName,c.company_name,(case when t.scope_type='2' then t.ne_nos else (select cc.company_name from company cc where cc.company_id=t.company_id) end )res
+		 from enterprise_brain_config t
+		LEFT JOIN plat_user u on u.userId=t.create_by
+		LEFT JOIN company c on c.company_id=u.orgId
+		<where>
+		1=1
+			<if test="startDate != null and startDate != ''">and t.start_time >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and t.end_time <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND t.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND t.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="granularity_scope != null and granularity_scope != ''">
+				AND t.granularity_scope=#{granularity_scope}
+			</if>
+		</where>
+		order by t.granularity_scope desc,start_time desc
+		<if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+		</if>
+	</select>
+	
+	<select id="getEbByParam" parameterType="map" resultType="EnterpriseBrainRequest">
+		select t.*
+		 from enterprise_brain_config t
+		<where>
+		1=1
+			<if test="hierarchy!= null and hierarchy!=''">
+				and t.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				 and t.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="search_key != null and search_key != ''">
+				 and t.search_key =#{search_key}
+			</if>
+			<if test="company_id != null and company_id != ''">
+				 and t.company_id =#{company_id}
+			</if>
+			<if test="granularity_scope != null and granularity_scope != ''">
+				and  t.granularity_scope =#{granularity_scope}
+			</if>
+			<if test="start_time != null and start_time != ''">
+				and  t.start_time =#{start_time}
+			</if>
+		</where>
+		order by t.create_date desc limit 1
+	</select>
+	
+	<select id="getInspectCntWithPopulationDate" parameterType="map" resultType="map">
+		SELECT
+			sum(IF(
+				 <choose>
+				    <when test="columnType!= null and columnType==1">
+				      	r.inspect_cnt >= #{inspectCntMin}
+				    </when>
+				    <when test="columnType!= null and columnType==2">
+				      	r.inspect_cnt >= #{inspectCntMin} and  r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </when>
+				    <otherwise>
+				      	r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </otherwise>
+				  </choose>
+			, 1, 0)) totalCnt,
+			sum(IF(
+				 <choose>
+				    <when test="columnType!= null and columnType==1">
+				      	r.inspect_cnt >= #{inspectCntMin}
+				    </when>
+				    <when test="columnType!= null and columnType==2">
+				      	r.inspect_cnt >= #{inspectCntMin} and  r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </when>
+				    <otherwise>
+				      	r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </otherwise>
+				  </choose>
+			AND r.sex = 1, 1, 0)) manCnt,
+			sum(IF(
+				 <choose>
+				    <when test="columnType!= null and columnType==1">
+				      	r.inspect_cnt >= #{inspectCntMin}
+				    </when>
+				    <when test="columnType!= null and columnType==2">
+				      	r.inspect_cnt >= #{inspectCntMin} and  r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </when>
+				    <otherwise>
+				      	r.inspect_cnt <![CDATA[  <=  ]]>  #{inspectCntMax}
+				    </otherwise>
+				  </choose>
+			AND r.sex = 0, 1, 0)) womanCnt
+			FROM
+			report_customer_company1 r
+			join ne n on n.hierarchy=r.ne_hierarchy
+		<where>
+			<choose>
+				<when test="scope_type!= null and scope_type==1">
+					and r.company_id=#{company_id}
+				</when>
+				<otherwise>
+					and n.ne_no in (${ne_nos})
+				</otherwise>
+			</choose>
+		
+			<if test="start_time!= null and start_time!=''">
+				and r.report_month >=#{start_time}
+			</if>
+			<if test="end_time!= null and end_time!=''">
+				and r.report_month <![CDATA[  <=  ]]>#{end_time}
+			</if>
+		</where>
+	</select>
+	
+	<select id="getScoreWithPopulationDate" parameterType="map" resultType="map">
+		select 
+			r.score_type,sum(r.customer_cnt) totalCnt
+		from 
+			report_customer_company2 r 
+		<where>
+			<!-- <choose>
+				<when test="scope_type!= null and scope_type=1">
+					r.company_id=#{company_id}
+				</when>
+				<otherwise>
+					n.ne_no in (${ne_nos})
+				</otherwise>
+			</choose> -->
+			r.company_id=#{company_id}
+			<if test="start_time!= null and start_time!=''">
+				and r.report_month >=#{start_time}
+			</if>
+			<if test="end_time!= null and end_time!=''">
+				and r.report_month <![CDATA[  <=  ]]>#{end_time}
+			</if>
+			<if test="sex!= null">
+				and r.sex = #{sex}
+			</if>
+		</where>
+		group by 
+			r.score_type
+	</select>
+	<select id="getScoreWithAgeDate" parameterType="map" resultType="map">
+		select
+			r.age_type,
+			sum(r.customer_cnt) totalCnt,sum(if(r.score_type=1,r.customer_cnt,0)) goodCnt,
+			sum(if(r.score_type=2,r.customer_cnt,0)) mildCnt,sum(if(r.score_type=3,r.customer_cnt,0)) moderateCnt
+		from 
+			report_customer_company2 r 
+		<where>
+			<!-- <choose>
+				<when test="scope_type!= null and scope_type=1">
+					r.company_id=#{company_id}
+				</when>
+				<otherwise>
+					n.ne_no in (${ne_nos})
+				</otherwise>
+			</choose> -->
+			r.company_id=#{company_id}
+			<if test="start_time!= null and start_time!=''">
+				and r.report_month >=#{start_time}
+			</if>
+			<if test="end_time!= null and end_time!=''">
+				and r.report_month <![CDATA[  <=  ]]>#{end_time}
+			</if>
+			<if test="sex!= null">
+				and r.sex = #{sex}
+			</if>
+		</where>
+		group by 
+			r.age_type
+		order by r.age_type
+	</select>
+	
+	<select id="getInspectCntWithMetricDate" parameterType="map" resultType="map">
+		select
+			r.metric_id,r.metric_name,sum(r.customer_cnt) totalCnt,sum(if(r.score_type=1,r.customer_cnt,0)) goodCnt,
+			sum(if(r.score_type=2,r.customer_cnt,0)) mildCnt,sum(if(r.score_type=3,r.customer_cnt,0)) moderateCnt
+		from 
+			report_customer_company3 r 
+		<where>
+			<!-- <choose>
+				<when test="scope_type!= null and scope_type=1">
+					r.company_id=#{company_id}
+				</when>
+				<otherwise>
+					n.ne_no in (${ne_nos})
+				</otherwise>
+			</choose> -->
+			r.company_id=#{company_id}
+			<if test="start_time!= null and start_time!=''">
+				and r.report_month >=#{start_time}
+			</if>
+			<if test="end_time!= null and end_time!=''">
+				and r.report_month <![CDATA[  <=  ]]>#{end_time}
+			</if>
+			<if test="sex!= null">
+				and r.sex = #{sex}
+			</if>
+		</where>
+		group by 
+			r.metric_id
+		order by r.metric_id
+	</select>
+	<select id="getTargetDate" parameterType="map" resultType="map">
+		select r.metric_id,r.metric_name,sum(e0_cnt) goodCnt,
+			sum(e1_cnt) mildCnt,sum(e2_cnt) moderateCnt,sum(customer_cnt) totalCnt
+		from report_customer_company4 r
+		<where>
+			<!-- <choose>
+				<when test="scope_type!= null and scope_type=1">
+					r.company_id=#{company_id}
+				</when>
+				<otherwise>
+					n.ne_no in (${ne_nos})
+				</otherwise>
+			</choose> -->
+			r.company_id=#{company_id}
+			<if test="start_time!= null and start_time!=''">
+				and r.report_month >=#{start_time}
+			</if>
+			<if test="end_time!= null and end_time!=''">
+				and r.report_month <![CDATA[  <=  ]]>#{end_time}
+			</if>
+			<if test="sex!= null">
+				and r.sex = #{sex}
+			</if>
+		</where>
+		GROUP BY r.metric_id
+		ORDER BY sum(r.e2_cnt) desc,sum(e1_cnt) desc,sum(e0_cnt) desc,sum(customer_cnt) desc limit 5
+	</select>
+	
+	<select id="getFocusPopulationDate" parameterType="map" resultType="map">
+		select age_type,totalCnt,manCnt,womanCnt,ROUNd(manCnt*100/totalCnt) manLinkRatio,100-ROUNd(manCnt*100/totalCnt) womanLinkRatio
+		from (
+			select 
+				r.age_type,
+				sum(r.customer_cnt) totalCnt,sum(if(r.sex=1,r.customer_cnt,0)) manCnt,
+				sum(if(r.sex=0,r.customer_cnt,0)) womanCnt
+			from 
+				report_customer_company2 r 
+			<where>
+				<!-- <choose>
+					<when test="scope_type!= null and scope_type=1">
+						r.company_id=#{company_id}
+					</when>
+					<otherwise>
+						n.ne_no in (${ne_nos})
+					</otherwise>
+				</choose> -->
+				r.company_id=#{company_id}
+				and r.score_type>2
+				<if test="start_time!= null and start_time!=''">
+					and r.report_month >=#{start_time}
+				</if>
+				<if test="end_time!= null and end_time!=''">
+					and r.report_month <![CDATA[  <=  ]]>#{end_time}
+				</if>
+				<if test="sex!= null">
+					and r.sex = #{sex}
+				</if>
+			</where>
+			group by 
+				r.age_type
+		)t
+	</select>
+	<select id="getInspectGuide" parameterType="map" resultType="map">
+		select * from inspect_guide where target_id=#{metric_id} ORDER BY type desc limit 1
+	</select>
+	
+	
+	<delete id="delEnterpriseBrainConfig" parameterType="string">
+		DELETE FROM enterprise_brain_config WHERE ebq_id in( ${_parameter})
+	</delete>
+</mapper> 

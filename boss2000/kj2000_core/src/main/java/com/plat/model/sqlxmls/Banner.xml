@@ -1,0 +1,1305 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="banner">
+    
+	<select id="findCommandPay" parameterType="map" resultType="map">
+      	SELECT  
+			c.company_name AS `buyer_company_name`,
+			pd.company_id AS `buyer_id`,
+			pd.passwd_id AS `passwd_id`,
+			pd.batch_no AS `batch_no`,
+			pd.batch_cnt AS `batch_cnt`,
+			pd.passwd_type AS `passwd_type`,
+			pd.create_date AS `create_date`,
+			pd.enable_status AS `enable_status`,
+			CONCAT(
+				pd.start_time,
+				'~',
+				pd.end_time
+			) validity_period,
+			pd.start_time AS `start_time`,
+			pd.end_time AS `end_time`,
+			pd.remark AS `remark`,
+			u.realName create_by
+		FROM promotion_passwd pd 
+		LEFT JOIN company c ON pd.company_id = c.company_id
+		LEFT JOIN plat_user u ON pd.create_by = u.userid
+		WHERE 
+			  pd.hierarchy LIKE '%${select_hierarchy}%'
+		 <if test="company_id != null and company_id != ''">
+				AND pd.company_id = #{company_id}
+		 </if>
+		<if test="batch_no != null and batch_no != ''">
+				AND pd.batch_no LIKE '%${batch_no}%'
+		 </if>
+		<if test="enable_status != null and enable_status != ''">
+				AND pd.enable_status = #{enable_status}
+		 </if>
+		 GROUP BY pd.passwd_id
+		 ORDER BY pd.create_date DESC
+		 limit ${start},${limit}
+	</select>
+	
+	<select id="findCommandPayCount" parameterType="map" resultType="int">
+		SELECT count(*)	FROM (
+			SELECT  
+			c.company_name AS `buyer_company_name`,
+			pd.company_id AS `buyer_id`,
+			pd.passwd_id AS `passwd_id`,
+			pd.batch_no AS `batch_no`,
+			pd.batch_cnt AS `batch_cnt`,
+			pd.passwd_type AS `passwd_type`,
+			pd.create_date AS `create_date`,
+			pd.enable_status AS `enable_status`,
+			CONCAT(
+				pd.start_time,
+				'~',
+				pd.end_time
+			) validity_period,
+			pd.start_time AS `start_time`,
+			pd.end_time AS `end_time`,
+			pd.remark AS `remark`,
+			u.realName create_by
+		FROM promotion_passwd pd 
+		LEFT JOIN company c ON pd.company_id = c.company_id
+		LEFT JOIN plat_user u ON pd.create_by = u.userid
+		WHERE 
+			  pd.hierarchy LIKE '%${select_hierarchy}%'
+		 <if test="company_id != null and company_id != ''">
+				AND pd.company_id = #{company_id}
+		 </if>
+		<if test="batch_no != null and batch_no != ''">
+				AND pd.batch_no LIKE '%${batch_no}%'
+		 </if>
+		<if test="enable_status != null and enable_status != ''">
+				AND pd.enable_status = #{enable_status}
+		 </if>
+		 GROUP BY pd.passwd_id
+			)r
+	</select>
+	
+	<select id="findCommandPayDetail" parameterType="map" resultType="map">
+      	SELECT 
+			ppd.batch_no AS 'batch_no', 
+			ppd.use_status AS 'use_status', 
+			ppd.passwd_val AS 'passwd_val', 
+			ppd.customer_id AS 'customer_id', 
+			c.nick_name AS 'nick_name',
+      		c.userTel	AS 'userTel',
+			ppd.passwd_id AS 'passwd_id', 
+			ppd.ne_id AS 'ne_id', 
+			n.ne_no AS 'ne_no',
+			co.company_name AS 'company_name',
+			ppd.use_date AS 'use_date', 
+			c.customer_id AS 'customer_id' 
+		FROM promotion_passwd_detail ppd 
+		LEFT JOIN customer c ON ppd.customer_id = c.customer_id 
+		LEFT JOIN ne n ON  ppd.ne_id = n.ne_id 
+		LEFT JOIN company co ON ppd.company_id = co.company_id 
+		WHERE ppd.batch_no= #{batch_no} 
+		<if test="use_status != null and use_status != ''">
+				AND ppd.use_status = #{use_status}
+		 </if>
+		 <if test="passwd_val != null and passwd_val != ''">
+				AND ppd.passwd_val LIKE '%${passwd_val}%'
+		 </if>
+		 <if test="userTel != null and userTel != ''">
+				AND c.userTel LIKE '%${userTel}%'
+		 </if>
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 limit ${start},${limit}
+	</select>
+	
+	<select id="findCommandPayDetailCount" parameterType="map" resultType="int">
+		 SELECT 
+		 		count(1)
+		FROM promotion_passwd_detail ppd 
+		LEFT JOIN customer c ON ppd.customer_id = c.customer_id 
+		LEFT JOIN ne n ON  ppd.ne_id = n.ne_id 
+		LEFT JOIN company co ON ppd.company_id = co.company_id  
+		WHERE ppd.batch_no= #{batch_no} 
+		<if test="use_status != null and use_status != ''">
+				AND ppd.use_status = #{use_status}
+		 </if>
+		 <if test="passwd_val != null and passwd_val != ''">
+				AND ppd.passwd_val LIKE '%${passwd_val}%'
+		 </if>
+		 <if test="user_name != null and user_name != ''">
+				AND c.user_name LIKE '%${user_name}%'
+		 </if>
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+	</select>
+	
+	
+	<select id="findCommandPayNeRelation" parameterType="map" resultType="map">
+	    SELECT 
+		    n.ne_id AS 'ne_id' , 
+		    n.ne_no AS 'ne_no',
+		    n.device_name AS 'device_name',
+			c.company_name AS 'company_name',
+			nec.company_name AS 'necompany_name',
+			ppr.target_type AS 'target_type'
+	  	FROM promotion_passwd_res ppr 
+		LEFT JOIN ne n ON n.ne_id = ppr.res_id 
+		LEFT JOIN company c ON ppr.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        WHERE ppr.passwd_id =  #{passwd_id}
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if>
+		 limit ${start},${limit}
+	</select>
+	<select id="findCommandPayNeRelationCount" parameterType="map" resultType="int">
+		 SELECT count(1) 
+			FROM promotion_passwd_res ppr 
+		LEFT JOIN ne n ON n.ne_id = ppr.res_id 
+		LEFT JOIN company c ON ppr.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        WHERE ppr.passwd_id =  #{passwd_id}
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if>
+	</select>
+	
+		<!-- banner 查询 -->
+	<select id="findBannerList" parameterType="map" resultType="map">
+		SELECT b.*,pu.realName,pu.userid,pu.username,c.company_name 
+		FROM banner b
+		left join plat_user pu on b.create_user = pu.userId
+		left join company c on b.banner_company_id=c.company_id
+		where b.banner_type=1 and b.del_flag=1
+		<if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.banner_hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.banner_company_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.banner_hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="banner_name != null and banner_name != ''">
+				AND b.banner_name LIKE '%${banner_name}%'
+		 </if>
+		 <if test="banner_id != null and banner_id != ''">
+				AND b.banner_id =#{banner_id}
+		 </if>
+		 <if test="bannerIds != null and bannerIds != ''">
+				AND b.banner_id in (${bannerIds})
+		 </if>
+		 
+		 <if test="start != null and start != ''">
+		  limit ${start},${limit}
+		 </if>
+		
+	</select>
+	
+	<!-- banner 查询 -->
+	<select id="findBanners" parameterType="map" resultType="com.plat.model.plat.BannerPageCell">
+		SELECT b.*,pu.realName,pu.username,c.company_name 
+		FROM banner b
+		left join plat_user pu on b.create_user = pu.userId
+		left join company c on b.banner_company_id=c.company_id
+		where b.banner_type=1 and b.del_flag=1
+		<if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.banner_hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.banner_company_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.banner_hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="banner_name != null and banner_name != ''">
+				AND b.banner_name LIKE '%${banner_name}%'
+		 </if>
+		 <if test="banner_id != null and banner_id != ''">
+				AND b.banner_id =#{banner_id}
+		 </if>
+		 <if test="bannerIds != null and bannerIds != ''">
+				AND b.banner_id in (${bannerIds})
+		 </if>
+		 
+		 <if test="start != null and start != ''">
+		  limit ${start},${limit}
+		 </if>
+		
+	</select>
+	
+	<select id="findBannerListByNe" parameterType="map" resultType="map">
+	    SELECT * FROM banner b 
+	    left join plat_user pu 
+	    on b.create_user = pu.userId
+	    where 1=1 and b.banner_type=1 and b.del_flag=1
+		AND   b.banner_id  =
+				(SELECT br1.banner_id
+				        FROM banner ba1
+				        INNER JOIN banner_res br1 ON br1.banner_id = ba1.banner_id
+				        WHERE ba1.enable_status = 1
+				        AND br1.enable_status = 1
+				        AND INSTR( #{hierarchy}, br1.hierarchy )>0 
+				order by br1.hierarchy desc limit 1)
+	</select>
+	
+	<!-- banner Cut -->
+	<select id="findBannerListCut" parameterType="map" resultType="int">
+		SELECT count(b.banner_id)
+		FROM banner b
+		left join plat_user pu on b.create_user = pu.userId
+		left join company c on b.banner_company_id=c.company_id
+		where  b.banner_type=1 and b.del_flag=1
+	     <if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.banner_hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test=" company_name!= null  and company_name!= ''">
+			AND c.company_name LIKE '%${company_name}%'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.banner_company_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.banner_hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="banner_name != null and banner_name != ''">
+				AND b.banner_name LIKE '%${banner_name}%'
+		 </if>
+		  <if test="banner_id != null and banner_id != ''">
+				AND b.banner_id =#{banner_id}
+		 </if>
+		 <if test="bannerIds != null and bannerIds != ''">
+				AND b.banner_id in (${bannerIds})
+		 </if>
+	</select>
+	<!-- banner_res 查询 -->
+	<select id="findBannerRelation" parameterType="map" resultType="map">
+	    SELECT 
+	    	br.res_id,
+	    	br.banner_res_id,
+	    	br.banner_index,
+	    	br.banner_page,
+	    	br.enable_status,
+	    	br.create_user,
+	    	br.create_time,
+	    	br.remark,
+	    	pu.username,
+		    n.ne_id AS 'ne_id' , 
+		    n.ne_no AS 'ne_no',
+		    n.device_name AS 'device_name',
+			c.company_name AS 'company_name',
+			nec.company_name AS 'necompany_name',
+			br.res_type AS 'res_type'
+		FROM banner_res br 
+		LEFT JOIN ne n ON n.ne_id = br.res_id 
+		 left join plat_user pu 
+	    on br.create_user = pu.userId
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        where 1=1
+	    <if test="banner_id != null and banner_id != ''">
+				AND br.banner_id =  #{banner_id}
+		 </if>
+		  <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if> 
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 limit ${start},${limit}
+	</select>
+	<!-- banner_res Cut -->
+	<select id="findBannerRelationCut" parameterType="map" resultType="int">
+		 SELECT count(1) 
+			FROM banner_res br 
+		LEFT JOIN ne n ON n.ne_id = br.res_id 
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        WHERE br.banner_id =  #{banner_id}
+	</select>
+	<!-- goods_res 查询 -->
+	<select id="findGoodsRelation" parameterType="map" resultType="map">
+	    SELECT 
+	    	br.original_price,
+	    	br.price,
+	    	br.goods_id,
+	    	br.max_use_count,
+	    	br.valid_duration,
+	    	br.goods_res_id,
+	    	br.enable_status,
+	    	br.create_user,
+	    	br.create_time,
+	    	br.remark,
+	    	pu.username,
+		    n.ne_id AS 'ne_id', 
+		    n.ne_no AS 'ne_no',
+		    n.device_name AS 'device_name',
+			c.company_name AS 'company_name',
+			nec.company_name AS 'necompany_name',
+			br.res_type AS 'res_type'
+		FROM payment_goods_res br 
+		LEFT JOIN ne n ON n.ne_id = br.res_id 
+		 left join plat_user pu 
+	    on br.create_user = pu.userId
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        where 1=1
+	    <if test="goods_id != null and goods_id != ''">
+				AND br.goods_id =  #{goods_id}
+		 </if>
+		  <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if> 
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 limit ${start},${limit}
+	</select>
+	<!-- banner_res Cut -->
+	<select id="findGoodsRelationCut" parameterType="map" resultType="int">
+		 SELECT count(1) 
+			FROM payment_goods_res br 
+		LEFT JOIN ne n ON n.ne_id = br.res_id 
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6)  
+        WHERE br.goods_id =  #{goods_id}
+	</select>
+	
+	
+	<!-- 下一个ID -->
+	<select id="findByNextId" parameterType="map" resultType="String">
+				SELECT
+			AUTO_INCREMENT
+		FROM
+			INFORMATION_SCHEMA. TABLES
+		WHERE
+			TABLE_NAME = 'banner'
+	</select>
+	<!-- 下一个ID -->
+	<select id="findByGoodsNextId" parameterType="map" resultType="String">
+				SELECT
+			AUTO_INCREMENT
+		FROM
+			INFORMATION_SCHEMA. TABLES
+		WHERE
+			TABLE_NAME = 'payment_goods'
+	</select>
+	<insert id="addPromotionPasswd"  parameterType="java.util.Map" >
+	   insert into promotion_passwd 
+		   (
+		   batch_no,batch_cnt,enable_status,
+		   company_id,hierarchy,passwd_type,
+		   start_time,end_time,create_by,create_date,remark
+		   )
+	   	values
+	    <foreach collection="list" item="item" index="index" 
+	         separator=","> 
+	         (
+	         #{item.batch_no},
+	         #{item.batch_cnt},
+	         #{item.enable_status},
+	         #{item.buyer_id},
+	         #{item.buyer_hierarchy},
+	         #{item.passwd_type},
+	         #{item.start_time},
+	         #{item.end_time},
+	         #{item.create_by},
+	         #{item.create_date},
+	         #{item.remark}
+	         ) 
+	     </foreach> 
+ 	</insert>
+	<insert id="addBannerMag"  parameterType="java.util.Map" >
+	 <!-- selectKey 标签实现主键返回 -->
+    <!-- keyColumn:主键对应的表中的哪一列 -->
+    <!-- keyProperty：主键对应的pojo中的哪一个属性 -->
+    <!-- order：设置在执行insert语句前执行查询id的sql，在执行insert语句之后执行查询id的sql -->
+    <!-- resultType：设置返回的id的类型 -->
+  <!--   <selectKey keyColumn="banner_id" keyProperty="banner_id" order="AFTER" resultType="Integer">
+        SELECT LAST_INSERT_ID()
+    </selectKey>  -->
+	   insert into banner 
+		   (
+		   banner_name,banner_type,company_id,hierarchy,banner_company_id,banner_hierarchy,start_date,end_date,enable_status,
+		   banner_img,banner_url,banner_detail,
+		   create_time,create_user,remark,title_name,title_msg,icon_url,icon_name
+		   )
+	   	values
+	         (
+	         #{banner_name},
+	         #{banner_type},
+	         #{company_id},
+	         #{hierarchy},
+	         #{banner_company_id},
+	         #{banner_hierarchy},
+	         #{start_date},
+	         #{end_date},
+	         #{enable_status},
+	         #{banner_img},
+	         #{banner_url},
+	         #{banner_detail},
+	         #{create_time},
+	         #{create_user},
+	         #{remark},
+			 #{title_name},
+			 #{title_msg},
+			 #{icon_url},
+			 #{icon_name}
+	         ) 
+ 	</insert>
+ 	
+ 	<insert id="addGoodsMag"  parameterType="java.util.Map" >
+	   insert into payment_goods 
+		   (
+		   goods_id,goods_name,goods_type,enable_status,
+		   goods_img,goods_url,goods_detail,
+		   create_time,create_user,remark
+		   )
+	   	values
+	         (
+	         #{goods_id},
+	         #{goods_name},
+	         #{goods_type},
+	         #{enable_status},
+	         #{goods_img},
+	         #{goods_url},
+	         #{goods_detail},
+	         #{create_time},
+	         #{create_user},
+	         #{remark}
+	         ) 
+ 	</insert>
+ 	
+	<insert id="addPasswdResCommand"  parameterType="java.util.Map" >
+	   insert into promotion_passwd_res 
+	   (passwd_id,target_type,res_id,hierarchy,create_by,create_date,
+	   <if test="update_by != null">update_by, </if>
+	   <if test="update_date != null">update_date, </if>
+	   remark)
+	   	values
+	    <foreach collection="passwdIdList" item="item" index="index" 
+	         separator=","> 
+	         (
+	         #{item},
+	         #{target_type},
+	         #{company_id},
+	         #{hierarchy},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	         ) 
+	     </foreach> 
+ 	</insert>
+ 	
+ 	<!-- <select id="findHierarchyByNeId" parameterType="string" resultType="string">
+			SELECT hierarchy
+			FROM ne 
+			WHERE  ne_id = #{ne_id}
+	</select> -->
+	
+ 	<select id="findPromotionPasswdIdList" parameterType="string" resultType="string" >
+			SELECT passwd_id
+			FROM promotion_passwd 
+			WHERE  create_date = #{create_date}
+	</select>
+	
+	<insert id="addPasswdResNe"  parameterType="java.util.Map" >
+	   insert into promotion_passwd_res 
+	   (passwd_id,target_type,res_id,hierarchy,create_by,create_date,
+	   <if test="update_by != null">update_by, </if>
+	   <if test="update_date != null">update_date, </if>
+	   remark)
+	   	values
+	    <foreach collection="passwdIdList" item="item" index="index" 
+	         separator=","> 
+	         (
+	         #{item},
+	         #{target_type},
+		     #{ne_id},
+	         #{hierarchy},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	         ) 
+	     </foreach> 
+ 	</insert>
+ 	
+ 	<select id="getBatchNo"  parameterType="string" resultType="string" >
+ 			SELECT batch_no
+			FROM promotion_passwd 
+			WHERE  passwd_id = #{passwd_id}
+ 	</select>
+ 	
+ 	
+ 	<insert id="addPromotionPasswdDetail" parameterType="java.util.Map"  >
+ 		INSERT INTO  promotion_passwd_detail 
+ 			(passwd_id,batch_no,passwd_val,create_date,start_time,end_time,use_status)
+ 		VALUES 
+	         (
+	         	#{passwd_id},
+	 			#{batch_no},
+	 			#{passwd_val},
+	 			#{create_date},
+	 			#{start_time},
+	 			#{end_time},
+	 			#{use_status}
+	         ) 
+ 			
+ 	</insert>
+ 	<!-- bannerres 添加 -->
+ 	 	<insert id="addBannerRes" parameterType="java.util.Map"  >
+				INSERT INTO banner_res(
+					banner_id,
+					res_type,
+					res_id,
+					hierarchy,
+					banner_index,
+					banner_page,
+					enable_status,
+					create_time,
+					create_user,
+					remark
+				)
+				VALUES
+					(
+					#{banner_id},
+					#{res_type},
+					#{res_id},
+					#{hierarchy},
+					#{banner_index},
+					#{banner_page},
+					#{enable_status},
+					#{create_time},
+					#{create_user},
+					#{remark}
+					)
+ 			
+ 	</insert>
+ 	<!-- bannerres 添加 -->
+ 	 	<insert id="addBannerTemplateRes" parameterType="java.util.Map"  >
+				INSERT INTO banner_template_res(
+					template_id,
+					res_type,
+					res_id,
+					hierarchy,
+					enable_status,
+					create_date,
+					create_by,
+					remark
+				)
+				VALUES
+					(
+					#{template_id},
+					#{res_type},
+					#{res_id},
+					#{hierarchy},
+					#{enable_status},
+					#{create_date},
+					#{create_by},
+					#{remark}
+					)
+ 			
+ 	</insert>
+ 	
+ 	<!-- goodsres 添加 -->
+ 	 	<insert id="addGoodsRes" parameterType="java.util.Map"  >
+				INSERT INTO payment_goods_res(
+					goods_id,
+					res_type,
+					res_id,
+					hierarchy,
+					original_price,
+					price,
+					max_use_count,
+					valid_duration,
+					enable_status,
+					create_time,
+					create_user,
+					remark
+				)
+				VALUES
+					(
+					#{goods_id},
+					#{res_type},
+					#{res_id},
+					#{hierarchy},
+					#{original_price},
+					#{price},
+					#{max_use_count},
+					#{valid_duration},
+					#{enable_status},
+					#{create_time},
+					#{create_user},
+					#{remark}
+					)
+ 			
+ 	</insert>
+ 	
+ 	<select id="findBatchNoByPasswdVal" parameterType="string" resultType="string" >
+ 		SELECT batch_no FROM promotion_passwd_detail WHERE  passwd_val = #{passwd_val}  limit   1
+ 	</select>
+ 	<!-- 查询设备Hie -->
+ 	
+ 	<select id="selNeHierarchy" parameterType="string" resultType="string" >
+	SELECT hierarchy FROM ne WHERE ne_id = #{idss}
+ 	</select>
+ 	<select id="selNeId" parameterType="string" resultType="string" >
+	SELECT ne_id FROM ne WHERE ne_no = #{neno}
+ 	</select>
+ 	<!-- 查询COM Hie -->
+ 	<select id="selComHierarchy" parameterType="string" resultType="string" >
+	SELECT hierarchy FROM company WHERE company_id =  #{company_id}
+ 	</select>
+ 	
+ 	<update id="updatePromotionPasswd" parameterType="java.util.Map"  >
+			UPDATE promotion_passwd 
+			SET  
+				company_id = #{buyer_id},
+				hierarchy = #{buyer_hierarchy},
+				start_time = #{start_time},
+				end_time = #{end_time},
+				update_by = #{update_by} ,
+				update_date = #{update_date},
+				remark=#{remark}
+			WHERE passwd_id = #{passwd_id}
+ 	</update>
+ 	
+ 	<update id="updBannerMag" parameterType="java.util.Map"  >
+			UPDATE banner 
+			SET  
+			 <if test="banner_img!=null and banner_img!=''">banner_img = #{banner_img},</if>
+				banner_name = #{banner_name},
+				banner_url = #{banner_url},
+				banner_detail = #{banner_detail},
+				remark = #{remark},
+				<if test="enable_status!=null and enable_status!=''">enable_status = #{enable_status} ,</if>
+				<if test="banner_company_id!=null and banner_company_id!=''">banner_company_id = #{banner_company_id} ,</if>
+				<if test="banner_hierarchy !=null and banner_hierarchy !=''">banner_hierarchy = #{banner_hierarchy} ,</if>
+				<if test="start_date!=null">start_date = #{start_date} ,</if>
+				<if test="end_date !=null">end_date = #{end_date} ,</if>
+		        <if test="title_name !=null">title_name = #{title_name} ,</if>
+				<if test="title_msg !=null">title_msg = #{title_msg} ,</if>
+				<if test="icon_url !=null">icon_url = #{icon_url} ,</if>
+				<if test="icon_name !=null">icon_name = #{icon_name} ,</if>
+				update_user = #{update_user} ,
+				update_time = #{update_time}
+			WHERE banner_id = #{banner_id}
+ 	</update>
+ 	<!-- 修改banner广告res -->
+ 	<update id="updBannerRes" parameterType="java.util.Map"  >
+			UPDATE banner_res 
+			SET  
+				banner_index = #{banner_index},
+				enable_status = #{enable_status},
+				update_user = #{update_user},
+				remark = #{remark},
+				update_time = #{update_time}
+				WHERE banner_res_id = #{banner_res_id}
+ 	</update>
+ 	<!-- 修改banner广告res -->
+ 	<update id="updGoodsRes" parameterType="java.util.Map"  >
+			UPDATE payment_goods_res 
+			SET  
+				original_price = #{original_price},
+				price = #{price},
+				max_use_count = #{max_use_count},
+				valid_duration = #{valid_duration},
+				enable_status = #{enable_status},
+				update_user = #{update_user},
+				remark = #{remark},
+				update_time = #{update_time}
+				WHERE goods_res_id = #{goods_res_id}
+ 	</update>
+ 	
+ 	<update id="updGoodsMag" parameterType="java.util.Map"  >
+			UPDATE payment_goods 
+			SET  
+				<if test="goods_img!=null and goods_img!=''">goods_img = #{goods_img},</if>
+				goods_name = #{goods_name},
+				goods_type = #{goods_type},
+				goods_url = #{goods_url},
+				goods_detail = #{goods_detail},
+				remark = #{remark},
+				update_user = #{update_user} ,
+				update_time = #{update_time}
+			WHERE goods_id = #{goods_id}
+ 	</update>
+ 	
+ 	
+ 	<update id="updatePromotionPasswdRes" parameterType="java.util.Map"  >
+			UPDATE promotion_passwd_res 
+			SET  
+				res_id = #{company_id},
+				hierarchy = #{hierarchy},
+				update_by = #{update_by},
+				update_date = #{update_date}
+			WHERE passwd_id = #{passwd_id}
+ 	</update>
+ 	
+ 	<update id="cancellationPromotionPasswd" parameterType="java.util.Map"  >
+ 		UPDATE promotion_passwd 
+ 			SET 
+ 				enable_status = #{enable_status}, 
+ 				update_by = #{update_by}, 
+ 				update_date = #{update_date}
+ 			WHERE passwd_id = #{passwd_id}
+ 	</update>
+ 	
+ 	<delete id="daletePromotionPasswd"  parameterType="java.util.Map"  >
+ 		 DELETE FROM promotion_passwd_res WHERE passwd_id = #{passwd_id}
+ 	</delete>
+ 	
+ 	<select id="getPasswdIdListByBatchNo" parameterType="string" resultType="string" >
+			SELECT passwd_id
+			FROM promotion_passwd 
+			WHERE  batch_no = #{batch_no}
+	</select>
+	
+	<update id="distributionPromotionPasswd" parameterType="java.util.Map">
+		UPDATE promotion_passwd SET 
+			company_id = #{company_id},
+			hierarchy  = #{hierarchy},
+			update_by  = #{update_by},
+			update_date  = #{update_date}
+		WHERE batch_no = #{batch_no}
+	</update>
+	
+	<select id="findNeByCompanyHierarchy" parameterType="map" resultType="map">
+		SELECT 
+			ne_id,company_id,ne_no,hierarchy
+		FROM 
+			 ne  
+		WHERE hierarchy LIKE '%${select_hierarchy}%'
+	</select>
+	
+	<update id="passwdTimeoutInvalid">
+	
+		UPDATE promotion_passwd 
+ 			SET 
+ 				enable_status = 0 
+ 			WHERE 
+ 			<![CDATA[end_time <= NOW()]]>
+ 			 and enable_status = 1
+		
+	</update>
+	
+	<select id="findTargerTypeByPasswd"  parameterType="map" resultType="string">
+		SELECT target_type FROM promotion_passwd_res WHERE passwd_id = #{passwd_id} GROUP BY target_type
+	</select>
+	
+	<update id="updateTimeoutInvalid"  parameterType="map"  >
+		UPDATE promotion_passwd 
+			SET 
+ 				enable_status = 1 
+ 			WHERE
+			<![CDATA[end_time <= #{end_time}]]>
+			AND 
+			passwd_id = #{passwd_id}
+	</update>
+	
+	<update id="updatePromotionPasswdDetail"  parameterType="map"  >
+		UPDATE promotion_passwd_detail 
+			SET 
+				start_time = #{start_time},
+				end_time = #{end_time}
+			WHERE 
+				passwd_id = #{passwd_id}
+	</update>
+	
+	<select id="findGoodsList" parameterType="map" resultType="map">
+		SELECT
+			*
+		FROM
+			payment_goods b
+			left join plat_user pu 
+	    on b.create_user = pu.userId
+		WHERE
+			1 = 1
+			<if test="goods_name != null and goods_name != ''">
+				AND b.goods_name LIKE '%${goods_name}%'
+		 	</if>	
+			<if test="enable_status != null and enable_status != ''">
+				AND b.enable_status = #{enable_status}
+		 	</if>	
+		 limit ${start},${limit}
+	</select>
+	
+	<select id="findGoodsListCut" parameterType="map" resultType="int">
+		 SELECT
+			COUNT(*)
+		FROM
+			payment_goods
+		WHERE
+			1 = 1
+			<if test="goods_name != null and goods_name != ''">
+				AND goods_name LIKE '%${goods_name}%'
+		 	</if>	
+			<if test="enable_status != null and enable_status != ''">
+				AND enable_status = #{enable_status}
+		 	</if>
+	</select>
+	
+	<update id="updGoodsEnableStatus" parameterType="map">
+        UPDATE payment_goods 
+        <trim prefix="set" suffixOverrides=",">
+            <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_user!=null and update_user!=''">update_user=#{update_user},</if>
+            <if test="update_time!=null and update_time!=''">update_time=#{update_time},</if>
+        </trim>
+        where goods_id=#{goods_id}
+    </update>
+ 	
+ 	<select id="findLeaseNeByCompanyId" parameterType="map" resultType="map">
+		SELECT 
+			ne_id,company_id,ne_no,hierarchy
+		FROM 
+			 ne  
+		WHERE belong_hierarchy LIKE '%${select_hierarchy}%'
+		AND rent_status IN (${rent_status})
+	</select>
+	
+	<select id="findCommandPayCompanyRelation" parameterType="map" resultType="map">
+		SELECT
+			ppr.res_id AS 'company_id',
+			c.company_name AS 'company_name'
+		FROM
+			promotion_passwd_res ppr
+		LEFT JOIN company c ON ppr.res_id = c.company_id
+		WHERE
+			passwd_id = #{passwd_id}
+		LIMIT 1
+	</select>
+	
+	<select id="findCommandPayCompanyRelationCount"  parameterType="map" resultType="int" >
+		SELECT
+			COUNT(*)
+		FROM
+			promotion_passwd_res ppr
+		LEFT JOIN company c ON ppr.res_id = c.company_id
+		WHERE
+			passwd_id = #{passwd_id}
+		LIMIT 1
+	</select>
+	<!-- cl 修改广告状态  -->
+	 <update id="updEnableStatus" parameterType="map">
+        update banner
+        <trim prefix="set" suffixOverrides=",">
+            <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_user!=null and update_user!=''">update_user=#{update_user},</if>
+            <if test="update_time!=null and update_time!=''">update_time=#{update_time},</if>
+        </trim>
+        where banner_id=#{banner_id}
+    </update>
+    <!-- cl 修改广告状态  -->
+	 <update id="updCommonEnableStatus" parameterType="map">
+        update ${table_name}
+        <trim prefix="set" suffixOverrides=",">
+            <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+            <if test="update_date!=null and update_date!=''">update_date=#{update_date},</if>
+        </trim>
+        where 
+          <if test="template_id!=null and template_id!=''">template_id=#{template_id}</if>
+         <if test="template_res_id!=null and template_res_id!=''">template_res_id=#{template_res_id}</if>
+    </update>
+    <select id="getOneBannerTemplateRes"  parameterType="map" resultType="map" >
+		SELECT
+		  *
+		FROM
+		  banner_template_res 
+		WHERE
+		  FIND_IN_SET(res_id , #{ne_hierarchy})
+		  AND  del_flag=1 AND enable_status=1
+		  ORDER BY hierarchy DESC LIMIT 1
+	</select>
+    <select id="getBannerTemplatePage" parameterType="map" resultType="map">
+		SELECT * FROM banner_template_page
+		WHERE del_flag=1
+		 <if test="enable_status!=null and enable_status!=''">and enable_status=#{enable_status}</if>
+		 <if test="template_id!=null and template_id!=''">and template_id=#{template_id}</if>	
+		 order by template_id,banner_page,banner_index,create_date desc
+	</select>
+    <select id="getBannerTemplateMetric" parameterType="map" resultType="map">
+		SELECT * FROM banner_template_metric
+		WHERE del_flag=1
+		 <if test="enable_status!=null and enable_status!=''">and enable_status=#{enable_status}</if>
+		 <if test="banner_id!=null and banner_id!=''">and banner_id=#{banner_id}</if>	
+		 <if test="template_page_id!=null and template_page_id!=''">and template_page_id=#{template_page_id}</if>	
+		 order by template_page_id,metric_type,metric_id,banner_index
+	</select>
+    <select id="getBannerByTemplateMetric" parameterType="map" resultType="map">
+		SELECT DISTINCT banner_id FROM banner_template_metric
+		WHERE del_flag=1
+		 <if test="enable_status!=null and enable_status!=''">and enable_status=#{enable_status}</if>
+		 <if test="banner_id!=null and banner_id!=''">and banner_id=#{banner_id}</if>
+		 <if test="template_metric_id!=null and template_metric_id!=''">and template_metric_id=#{template_metric_id}</if>		
+	</select>
+	
+	<!-- banner template 查询 -->
+	<select id="findBannerTemplate" parameterType="map" resultType="map">
+		SELECT b.*,pu.realName,pu.userid,pu.username,c.company_name,c.company_id 
+		FROM banner_template b
+		left join plat_user pu on b.create_by = pu.userId
+		left join company c on b.res_id=c.company_id
+		where del_flag=1
+		<if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.res_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="template_name != null and template_name != ''">
+				AND b.template_name =#{template_name}
+		 </if>
+		 <if test="template_id != null and template_id != ''">
+				AND b.template_id =#{template_id}
+		 </if>
+		 <if test="templateIds != null and templateIds != ''">
+				AND b.template_id in (${templateIds})
+		 </if>
+		 
+		 <if test="start != null and start != ''">
+		  limit ${start},${limit}
+		 </if>
+		
+	</select>
+	
+		<!-- banner template 查询 -->
+	<select id="findBannerTemplateList" parameterType="map" resultType="map">
+		SELECT b.*,pu.realName,pu.userid,pu.username,c.company_name,c.company_id 
+		FROM banner_template b
+		left join plat_user pu on b.create_by = pu.userId
+		left join company c on b.res_id=c.company_id
+		where del_flag=1
+		<if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.res_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="template_name != null and template_name != ''">
+				AND b.template_name LIKE '%${template_name}%'
+		 </if>
+		 <if test="template_id != null and template_id != ''">
+				AND b.template_id =#{template_id}
+		 </if>
+		 <if test="templateIds != null and templateIds != ''">
+				AND b.template_id in (${templateIds})
+		 </if>
+		 
+		 <if test="start != null and start != ''">
+		  limit ${start},${limit}
+		 </if>
+		
+	</select>
+	
+	<!-- banner Template Cut -->
+	<select id="findBannerTemplateListCut" parameterType="map" resultType="int">
+		 SELECT count(b.template_id)
+		FROM banner_template b
+		left join plat_user pu on b.create_by = pu.userId
+		left join company c on b.res_id=c.company_id
+		where del_flag=1
+	     <if test=" hierarchy!= null  and hierarchy!= ''">
+			AND b.hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test=" company_name!= null  and company_name!= ''">
+			AND c.company_name LIKE '%${company_name}%'
+		</if>
+		<if test="company_id != null and company_id != ''">
+			AND b.res_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND b.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		  <if test="template_name != null and template_name != ''">
+				AND b.template_name LIKE '%${banner_name}%'
+		 </if>
+		  <if test="template_id != null and template_id != ''">
+				AND b.template_id =#{template_id}
+		 </if>
+		 <if test="templateIds != null and templateIds != ''">
+				AND b.template_id in (${templateIds})
+		 </if>
+	</select>
+	 <update id="updTemplateEnableStatus" parameterType="map">
+        update banner_template
+        <trim prefix="set" suffixOverrides=",">
+            <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+            <if test="update_date!=null and update_date!=''">update_date=#{update_date},</if>
+        </trim>
+        where banner_id=#{banner_id}
+    </update>
+  	<delete id="delBannerById" parameterType="map">
+        update  banner
+         <trim prefix="set" suffixOverrides=",">
+            <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_user!=null and update_user!=''">update_user=#{update_user},</if>
+            <if test="update_time!=null and update_time!=''">update_time=#{update_time},</if>
+            del_flag=-1
+        </trim>
+         where banner_id=#{banner_id}
+    </delete>  
+    <update id="delBannerTemplateResById" parameterType="map">
+        update banner_template_res
+         <trim prefix="set" suffixOverrides=",">
+           <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+            <if test="update_date!=null and update_date!=''">update_date=#{update_date},</if>
+            del_flag=-1
+        </trim>
+         where 
+          <if test="template_res_id!=null and template_res_id!=''">template_res_id=#{template_res_id}</if>
+          <if test="template_res_ids!=null and template_res_ids!=''">template_res_id in(${template_res_id})</if>
+    </update>  
+  	<update id="delBannerTemplateById" parameterType="map">
+        update  banner_template
+         <trim prefix="set" suffixOverrides=",">
+           <if test="enable_status!=null and enable_status!=''">enable_status=#{enable_status},</if>
+            <if test="update_by!=null and update_by!=''">update_by=#{update_by},</if>
+            <if test="update_date!=null and update_date!=''">update_date=#{update_date},</if>
+            del_flag=-1
+        </trim>
+         where template_id=#{template_id}
+    </update>  
+    <delete id="delBannerTemplatePage" parameterType="map">
+        delete from banner_template_page
+         where 
+         <if test="template_page_id!=null and template_page_id!=''">template_page_id=#{template_page_id}</if>
+          <if test="template_page_ids!=null and template_page_ids!=''">template_page_id in(${template_page_ids})</if>
+    </delete> 
+     <delete id="delBannerTemplateMetric" parameterType="map">
+        delete from banner_template_metric
+         where 
+          <if test="template_page_id!=null and template_page_id!=''">template_page_id=#{template_page_id}</if>
+          <if test="template_page_ids!=null and template_page_ids!=''">template_page_id in(${template_page_ids})</if>
+    </delete>
+    <select id="findAllTargets"  resultType="map">
+		select * from v_banner_metric
+	</select>
+	
+	<insert id="addBannerTemplate"  parameterType="java.util.Map" >
+		<!-- selectKey 标签实现主键返回 -->
+		    <!-- keyColumn:主键对应的表中的哪一列 -->
+		    <!-- keyProperty：主键对应的pojo中的哪一个属性 -->
+		    <!-- order：设置在执行insert语句前执行查询id的sql，在执行insert语句之后执行查询id的sql -->
+		    <!-- resultType：设置返回的id的类型 -->
+  	   <selectKey  keyProperty="template_id" order="AFTER" resultType="Integer">
+        SELECT LAST_INSERT_ID()
+    	</selectKey>
+	   insert into banner_template 
+		   (template_name,res_type,res_id,hierarchy,enable_status,create_by,create_date,
+		   <if test="update_by != null">update_by, </if>
+		   <if test="update_date != null">update_date, </if>
+		   remark)
+	   	values
+	   (
+	         #{template_name},
+	         #{res_type},
+		     #{res_id},
+	         #{hierarchy},
+	          #{enable_status},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	  	) 
+	  	 
+ 	</insert>
+	<insert id="addBannerTemplatePage"  parameterType="java.util.Map" >
+	  <selectKey  keyProperty="template_page_id" order="AFTER" resultType="Integer">
+        SELECT LAST_INSERT_ID()
+    	</selectKey>
+	   insert into banner_template_page 
+		   (template_id,banner_page,banner_index,banner_id,enable_status,create_by,create_date,
+		   <if test="update_by != null">update_by, </if>
+		   <if test="update_date != null">update_date, </if>
+		   remark)
+	   	values
+	   (
+	         #{template_id},
+	         #{banner_page},
+		     #{banner_index},
+	         #{banner_id},
+	          #{enable_status},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	  ) 
+ 	</insert>
+	<insert id="addBannerTemplateMetric"  parameterType="java.util.Map" >
+	   insert into banner_template_metric
+		   (template_page_id,metric_type,metric_id,metric_name,banner_id,metric_order,enable_status,banner_index,create_by,create_date,
+		   <if test="update_by != null">update_by, </if>
+		   <if test="update_date != null">update_date, </if>
+		   remark)
+	   	values
+	   (
+	         #{template_page_id},
+	         #{metric_type},
+		     #{metric_id},
+	         #{metric_name},
+	          #{banner_id},
+	           <if test="metric_order != null"> #{metric_order},</if>
+	          #{enable_status},
+	           #{banner_index},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	  ) 
+ 	</insert>
+ 	
+ 	<insert id="addBannerTemplateMetrics"  parameterType="java.util.Map" >
+	   insert into banner_template_metric
+		   (template_page_id,metric_type,metric_id,metric_name,banner_id,enable_status,banner_index,create_by,create_date,
+		   remark)
+	   	values
+	   	  <foreach collection="list" item="item" index="index" 
+	         separator=","> 
+	        (
+	         #{item.template_page_id},
+	         #{item.metric_type},
+		     #{item.metric_id},
+	         #{item.metric_name},
+	          #{item.banner_id},
+	          
+	          #{item.enable_status},
+	            #{item.banner_index},
+	         #{item.create_by},
+	         #{item.create_date},
+	         #{item.remark}
+	  		) 
+	     </foreach> 
+ 	</insert>
+ 	
+ 	<select id="getBannerPage"  parameterType="java.util.Map"  resultType="com.plat.model.plat.BannerPage" >
+		select 
+			DISTINCT x.id pageId,x.name pageName 
+		from 
+			banner_template_page p join xtbm x on p.banner_page=x.id and x.group_id='BANNER_PAGE'
+		where p.template_id=#{template_id}
+		order by p.template_id,p.banner_page,p.banner_index
+	</select>
+ 	<!-- banner_res 查询 -->
+	<select id="findBannerTemplateRes" parameterType="map" resultType="map">
+	    SELECT 
+	    	br.*,n.device_name,n.ne_no,pu.username,c.company_id,ifnull(c.company_name,n.company_name) company_name,t.template_name, t.enable_status template_status
+		FROM banner_template_res br 
+		JOIN banner_template t ON t.template_id = br.template_id  and t.del_flag=1
+		LEFT JOIN v_car n ON n.ne_id = br.res_id 
+		 left join plat_user pu 
+	    on br.create_by = pu.userId
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+        where br.del_flag=1
+	  
+		  <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if> 
+		 <if test="ne_hierarchy != null and ne_hierarchy != ''">
+				AND FIND_IN_SET(br.res_id , #{ne_hierarchy})
+		 </if>
+		 <if test="template_name != null and template_name != ''">
+				AND t.template_name LIKE '%${template_name}%'
+		 </if>
+		 <if test="template_id != null and template_id != ''">
+				AND br.template_id =#{template_id}
+		 </if>
+		 <if test=" hierarchy!= null  and hierarchy!= ''">
+			AND br.hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND br.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+		 limit ${start},${limit}
+	</select>
+	<!-- banner_res Cut -->
+	<select id="findBannerTemplateResCut" parameterType="map" resultType="int">
+		 SELECT 
+	    	count(1)
+		FROM banner_template_res br 
+		LEFT JOIN banner_template t ON t.template_id = br.template_id and t.enable_status=1
+		LEFT JOIN ne n ON n.ne_id = br.res_id 
+		 left join plat_user pu 
+	    on br.create_by = pu.userId
+		LEFT JOIN company c ON br.res_id  = c.company_id 
+        where br.del_flag=1
+	  
+		  <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if> 
+		 <if test="ne_hierarchy != null and ne_hierarchy != ''">
+				AND FIND_IN_SET(br.res_id , #{ne_hierarchy})
+		 </if>
+		 <if test="template_name != null and template_name != ''">
+				AND t.template_name LIKE '%${template_name}%'
+		 </if>
+		 <if test="template_id != null and template_id != ''">
+				AND br.template_id =#{template_id}
+		 </if>
+		 <if test=" hierarchy!= null  and hierarchy!= ''">
+			AND br.hierarchy REGEXP '${hierarchy}'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND br.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+	    <if test="enable_status != null and enable_status != ''">
+				AND b.enable_status =#{enable_status}
+		 </if>
+	</select>
+ 	<update id="updateBannerTemplate" parameterType="java.util.Map"  >
+			UPDATE banner_template 
+			SET  
+				template_name = #{template_name},
+				update_by = #{create_by},
+				update_date = #{create_date},
+				remark=#{remark}
+			WHERE template_id = #{template_id}
+ 	</update>
+</mapper> 
+

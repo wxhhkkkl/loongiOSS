@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platRole"> 
+
+	<select id="findPlatRole" parameterType="PlatRole"
+		resultType="PlatRole"> 
+	      SELECT pr.*,po.orgName orgName FROM plat_role pr LEFT JOIN plat_org po ON pr.orgId = po.orgId
+	    <where>
+	       <if test="roleName != '' and roleName != null">
+	          pr.roleName like '%${roleName}%'
+	       </if>
+	       <if test="roleCode != '' and roleCode != null">
+	          AND pr.roleCode = #{roleCode}
+	       </if>
+	       <if test="status != null">
+	          AND pr.status = #{status}   
+	       </if>
+	       <if test="orgId != null">
+	          AND pr.orgId = #{orgId}
+	       </if>
+	       <if test="orgId != null">
+	          AND pr.role_gradeid = #{role_gradeid}
+	       </if>
+	    </where>
+	    ORDER BY pr.createTime DESC
+	</select>
+	
+	<select id="findPlatRoleById" parameterType="long" resultType="PlatRole">
+	    SELECT * FROM plat_role WHERE roleId = #{roleId}
+	</select> 
+	
+	<select id="findPlatRoleCount" parameterType="PlatRole"
+		resultType="int"> 
+	      SELECT COUNT(1) FROM plat_role pr LEFT JOIN plat_org po ON pr.orgId = po.orgId
+	   <where>
+	       <if test="roleName != '' and roleName != null">
+	          pr.roleName = #{roleName}
+	       </if>
+	       <if test="roleCode != '' and roleCode != null">
+	          AND pr.roleCode = #{roleCode}
+	       </if>
+	       <if test="status != null">
+	          AND pr.status = #{status}   
+	       </if>
+	       <if test="orgId != null">
+	          AND pr.orgId = #{orgId}
+	       </if>
+	    </where>
+	</select>
+	
+	<insert id="savePlatRole" parameterType="platRole" >
+	     INSERT INTO plat_role(roleName,roleCode,status,memo,creator,createTime,orgId,role_gradeid) 
+	    VALUES(#{roleName},#{roleCode},#{status},#{memo},#{creator},#{createTime},#{orgId},#{role_gradeid})
+	</insert>
+	
+	<update id="updatePlatRole" parameterType="platRole" >
+	     UPDATE plat_role 
+	     <set>
+	     roleName = #{roleName},
+	     <if test="roleCode !='' and roleCode != null">roleCode = #{roleCode},</if>
+	     status = #{status},
+	     <if test="role_gradeid !='' and role_gradeid != null">role_gradeid = #{role_gradeid},</if>
+	     memo = #{memo},
+	     orgId=#{orgId},
+	     <if test="creator !='' and creator != null">creator = #{creator},</if>
+	     <if test="createTime !='' and createTime != null">createTime = #{createTime}</if>
+	     </set>
+	     WHERE roleId = #{roleId}
+	</update>
+	
+	<delete id="deletePlatRoleById" parameterType="java.util.List">
+	    DELETE FROM plat_role WHERE roleId IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+ 
+</mapper> 

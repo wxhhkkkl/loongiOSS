@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.market.paymentGoodsPayOrder.mapper.PaymentGoodsPayOrderMapper">
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.market.paymentGoodsPayOrder.entity.PaymentGoodsPayOrder">
+		select pgpo.*
+		from payment_goods_pay_order pgpo
+		<where>
+			pgpo.hierarchy like concat(#{hierarchy},'%')
+			<if test="snNum != null and snNum != ''">
+					AND (pgpo.sn_num LIKE concat('%',#{snNum},'%') or pgpo.device_name  LIKE concat('%',#{snNum},'%') )
+			 </if>
+			 <if test="nickName != null and nickName != ''">
+					AND pgpo.nick_name LIKE concat('%',#{nickName},'%')
+			 </if>
+			<if test="orderNum != null and orderNum != ''">
+					AND pgpo.order_num LIKE concat('%',#{orderNum},'%')
+			</if>
+			<if test="payNum != null and payNum != ''">
+					AND pgpo.pay_num LIKE concat('%',#{payNum},'%')
+			</if>
+			<if test="mobile != null and mobile != ''">
+					AND pgpo.mobile LIKE concat('%',#{mobile},'%')
+			</if>
+			<if test="payStatus != null ">
+					AND pgpo.pay_status =#{payStatus}
+			</if>
+			<if test="orderStatus != null ">
+					AND pgpo.order_status =#{orderStatus}
+			</if>
+			<if test="salesmanCode != null ">
+					AND pgpo.salesman_code  LIKE concat('%',#{salesmanCode},'%')
+			</if>
+			<if test="startDate != null">
+				AND pgpo.order_time &gt;= #{startDate}
+			</if>
+			<if test="endDate != null">
+				AND pgpo.order_time &lt;= #{endDate}
+			</if>
+			
+		</where>
+		order by pgpo.order_id desc
+			 <if test="start != null">
+				limit #{start},#{limit}
+			</if>
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(*)
+			from payment_goods_pay_order pgpo
+		<where>
+			pgpo.hierarchy like concat(#{hierarchy},'%')
+			<if test="snNum != null and snNum != ''">
+					AND (pgpo.sn_num LIKE concat('%',#{snNum},'%') or pgpo.device_name  LIKE concat('%',#{snNum},'%') )
+			 </if>
+			 <if test="nickName != null and nickName != ''">
+					AND pgpo.nick_name LIKE concat('%',#{nickName},'%')
+			 </if>
+			<if test="orderNum != null and orderNum != ''">
+					AND pgpo.order_num LIKE concat('%',#{orderNum},'%')
+			</if>
+			<if test="payNum != null and payNum != ''">
+					AND pgpo.pay_num LIKE concat('%',#{payNum},'%')
+			</if>
+			<if test="mobile != null and mobile != ''">
+					AND pgpo.mobile LIKE concat('%',#{mobile},'%')
+			</if>
+			<if test="payStatus != null ">
+					AND pgpo.pay_status =#{payStatus}
+			</if>
+			<if test="orderStatus != null ">
+					AND pgpo.order_status =#{orderStatus}
+			</if>
+			<if test="salesmanCode != null ">
+					AND pgpo.salesman_code  LIKE concat('%',#{salesmanCode},'%')
+			</if>
+			<if test="startDate != null">
+				AND pgpo.order_time &gt;= #{startDate}
+			</if>
+			<if test="endDate != null">
+				AND pgpo.order_time &lt;= #{endDate}
+			</if>
+		</where>
+	</select>
+	<select id="totalCount"  resultType="map">
+		select ifNull(sum(pgpo.pay_price),0) payPriceSum,ifNull(sum(pgpo.order_price),0)  orderPriceSum,count(*)  payOrderCount from payment_goods_pay_order pgpo
+		<where>
+			pgpo.hierarchy like concat(#{hierarchy},'%')
+			<if test="snNum != null and snNum != ''">
+					AND (pgpo.sn_num LIKE concat('%',#{snNum},'%') or pgpo.device_name  LIKE concat('%',#{snNum},'%') )
+			 </if>
+			 <if test="nickName != null and nickName != ''">
+					AND pgpo.nick_name LIKE concat('%',#{nickName},'%')
+			 </if>
+			<if test="orderNum != null and orderNum != ''">
+					AND pgpo.order_num LIKE concat('%',#{orderNum},'%')
+			</if>
+			<if test="payNum != null and payNum != ''">
+					AND pgpo.pay_num LIKE concat('%',#{payNum},'%')
+			</if>
+			<if test="mobile != null and mobile != ''">
+					AND pgpo.mobile LIKE concat('%',#{mobile},'%')
+			</if>
+			<if test="payStatus != null ">
+					AND pgpo.pay_status =#{payStatus}
+			</if>
+			<if test="orderStatus != null ">
+					AND pgpo.order_status =#{orderStatus}
+			</if>
+			<if test="salesmanCode != null ">
+					AND pgpo.salesman_code  LIKE concat('%',#{salesmanCode},'%')
+			</if>
+			<if test="startDate != null">
+				AND pgpo.order_time &gt;= #{startDate}
+			</if>
+			<if test="endDate != null">
+				AND pgpo.order_time &lt;= #{endDate}
+			</if>
+			
+		</where>
+		
+	</select>
+	
+	
+	
+</mapper>

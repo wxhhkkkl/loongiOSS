@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="loginRecord"> 
+	
+	<!-- 查询登录记录 -->
+	<select id="findLoginRecord" parameterType="string" resultType="map">
+			SELECT createtime,logincnt FROM user_login_record 
+					WHERE userid=#{userid} ORDER BY createtime DESC limit 1
+	</select>
+	
+	<!-- 查询登录记录 -->
+	<select id="findLoginRecordByUserIdAndCnt" parameterType="map" resultType="map">
+			SELECT id,createtime,loginouttime,userid,logincnt,loginType FROM user_login_record 
+					WHERE userid=#{userid} 
+ 					<if test=" logincnt!= null  and logincnt!= ''">
+							AND logincnt = #{logincnt}
+					</if>
+					ORDER BY createtime DESC limit 1
+	</select>
+	
+	<!-- 添加登录记录 --> 
+	<insert id="insertLoginRecord" parameterType="map">
+			INSERT INTO user_login_record (userid,logincnt) VALUES (#{userid},#{logincnt})
+	</insert>
+	<!-- 查询所有登录记录 -->
+	<select id="findAllReacord" parameterType="string" resultType="map">
+			SELECT r.id,r.userid,r.createtime,r.logincnt,u.`username`,u.`realname` FROM user_login_record r,plat_user u 
+			WHERE r.`userid`=u.`userId` AND  r.userid=#{userid}  ORDER BY createtime DESC  limit 100
+	</select>
+	
+	<!-- 更新信息 -->
+	<update id="updateLoginRecord" parameterType="map">
+		UPDATE user_login_record
+				SET loginouttime =#{loginouttime}
+				WHERE userid=#{userid} 
+ 				<if test=" logincnt!= null  and logincnt!= ''">
+							AND logincnt = #{logincnt}
+				</if>
+	</update>
+	
+	
+</mapper> 

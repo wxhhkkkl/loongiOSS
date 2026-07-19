@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.finance.account.neCard.mapper.NeCardAccountMapper">
+	<select id="queryPageList"  resultType="map">
+		select nca.*,ac.company_name account_company_name,nc.company_name ne_company_name
+		from ne_card_account nca
+		left join company ac on ac.company_id=nca.account_company_id
+		left join company nc on nc.company_id=nca.ne_company_id
+		where nca.account_company_id = #{account_company_id}
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND nca.account_hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+   		<if test="sn_num!=null and sn_num!=''">
+   					AND nca.sn_num LIKE  concat(#{sn_num},'%')
+   		</if>
+		<if test="device_iccid != null and device_iccid != '' " >
+				 	AND nca.device_iccid =#{device_iccid}
+		</if>
+		<if test="ack_status != null and ack_status != '' " >
+				 	AND nca.ack_status =#{ack_status}
+		</if>
+		order by nca.account_company_id,nca.ack_status,nca.ne_id
+		<if test="start != null">
+			limit #{start},#{limit}
+		</if>
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(*)
+			from ne_card_account nca
+		where nca.account_hierarchy LIKE concat(#{select_hierarchy},'%')
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND nca.account_hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+		 <if test="ack_status != null and ack_status != '' " >
+				 	AND nca.ack_status =#{ack_status}
+		</if>
+   		<if test="sn_num!=null and sn_num!=''">
+   					AND nca.sn_num LIKE  concat(#{sn_num},'%')
+   		</if>
+		<if test="device_iccid != null and device_iccid != '' " >
+				 	AND nca.device_iccid =#{device_iccid}
+		</if>
+		
+		
+	</select>
+	
+	<select id="wait2AccountList"  resultType="com.kangjia.modules.service.finance.account.neCard.entity.NeCardAccount">
+		select 
+			ncac.account_config_id,ncac.account_company_id,ncac.account_hierarchy,ncac.ne_id,ncac.sn_num,ncac.account_period,ncac.account_price,ncac.account_price receive_amount
+			,n.hierarchy ne_hierarchy,n.company_id ne_company_id,n.device_iccid
+		from ne_card_account_config ncac
+		join ne n on ncac.ne_id=n.ne_id
+		where 
+			ncac.account_period=#{accountPeriod}
+			AND n.hierarchy like concat(ncac.account_hierarchy,'%')
+   			and ifnull(ncac.start_date,'2000-01-01 00:00:00') <![CDATA[ <= ]]> DATE_FORMAT(CURDATE( ), '%Y-%m-%d 00:00:00')
+			and ifnull(ncac.end_date,DATE_ADD(CURDATE( ),INTERVAL 2 YEAR)) >= DATE_FORMAT(CURDATE( ), '%Y-%m-%d 00:00:00')
+   		
+   		order by ncac.account_company_id,n.hierarchy
+	</select>
+	
+	
+	
+</mapper>

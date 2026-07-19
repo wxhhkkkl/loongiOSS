@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="neOnline">
+
+	<select id="getNeOnLineStatus" parameterType="map" resultType="map">
+		select ne_id,sn_num,iot_status,sys_status,service_status,online_time,offline_time,refresh_time,TIMESTAMPDIFF(SECOND,#{starttime},refresh_time) timediff from ne_online_status
+		<where>
+			ne_id = #{ne_id}
+			and refresh_time &gt; #{starttime}
+		</where>
+		limit 1
+	</select>
+	
+</mapper> 

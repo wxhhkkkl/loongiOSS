@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE struts PUBLIC
+    "-//Apache Software Foundation//DTD Struts Configuration 2.1//EN"
+    "http://struts.apache.org/dtds/struts-2.1.dtd">
+
+<struts>
+	<!--开发模式开关，本地可以设为true帮助调试问题，部署到服务器上设为false -->
+	<constant name="struts.devMode" value="false" />
+	<!--务必配上该属性，否则会导致AOP注入异常 -->
+	<constant name="struts.objectFactory.spring.autoWire.alwaysRespect" value="true"/>
+	<constant name="struts.i18n.encoding" value="UTF-8" />
+	<constant name="struts.multipart.maxSize" value="1000000000"/>
+	<!--开启freemarker模板缓存 -->
+	<constant name="struts.freemarker.templatesCachetrue" value="true" />
+	<constant name="struts.multipart.saveDir" value="/tmp" />
+
+	<!-- session拦截器 -->
+	<package name="session_interceptor" extends="json-default">
+		<interceptors>
+			<interceptor name="sessionInterceptor" class="com.plat.common.interceptor.SessionInterceptor" />
+			<interceptor-stack name="defaultIntegerceptor">
+				<interceptor-ref name="sessionInterceptor">
+					<param name="limitedActions">
+						com.plat.action.plat.BaiduAction.doBaiduV2Request,
+						com.plat.action.plat.CommandAction.findCarStrack,
+						com.plat.action.plat.DeviceAction.findAlarmNe
+					</param>
+				</interceptor-ref>
+				<interceptor-ref name="defaultStack" />
+			</interceptor-stack>
+		</interceptors>
+		<default-interceptor-ref name="defaultIntegerceptor" />
+	</package>
+
+
+	<!--平台基础管理模块 -->
+	<package name="plat_package" extends="session_interceptor"
+		namespace="/plat">
+		<!-- action名不要与方法名相同，否则拦截器无法正常工作 -->
+		<action name="platlogin" class="loginAction">
+			<result type="json" />
+			<interceptor-ref name="sessionInterceptor">
+				<!-- 定义无须拦截的方法 -->
+				<param name="excludeMethods">login</param>
+			</interceptor-ref>
+			<interceptor-ref name="defaultStack" />
+		</action>
+		<action name="*_*" class="{1}Action" method="{2}">
+			<result type="json" />
+		</action>
+	</package>
+
+	<!-- 管理系统 -->
+	<package name="mgr_package" extends="session_interceptor"
+		namespace="/mgr">
+		<action name="*_*" class="{1}Action" method="{2}">
+			<result name="success"> success.jsp</result>
+			<result name="detailPage"> /jsp/monitor/ne_detailPage.jsp</result>
+			<result name="export" type="stream">
+				<param name="contentType">text/html;charset = utf-8</param>
+				<param name="inputName">is</param>
+			</result>
+		</action>
+	 </package>
+
+	<!-- 清除缓存模块 -->
+	<package name="cache" extends="session_interceptor" namespace="/cache">
+		<action name="Cache_*" class="com.plat.action.cache.CacheAction"
+			method="{1}">
+			<result name="SUCCESS">../jsp/authcenter/cache.jsp</result>
+			<result name="del" type="redirect">Cache_getListCache.action</result>
+			<result name="keys">../jsp/authcenter/cache_keys.jsp</result>
+		</action>
+	</package>
+	<!-- 上传文件 -->
+	<package name="documentManage" namespace="/documentManage"
+		extends="session_interceptor">
+
+		<action name="upload_*" class="fileUploadAction" method="{1}">
+			<result type="json" name="none">
+				<param name="contentType">text/html;charset=utf-8</param>
+				<param name="excludeProperties">
+					user.myQuestionses,user.messages,user.myNotes,user.taskPapers,
+					user.tasks,user.testPapers,user.articles
+				</param>
+			</result>
+		</action>
+	</package>
+
+</struts>

@@ -1,0 +1,29 @@
+@charset "utf-8";
+
+
+/*width and hight begin*/
+.lineH_1{width: 100%; height: 1px; overflow: hidden;}
+.lineH_2{width: 100%; height: 2px; overflow: hidden;}
+.lineH_3{width: 100%; height: 3px; overflow: hidden;}
+.lineH_4{width: 100%; height: 4px; overflow: hidden;}
+.lineH_5{width: 100%; height: 5px; overflow: hidden;}
+.lineH_6{width: 100%; height: 6px; overflow: hidden;}
+.lineH_7{width: 100%; height: 7px; overflow: hidden;}
+.lineH_8{width: 100%; height: 8px; overflow: hidden;}
+.lineH_9{width: 100%; height: 9px; overflow: hidden;}
+.lineH_10{width: 100%; height: 10px; overflow: hidden;}
+
+.lineW_1{width: 1px; height: 1px; overflow: hidden; float: left;}
+.lineW_2{width: 2px; height: 1px; overflow: hidden; float: left;}
+.lineW_3{width: 3px; height: 1px; overflow: hidden; float: left;}
+.lineW_4{width: 4px; height: 1px; overflow: hidden; float: left;}
+.lineW_5{width: 5px; height: 1px; overflow: hidden; float: left;}
+.lineW_6{width: 6px; height: 1px; overflow: hidden; float: left;}
+.lineW_7{width: 7px; height: 1px; overflow: hidden; float: left;}
+.lineW_8{width: 8px; height: 1px; overflow: hidden; float: left;}
+.lineW_9{width: 9px; height: 1px; overflow: hidden; float: left;}
+.lineW_10{width: 10px; height: 1px; overflow: hidden; float: left;}
+/*width and hight end*/
+
+
+#content {width:99.5%; margin:3px auto;}

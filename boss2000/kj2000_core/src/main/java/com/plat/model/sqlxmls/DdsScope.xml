@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ddsScope">
+
+	<!-- 异常指标占比-->
+	<select id="getDdsScope" parameterType="map" resultType="map">
+		select r.target_id,t.inspect_level,t.another_name,sum(e2_count) e_count,sum(total_count) t_count,round((sum(e2_count)/sum(total_count))*100,3) percent
+		from report_device_dds_score r
+		join inspect_target t on t.target_id=r.target_id
+		<where>
+			t.inspect_level=3
+			<if test="company_id != null and company_id != ''">AND r.company_id = #{company_id} </if>
+			<if test="ne_id != null and ne_id != ''">AND r.ne_id  in(${ne_id})</if>
+			<if test="target_id != null and target_id != ''">AND r.target_id  in(${target_id})</if>
+			<if test="startDate != null and startDate != ''">and r.inspect_day >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and r.inspect_day <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="gender != null and gender != '' and gender != '-1'">AND r.sex= #{gender}</if>
+		</where>
+		GROUP BY r.target_id
+		<if test="order_by != null and order_by != ''">order by percent desc</if>
+		<if test="limit != null and limit != ''">limit ${limit}</if>
+	</select>
+	<!-- 异常指标趋势-日-->
+	<select id="getDdsScopeDayTrend" parameterType="map" resultType="map">
+		select r.target_id,t.inspect_level,r.inspect_day,t.another_name,sum(e2_count) e_count,sum(total_count) t_count,round((sum(e2_count)/sum(total_count))*100,3) percent
+		from report_device_dds_score r
+		join inspect_target t on t.target_id=r.target_id
+		<where>
+			t.inspect_level=3
+			<if test="company_id != null and company_id != ''">AND r.company_id = #{company_id} </if>
+			<if test="ne_id != null and ne_id != ''">AND r.ne_id  in(${ne_id})</if>
+			<if test="target_id != null and target_id != ''">AND r.target_id  in(${target_id})</if>
+			<if test="startDate != null and startDate != ''">and r.inspect_day >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and r.inspect_day <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="gender != null and gender != '' and gender != '-1'">AND r.sex= #{gender}</if>
+		</where>
+		GROUP BY 	r.inspect_day,target_id
+		<if test="order_by != null and order_by != ''">order by inspect_day,percent desc</if>
+	</select>
+ 	<!-- 异常指标趋势-月-->
+	<select id="getDdsScopeMonthTrend" parameterType="map" resultType="map">
+		select r.target_id,t.inspect_level, DATE_FORMAT(r.inspect_day, '%Y-%m') inspect_day,t.another_name,sum(e2_count) e_count,sum(total_count) t_count,round((sum(e2_count)/sum(total_count))*100,3) percent
+		from report_device_dds_score r
+		join inspect_target t on t.target_id=r.target_id
+		<where>
+			t.inspect_level=3
+			<if test="company_id != null and company_id != ''">AND r.company_id = #{company_id} </if>
+			<if test="ne_id != null and ne_id != ''">AND r.ne_id  in(${ne_id})</if>
+			<if test="target_id != null and target_id != ''">AND r.target_id  in(${target_id})</if>
+			<if test="startDate != null and startDate != ''">and r.inspect_day >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and r.inspect_day <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="gender != null and gender != '' and gender != '-1'">AND r.sex= #{gender}</if>
+		</where>
+		GROUP BY DATE_FORMAT(r.inspect_day, '%Y-%m'),target_id
+		<if test="order_by != null and order_by != ''">order by DATE_FORMAT(r.inspect_day, '%Y-%m'),percent desc</if>
+	</select>
+	
+	<!-- 异常指标占比-->
+	<select id="getBasicDdsScore" parameterType="map" resultType="map">
+		select r.target_id,t.inspect_level,t.another_name,r.e2_count e_count,r.total_count t_count,r.inspect_day,r.sex,r.company_id,c.company_name,r.sn_num
+		from report_device_dds_score r
+		join inspect_target t on t.target_id=r.target_id
+		join company c on r.company_id=c.company_id
+		<where>
+			t.inspect_level=3
+			<if test="company_id != null and company_id != ''">AND r.company_id = #{company_id} </if>
+			<if test="ne_id != null and ne_id != ''">AND r.ne_id  in(${ne_id})</if>
+			<if test="target_id != null and target_id != ''">AND r.target_id  in(${target_id})</if>
+			<if test="startDate != null and startDate != ''">and r.inspect_day >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and r.inspect_day <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="gender != null and gender != '' and gender != '-1'">AND r.sex= #{gender}</if>
+		</where>
+		order by r.inspect_day,r.target_id,r.sex
+	</select>
+	
+	<insert id="insertTargetReportTaskConfig" parameterType="map" >
+	    INSERT INTO target_report_task_config(hierarchy,table_type,query_json,process_status,process_desc,create_by,create_date) 
+	    VALUES(#{hierarchy},#{table_type},#{query_json},#{process_status},#{process_desc},#{create_by},#{create_date})
+	</insert>
+	
+	<!-- 定时任务-->
+	<select id="getTargetReportTaskConfig" parameterType="map" resultType="map">
+		select c.company_name,t.target_report_task_config_id,t.hierarchy,t.table_type,t.query_json,t.file_path,t.process_status,t.process_desc,t.create_by,u.realName,t.create_date
+		 from target_report_task_config t
+		LEFT JOIN plat_user u on u.userId=t.create_by
+		LEFT JOIN company c on c.company_id=u.orgId
+		<where>
+		1=1
+			<if test="process_status != null and process_status != ''">AND t.process_status = #{process_status} </if>
+			<if test="startDate != null and startDate != ''">and t.create_date >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and t.create_date <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND t.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND t.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			
+		</where>
+		order by t.create_date desc
+		<if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+		</if>
+	</select>
+	
+	<!-- 定时任务-->
+	<select id="getTargetReportTaskConfigCnt" parameterType="map" resultType="int">
+		select count(1)
+		 from target_report_task_config t
+		LEFT JOIN plat_user u on u.userId=t.create_by
+		<where>
+		1=1
+			<if test="process_status != null and process_status != ''">AND t.process_status = #{process_status} </if>
+			<if test="startDate != null and startDate != ''">and t.create_date >= #{startDate}</if>
+			<if test="endDate != null and endDate != ''">and t.create_date <![CDATA[ <= ]]>#{endDate}</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND t.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND t.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		</where>
+	</select>
+	
+	<update id="updateTargetReportTaskConfig" parameterType="map" >
+	     UPDATE target_report_task_config 
+	     <set>
+	     file_path = #{file_path},
+	     <if test="update_date !='' and update_date != null">update_date = #{update_date},</if>
+	     <if test="process_status !='' and process_status != null">process_status = #{process_status},</if>
+	     <if test="process_desc !='' and process_desc != null">process_desc = #{process_desc}</if>
+	     </set>
+	     WHERE target_report_task_config_id = #{target_report_task_config_id}
+	</update>
+	
+	
+</mapper> 

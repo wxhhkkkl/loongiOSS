@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="orguser">
+	
+	<!-- 根据ID查询描述-->
+	<select id="findRoleById" parameterType="string" resultType="map">
+			SELECT memo
+			FROM plat_role WHERE roleId = #{roleId}
+	</select>
+
+	<!-- 用户根节点树 -->
+	<select id="loadOrgTreeRootByUserId" parameterType="string"
+		resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id and m.del_status=0)
+		cnt
+		FROM company c,plat_user u WHERE c.company_id = u.orgId AND u.userid=
+		#{userId} AND c.del_status=0
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadOrgTreeRoot" parameterType="map" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id and m.del_status=0 )
+		cnt
+		FROM company c 
+		<where>
+		 <choose>
+	        <when test="mgrCompanyIds !=null and mgrCompanyIds != ''">
+	            c.p_company_id=#{u_company_id} and c.`hierarchy` REGEXP '${hierarchy}' and c.del_status=0
+	        </when>
+	        <otherwise>
+	           c.company_id=#{u_company_id}  and c.del_status=0
+	        </otherwise>
+    	</choose>
+		
+		</where>
+		
+		
+	</select>
+	<!-- 加载用户层级及以下层级的企业 -->
+	<select id="loadOrgHierarchyCmpId" parameterType="string"
+		resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy
+		FROM company c WHERE c.`hierarchy` REGEXP '${_parameter}'
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadOrgTreeByPid" parameterType="string" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id and m.del_status=0)
+		cnt
+		FROM company c WHERE p_company_id= #{p_company_id} and c.del_status=0
+	<!-- 	<if test=" hierarchy != null  and hierarchy != ''">
+			AND c.hierarchy REGEXP '${hierarchy}'
+        </if> -->
+	</select>
+	<!-- 查询公司 -->
+	<select id="findOrgByHierarchy" parameterType="string"
+		resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count
+		FROM company c WHERE c.`hierarchy` REGEXP '${_parameter}' and c.del_status=0
+	</select>
+	<!-- 搜索公司树并且带有设备条数 -->
+	<select id="searchOrgTreeCnt" parameterType="map" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id)
+		cnt
+		FROM company c WHERE c.company_name LIKE '%${company_name}%' AND
+		c.`hierarchy` REGEXP '${hierarchy}'
+		AND c.del_status=0
+	</select>
+	
+	<!-- add by nz 查询组织结构树 -->
+	<select id="loadOrgTree" parameterType="string"
+		resultType="map">
+		<!-- SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id and m.del_status=0 ) cnt
+		FROM company c WHERE c.`hierarchy` REGEXP '${_parameter}' and c.del_status=0
+		
+		 -->
+		 SELECT p.`company_id`,p.`company_name`,p.`p_company_id`, c.`hierarchy`
+		hierarchy,LENGTH(c.`hierarchy`) h_length,p.company_code
+		FROM company p  LEFT JOIN company c ON p.`company_id`=
+		c.`company_id` 
+		 WHERE p .hierarchy REGEXP'${_parameter}' and p .del_status=0 
+		ORDER BY h_length DESC ,p .company_id 
+	</select>
+	<!-- add by nz 查询组织结构树 -->
+	<select id="loadEbOrgTree" parameterType="string"
+		resultType="map">
+		 SELECT p.`company_id`,p.`company_name`,p.`p_company_id`, c.`hierarchy`
+		hierarchy,LENGTH(c.`hierarchy`) h_length,p.company_code,p.is_customer_statis,p.is_auto_create_cc
+		FROM company p  LEFT JOIN company c ON p.`company_id`=
+		c.`company_id` 
+		 WHERE p .hierarchy REGEXP'${_parameter}' and p .del_status=0 
+		ORDER BY h_length DESC ,p .company_id 
+	</select>
+	
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="searchOrgDeviceStatus" parameterType="list"
+		resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,
+		(SELECT COUNT(1) FROM company m WHERE m.p_company_id = c.company_id)
+		cnt
+		FROM company c WHERE company_id in
+		<foreach collection="list" item="cp_id" open="(" separator=","
+			close=")">
+			#{cp_id}
+		</foreach>
+		order by company_id
+	</select>
+	<!-- 搜索层级关系 -->
+	<select id="searchHierarchy" parameterType="map" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy
+		FROM company c WHERE c.company_name LIKE '%${company_name}%' AND
+		c.hierarchy REGEXP '${hierarchy}' LIMIT 1
+	</select>
+	<!-- 用户信息cnt -->
+	<select id="findUserByOrgidCnt" parameterType="map" resultType="int">
+		SELECT count(1) FROM plat_user u,plat_role_user p,plat_role r WHERE
+		u.`userId` = p.`userId` AND p.`roleId`=r.`roleId` and
+		u.orgid=#{company_id} 
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+	</select>
+	<!-- 用户信息 -->
+	<select id="findUserByOrgid" parameterType="map" resultType="map">
+		SELECT
+		u.userid,u.orgid,u.orgname,u.username,u.status,u.realname,u.address,u.useremail,u.remark,u.usertel,u.creator,u.createtime,r.`roleid`,r.`rolename`,pu.realName as creatUser,r.roleCode,u.salesman_code
+		FROM plat_user u
+		left join plat_user pu on u.creator=pu.username
+		join plat_role_user p on u.`userId` = p.`userId`
+		join plat_role r on p.`roleId`=r.`roleId`
+		WHERE 
+		u.orgid=#{company_id} 
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+		 order by r.role_gradeid  limit ${start},${limit}
+	</select>
+	
+	<select id="findUsersBySearch" parameterType="map" resultType="map">
+		select u.userid,u.orgid,u.orgname,u.status,u.username,u.realname,u.address,u.useremail,u.remark,u.usertel,u.creator,u.createtime,r.`roleid`,r.`rolename`,pu.realName as creatorUser,r.roleCode,u.salesman_code
+		FROM
+			plat_user u
+			join plat_role_user p on u.`userId` = p.`userId`
+			join plat_role r on p.`roleId` = r.`roleId`
+			join company c on u.orgId=c.company_id and c.del_status=0 
+		LEFT JOIN plat_user pu ON pu.username = u.creator
+		where  1=1
+		<if test="username!=null and username!=''">
+			and u.username like '%${username}%'
+		</if>
+		<if test="roleCode!=null and roleCode!=''">
+			 AND r.roleCode =#{roleCode}
+		</if>
+		<if test="roleId!=null and roleId!=''">
+			and r.roleid=#{roleId}
+		</if>
+		<if test="realname!=null and realname!=''">
+			and u.realName like '%${realname}%'
+		</if>
+		<if test="telephone!=null and telephone!=''">
+			and u.userTel like '%${telephone}%'
+		</if>
+		
+		<if test="companyId!=null and companyId!=''">
+			and c.company_id=#{companyId} 
+		</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">
+			and c.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+		<if test="hierarchy !=null and hierarchy!=''">
+			and c.hierarchy LIKE '${hierarchy}%'
+		</if>
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+		 order by c.hierarchy,r.role_gradeid  limit ${start},${limit}
+	</select>
+	<select id="findUsersBySearchCnt" parameterType="map" resultType="int">
+		select count(1)
+		FROM
+			plat_user u
+			join plat_role_user p on u.`userId` = p.`userId`
+			join plat_role r on p.`roleId` = r.`roleId`
+			join company c on u.orgId=c.company_id and c.del_status=0 
+		LEFT JOIN plat_user pu ON pu.username = u.creator
+		where  1=1
+		<if test="username!=null and username!=''">
+			and u.username like '%${username}%'
+		</if>
+		<if test="realname!=null and realname!=''">
+			and u.realName like '%${realname}%'
+		</if>
+		<if test="roleCode!=null and roleCode!=''">
+			 AND r.roleCode =#{roleCode}
+		</if>
+		<if test="roleId!=null and roleId!=''">
+			and r.roleid=#{roleId}
+		</if>
+		<if test="telephone!=null and telephone!=''">
+			and u.userTel like '%${telephone}%'
+		</if>
+		
+		<if test="companyId!=null and companyId!=''">
+			and c.company_id=#{companyId} 
+		</if>
+		<if test="select_hierarchy!=null and select_hierarchy!=''">
+			and c.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+		<if test="hierarchy !=null and hierarchy!=''">
+			and c.hierarchy LIKE '${hierarchy}%'
+		</if>
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+	</select>
+	<select id="findAllUserByOrgid" parameterType="map" resultType="map">
+		SELECT
+		u.userid,u.orgid,u.orgname,u.username,u.realname,u.address,u.useremail,u.remark,u.usertel,u.creator,u.createtime,r.`roleid`,r.`rolename`,r.roleCode,u.salesman_code
+		FROM plat_user u,plat_role_user p,plat_role r
+		WHERE u.`userId` = p.`userId` AND p.`roleId`=r.`roleId` and
+		u.orgid=#{company_id} 
+		<if test="realName!=null and realName!=''">
+			and u.realName LIKE '%${realName}%'
+		</if>
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+	</select>
+
+	<!-- 搜索用户信息cnt -->
+	<select id="searchUserCnt" parameterType="map" resultType="int">
+		SELECT
+		count(u.userid)
+		FROM plat_user u 
+		left join plat_user pu on pu.username=u.creator
+		join company c on u.orgid= c.company_id  and c.del_status=0 
+		join plat_role_user p on  u.`userId` = p.`userId`
+		join plat_role r on p.`roleId` = r.`roleId` WHERE  
+		1=1 
+		<if test="company_name!=null and company_name!=''">
+			and  u.orgname LIKE '%${company_name}%'
+		</if>
+		<if test="realname!=null and realname!=''">
+			 AND u.realname LIKE '%${realname}%'
+		</if>
+		<if test="username!=null and username!=''">
+			 AND u.username LIKE '%${username}%'
+		</if>
+		<if test="roleCode!=null and roleCode!=''">
+			 AND r.roleCode =#{roleCode}
+		</if>
+		<if test="roleId!=null and roleId!=''">
+			and r.roleid=#{roleId}
+		</if>
+		<if test="company_id!=null and company_id!=''">
+			and u.orgid=#{company_id}
+		</if>
+		AND c.`hierarchy` REGEXP '${hierarchy}' 
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+	</select>
+	<!-- 搜索用户信息 -->
+	<select id="searchUser" parameterType="map" resultType="map">
+		SELECT
+		u.userid,u.orgid,u.orgname,u.username,u.status,u.realname,u.address,u.useremail,u.remark,u.usertel,u.creator,u.createtime,r.`roleid`,r.`rolename`,pu.realName as creatUser,r.roleCode,u.salesman_code
+		FROM plat_user u 
+		left join plat_user pu on pu.username=u.creator
+		join company c on u.orgid= c.company_id  and c.del_status=0 
+		join plat_role_user p on  u.`userId` = p.`userId`
+		join plat_role r on p.`roleId` = r.`roleId` WHERE  
+		1=1 
+		<if test="company_name!=null and company_name!=''">
+			and  u.orgname LIKE '%${company_name}%'
+		</if>
+		<if test="realname!=null and realname!=''">
+			 AND u.realname LIKE '%${realname}%'
+		</if>
+			<if test="username!=null and username!=''">
+			 AND u.username LIKE '%${username}%'
+		</if>
+		<if test="roleCode!=null and roleCode!=''">
+			 AND r.roleCode =#{roleCode}
+		</if>
+		<if test="roleId!=null and roleId!=''">
+			and r.roleid=#{roleId}
+		</if>
+		<if test="company_id!=null and company_id!=''">
+			and u.orgid=#{company_id}
+		</if>
+		AND c.`hierarchy` REGEXP '${hierarchy}' 
+		<choose>
+			<when test="type==2">
+				and u.type=2
+			</when>
+			<otherwise>
+				and u.type in (1,4)
+			</otherwise>
+		</choose>
+		limit ${start},${limit}
+	</select>
+	
+	<!-- 添加用户信息 -->
+	<insert id="addUserInfo" parameterType="map" useGeneratedKeys="true"
+		keyProperty="userid">
+		INSERT INTO
+		plat_user(orgid,orgname,username,realname,password,address,useremail,usertel,creator,createtime,remark,type)VALUE
+		(#{orgid},#{orgname},#{username},#{realname},#{password},#{address},#{useremail},#{usertel},#{creator},#{createtime},#{remark},#{type})
+	</insert>
+
+	<!-- 修改用户 -->
+	<update id="updateUserInfo" parameterType="map">
+		update plat_user
+		<trim prefix="set" suffixOverrides=",">
+			<if test="realname!=null and realname!=''">realname=#{realname},</if>
+			<if test="address!=null and address!=''">address=#{address},</if>
+			<if test="useremail!=null and useremail!=''">useremail=#{useremail},</if>
+			<if test="usertel!=null and usertel!=''">usertel=#{usertel},</if>
+			<if test="remark!=null and remark!=''">remark=#{remark},</if>
+			<if test="status!=null and status !=''">status=#{status},</if>
+			<if test="salesman_code!=null and salesman_code !=''">salesman_code=#{salesman_code},</if>
+		</trim>
+		where userid =#{userid}
+	</update>
+	<!-- 修改Saas -->
+	<update id="updSaasTenant" parameterType="map">
+		update saas_tenant
+		<trim prefix="set" suffixOverrides=",">
+			<if test="wx_app_id !=null ">wx_app_id=#{wx_app_id},</if>
+			<if test="wx_app_secret !=null">wx_app_secret=#{wx_app_secret},</if>
+			<if test="domain_name !=null">domain_name=#{domain_name},</if>
+			<if test="icp_no !=null ">icp_no=#{icp_no},</if>
+			<if test="copyright !=null">copyright=#{copyright},</if>
+			<if test="host_url !=null ">host_url=#{host_url},</if>
+			<if test="welcome_msg !=null ">welcome_msg=#{welcome_msg},</if>
+			<if test="welcome_img !=null ">welcome_img=#{welcome_img},</if>
+			<if test="saas_logo !=null">saas_logo=#{saas_logo},</if>
+			<!-- <if test="access_token !=null">access_token=#{access_token},</if> -->
+			<if test="saas_type !=null">
+				 <choose>
+	                <when test="saas_type ==''">
+	                   saas_type=null,
+	                </when>
+	                <otherwise>
+	                    saas_type=#{saas_type},
+	                </otherwise>
+            	</choose>
+			</if>
+			<if test="saas_name !=null and saas_name !=''">saas_name=#{saas_name},</if>
+			<if test="wx_qr_url !=null">wx_qr_url=#{wx_qr_url},</if>
+			<if test="wx_msg_temp_id !=null">wx_msg_temp_id=#{wx_msg_temp_id},</if>
+			<if test="if_status_url !=null">if_status_url=#{if_status_url},</if>
+			<if test="if_qr_url !=null">if_qr_url=#{if_qr_url},</if>
+			<if test="if_report_url !=null">if_report_url=#{if_report_url},</if>
+			<if test="if_report_type !=null">
+				<choose>
+	                <when test="if_report_type ==''">
+	                   if_report_type=null,
+	                </when>
+	                <otherwise>
+	                    if_report_type=#{if_report_type},
+	                </otherwise>
+            	</choose>
+			</if>
+			<if test="if_report_send_url !=null ">if_report_send_url=#{if_report_send_url},</if>
+			<if test="if_user_add_url !=null">if_user_add_url=#{if_user_add_url},</if>
+			
+			<if test="if_send_order_type !=null">
+				<choose>
+	                <when test="if_send_order_type ==''">
+	                   if_send_order_type=null,
+	                </when>
+	                <otherwise>
+	                    if_send_order_type=#{if_send_order_type},
+	                </otherwise>
+            	</choose>
+			</if>
+			
+			<if test="if_send_order_url !=null">if_send_order_url=#{if_send_order_url},</if>
+			
+			<if test="if_pay_type !=null">
+				<choose>
+	                <when test="if_pay_type ==''">
+	                   if_pay_type=null,
+	                </when>
+	                <otherwise>
+	                    if_pay_type=#{if_pay_type},
+	                </otherwise>
+            	</choose>
+			</if>
+			
+			<if test="if_pay_url !=null">if_pay_url=#{if_pay_url},</if>
+			<if test="if_pay_web_url !=null">if_pay_web_url=#{if_pay_web_url},</if>
+			<if test="if_unlock_url !=null ">if_unlock_url=#{if_unlock_url},</if>
+			<if test="is_support_invite !=null">
+				<choose>
+	                <when test="is_support_invite ==''">
+	                   is_support_invite=null,
+	                </when>
+	                <otherwise>
+	                    is_support_invite=#{is_support_invite},
+	                </otherwise>
+            	</choose>
+			</if>
+			<if test="if_qr_type !=null ">
+				<choose>
+	                <when test="if_qr_type ==''">
+	                   if_qr_type=null,
+	                </when>
+	                <otherwise>
+	                    if_qr_type=#{if_qr_type},
+	                </otherwise>
+            	</choose>
+			</if>
+			<if test="create_by !=null and create_by !=''">create_by=#{create_by},</if>
+			<if test="create_date !=null and create_date !=''">create_date=#{create_date},</if>
+			<if test="func_info !=null ">func_info=#{func_info},</if>
+			<if test="saas_tel !=null">saas_tel=#{saas_tel},</if>
+			<if test="user_notice !=null">user_notice=#{user_notice},</if>
+			<if test="user_help !=null">user_help=#{user_help},</if>
+			<if test="enable_status !=null">
+				<choose>
+	                <when test="enable_status ==''">
+	                   enable_status=null,
+	                </when>
+	                <otherwise>
+	                    enable_status=#{enable_status},
+	                </otherwise>
+            	</choose>
+			</if>
+			<if test="update_by !=null and update_by !=''">update_by=#{update_by},</if>
+			<if test="update_date !=null and update_date !=''">update_date=#{update_date},</if>
+			<if test="remark !=null">remark=#{remark},</if>
+			<if test="status !=null">
+				<choose>
+	                <when test="status ==''">
+	                   status=null,
+	                </when>
+	                <otherwise>
+	                    status=#{status},
+	                </otherwise>
+            	</choose>
+			</if>
+		</trim>
+		where
+		company_id=#{company_id}
+		<!-- <if test="saas_id !=null and saas_id !=''">saas_id=#{saas_id}</if> -->
+	</update>
+	
+	<!-- 修改Saas -->
+	<update id="updSaasTenantCompanyId" parameterType="map">
+		update saas_tenant
+		set company_id=#{company_id},update_by=#{update_by},update_date=#{update_date}
+		where
+		saas_id=#{saas_id}
+	</update>
+	
+	<!-- 修改SaasFile -->
+	<update id="updSaasVerifyFile" parameterType="map">
+		update saas_verify_file
+		<trim prefix="set" suffixOverrides=",">
+			<if test="file_name !=null and file_name !=''">file_name=#{file_name},</if>
+			<if test="file_context !=null and file_context !=''">file_context=#{file_context},</if>
+			<if test="update_by !=null and update_by !=''">update_by=#{update_by},</if>
+			<if test="update_date !=null and update_date !=''">update_date=#{update_date},</if>
+		</trim>
+		where sales_id =#{saas_id}
+	</update>
+
+	<!-- 查询组织下的子公司cnt -->
+	<select id="findOrgByPidCnt" parameterType="map" resultType="int">
+		SELECT count(1) FROM company c WHERE c.`hierarchy` REGEXP '${hierarchy}' 
+		 and (company_id = #{p_company_id} or p_company_id =#{p_company_id}) and c.del_status=0
+	</select>
+	<!-- 查询saasfile有无cnt -->
+	<select id="selectSaasFileBySaasId" parameterType="string" resultType="int">
+		SELECT COUNT(1) FROM saas_verify_file WHERE sales_id =#{saas_id}
+	</select>
+	<!-- 查询组织下的子公司 -->
+	<select id="findOrgByPid" parameterType="map" resultType="map">
+		SELECT c.*, p.company_name p_company_name,p.company_id p_company_id,pu.realName as creatUser
+		FROM company c 
+		left join plat_user pu on pu.username=c.create_user
+		join company p on p.company_id=c.p_company_id 
+		 WHERE c.`hierarchy` REGEXP '${hierarchy}' 
+		 and (c.company_id = #{p_company_id} or c.p_company_id = #{p_company_id}) and c.del_status=0
+		 order by c.company_id asc limit ${start},${limit}
+	</select>
+	<!-- 查询组织是否为组织 -->
+	<select id="selectOrgis" parameterType="map" resultType="map">
+		SELECT company_id,is_manage_area from company WHERE company_id=#{company_id} and del_status=0
+	</select>
+	<!-- 搜索组织信息cnt -->
+	<select id="searchOrgInfoCnt" parameterType="map" resultType="int">
+		SELECT 
+			count(1) 
+		FROM 
+			company c,company p 
+		WHERE
+			p.company_id=c.p_company_id AND
+			c.del_status=0
+			<if test="company_name!=null and company_name !=''">and c.company_name LIKE '%${company_name}%'</if>
+			<if test="connect_user!=null and connect_user !=''">and c.connect_user LIKE'%${connect_user}%'</if>
+			<if test="p_company_name!=null and p_company_name !=''">and p.`company_name` LIKE '%${p_company_name}%'</if>
+			<if test="p_company_id!=null and p_company_id !=''">and (c.company_id = #{p_company_id} or c.p_company_id = #{p_company_id}) </if>
+			<if test="hierarchy!=null and hierarchy !=''">and c.`hierarchy` REGEXP '${hierarchy}'</if>
+	</select>
+	<!-- 搜索组织信息 -->
+	<select id="searchOrgInfo" parameterType="map" resultType="map">
+		SELECT 
+			c.*, p.company_name p_company_name,p.company_id p_company_id,pu.realName as creatUser
+		FROM company c 
+		left join plat_user pu on pu.username=c.create_user 
+		join company p on p.company_id=c.p_company_id 
+		WHERE 
+			c.del_status=0
+			<if test="company_name!=null and company_name !=''">and c.company_name LIKE '%${company_name}%'</if>
+			<if test="connect_user!=null and connect_user !=''">and c.connect_user LIKE'%${connect_user}%'</if>
+			<if test="p_company_name!=null and p_company_name !=''">and p.`company_name` LIKE '%${p_company_name}%'</if>
+			<if test="p_company_id!=null and p_company_id !=''">and (c.company_id = #{p_company_id} or c.p_company_id = #{p_company_id}) </if>
+			<if test="hierarchy!=null and hierarchy !=''">and c.`hierarchy` REGEXP '${hierarchy}'</if>
+		ORDER BY c.`company_id` ASC
+		limit ${start},${limit}
+	</select>
+	<!-- 生成唯一id的存储过程 -->
+	<select id="callprcGetSequence" statementType="CALLABLE"
+		parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			CALL prcGetSequence('',    #{nextid,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+	</select>
+	
+	<select id="findUserInfoById" parameterType="string" resultType="map">
+		select userId,username,orgId,orgName,type from plat_user where userId=#{userId}
+	</select>
+	<!-- 添加组织信息 -->
+	<insert id="addOrgInfo" parameterType="map">
+	INSERT INTO
+		company(company_id,company_name,p_company_id,company_address,company_logo,connect_user,remark,create_user,create_time,domain_name,is_manage_area,create_by,company_seachcode,default_tariff_package_id,default_device_report,company_code,company_type,insurance_company_no)
+		VALUE(#{company_id},#{company_name},#{p_company_id},#{company_address},#{company_logo},#{connect_user},#{remark},#{create_user},#{create_time},#{domain_name},#{is_manage_area},#{userId},#{company_seachcode},#{default_tariff_package_id},#{default_device_report},#{company_code},#{company_type},#{insurance_company_no})
+	</insert>
+	<!-- 添加组织信息 -->
+	<insert id="addSaasTenant" parameterType="map">
+	INSERT INTO 
+			saas_tenant(company_id,saas_name)
+	 		VALUE (#{company_id},#{saas_name})
+	</insert>
+	<!-- 添加saasFile -->
+	<insert id="addSaasVerifyFile" parameterType="map">
+		INSERT INTO
+		saas_verify_file (sales_id,file_name,file_context,create_by,create_date,remark)
+		VALUE(#{sales_id},#{file_name},#{file_context},#{create_by},#{create_date},#{saas_name})
+	</insert>
+	
+	<!-- 添加企业信息 -->
+	<insert id="addCompanyInfo" parameterType="map">
+		INSERT INTO
+		company(company_id,company_name,p_company_id,company_address,company_logo,connect_user,remark,create_user,create_time,domain_name,create_by,company_seachcode,company_type)
+		VALUE(#{company_id},#{company_name},#{p_company_id},#{company_address},#{company_logo},#{connect_user},#{remark},#{create_user},#{create_time},#{domain_name},#{userId},#{company_seachcode},#{company_type})
+	</insert>
+	<!-- 修改组织信息 -->
+	<update id="updateOrgInfo" parameterType="map">
+		update company set
+		  <if test="company_address != null">company_address=#{company_address},</if>
+		  <if test="connect_user != null">connect_user=#{connect_user},</if>
+		  <if test="is_manage_area != null">is_manage_area=#{is_manage_area},</if>
+		  <if test="remark != null">remark=#{remark},</if>
+		  <if test="domain_name != null">domain_name=#{domain_name},</if>
+	    <if test="company_logo != null">company_logo=#{company_logo},</if>
+	    <if test="company_name != null">company_name=#{company_name},</if>
+	    <if test="company_code != null">company_code=#{company_code},</if>
+	    <if test="company_type != null">company_type=#{company_type},</if>
+	    <if test="insurance_company_no != null">insurance_company_no=#{insurance_company_no},</if>
+	    <if test="update_by !=null">update_by=#{update_by},</if>
+	    <if test="default_tariff_package_id!=null and default_tariff_package_id !=''">default_tariff_package_id=#{default_tariff_package_id},</if>
+	    <if test="default_device_report!=null and default_device_report !=''">default_device_report=#{default_device_report},</if>
+	    <if test="is_customer_statis!=null and is_customer_statis !=''">is_customer_statis=#{is_customer_statis},</if>
+	    <if test="is_auto_create_cc!=null and is_auto_create_cc !=''">is_auto_create_cc=#{is_auto_create_cc},</if>
+	    <if test="userplat_id !=null">
+	    	<choose>
+	        	<when test="userplat_id ==''">
+	                 userplat_id=null,
+	            </when>
+	            <otherwise>
+	                 userplat_id=#{userplat_id},
+	            </otherwise>
+           	</choose>
+	    </if>
+	    <if test="update_date !=null">update_date=#{update_date}</if>
+	    
+		where company_id =#{company_id}
+	</update>
+	<!-- 删除组织 -->
+	<update id="delCompanyById" parameterType="map">
+		update company set del_status=1,update_by=#{update_by},update_date=#{update_date} where company_id=#{company_id}
+	</update>
+    <!-- 查询组织信息 -->
+	<select id="loadOrginfo" parameterType="string"
+		resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,
+		c.hierarchy,c.is_manage_area,company_code,company_type,insurance_company_no,
+		company_seachcode,default_tariff_package_id,default_device_report,userplat_id
+		FROM company c WHERE c.`company_id` = #{company_id}  and c.del_status=0
+	</select>
+    <!-- 查询有无saas信息 -->
+	<select id="findSeachTenantByPid" parameterType="string"
+		resultType="map">
+		SELECT * from saas_tenant where company_id = #{p_company_id}
+	</select>
+	<!-- 查询有无saas信息 -->
+	<select id="findSeachTenantById" parameterType="string" resultType="map">
+		SELECT * from saas_tenant where saas_id = #{saas_id}
+	</select>
+	<!-- 是否存在子公司 -->
+	<select id="isExistSubCompanyByPid" parameterType="string"
+		resultType="int">
+		SELECT count(1) cnt FROM company WHERE p_company_id=#{company_id} and del_status=0
+	</select>
+	<!-- 根据companyId查SaaSId -->
+	<select id="selectSaasIdByCompanyId" parameterType="string"
+		resultType="string">
+		SELECT saas_id from saas_tenant WHERE company_id = #{p_company_id}
+	</select>
+	<!-- 根据companyId查rnUrl地址（私有化部署智慧药师url路径） -->
+	<select id="selectRnUrlByCompanyId" parameterType="string"
+			resultType="string">
+		SELECT if_rn_url from saas_tenant WHERE company_id = #{p_company_id}
+	</select>
+	<!-- 是否有终端设备 -->
+	<select id="countNes" parameterType="map" resultType="int">
+		SELECT COUNT(1) cnt FROM ne WHERE 1=1
+		<if test="company_id!=null and company_id!=''">
+			and company_id=#{company_id}
+		</if>
+		<if test="belong_hierarchy!=null and belong_hierarchy!=''">
+			and belong_hierarchy LIKE '%${belong_hierarchy}%'
+		</if>
+	</select>
+	<!-- 删除用户 -->
+	<delete id="delUserByUId" parameterType="string">
+		DELETE FROM plat_user WHERE userid=#{user_id}
+	</delete>
+	<!-- 删除saas信息 -->
+	<delete id="deleteSaaSById" parameterType="map">
+		DELETE FROM saas_tenant WHERE saas_id=#{saas_id}
+	</delete>
+	<!-- 删除saasFile信息 -->
+	<delete id="delSaasVerifyFile" parameterType="map">
+		DELETE FROM saas_verify_file WHERE sales_id=#{sales_id}
+	</delete>
+	<!-- 加载角色信息 -->
+	<select id="findRoleInfo" parameterType="string" resultType="map">
+	SELECT roleid,rolename,roleCode FROM plat_role WHERE role_gradeid >= (
+		SELECT r.role_gradeid from plat_role_user ru left join plat_role r on ru.roleId=r.roleId 
+		left join plat_user u on u.userId=ru.userId WHERE u.userId=#{user_id})
+		AND orgId in ((SELECT r.orgId from plat_role_user ru left join plat_role r on ru.roleId=r.roleId 
+		left join plat_user u on u.userId=ru.userId WHERE u.userId=#{user_id}),20)
+	</select>
+<!-- 加载角色信息admin -->
+	<select id="findRoleInfoadmin" parameterType="string" resultType="map">
+	SELECT roleid,rolename,roleCode FROM plat_role WHERE role_gradeid >= (
+		SELECT r.role_gradeid from plat_role_user ru left join plat_role r on ru.roleId=r.roleId 
+		left join plat_user u on u.userId=ru.userId WHERE u.userId=#{user_id})
+	</select>
+	<!-- 添加角色 -->
+	<insert id="addUserRole" parameterType="map">
+		INSERT INTO plat_role_user(roleId,userId) VALUES
+		(#{roleid},#{userid})
+	</insert>
+
+	<!-- 加载登录用户信息 -->
+	<select id="loadUserInfo" parameterType="string" resultType="map">
+                SELECT u.username,u.realname,r.roleName as position,u.usertel,u.orgname,u.address,c.company_logo,r.roleCode,u.salesman_code,u.customer_id
+		FROM plat_user u ,plat_role_user v,plat_role r,company c where u.userId=v.userId and v.roleId=r.roleId and u.orgId=c.company_id and u.userId=#{userId}
+	</select>
+
+	<!-- SaaS查询Cnt -->
+	<select id="searchSaaSByIdCnt" parameterType="map" resultType="int">
+        SELECT count(1) FROM saas_tenant st LEFT JOIN company co ON st.company_id = co.company_id 
+		WHERE 
+		1=1
+		<if test="p_company_id!=null and p_company_id!=''  and p_company_id!='0'  and p_company_id!=0">
+		and co.hierarchy LIKE '%${p_company_id}%'
+		</if>
+		<if test="company_name!=null and company_name!=''">
+		and co.company_name LIKE '%${company_name}%'
+		</if>
+		<if test="enable_status!=null and enable_status!=''">
+		and st.enable_status = #{enable_status}
+		</if>
+		ORDER BY co.company_id DESC    limit ${start},${limit}
+	</select>
+	<!-- SaaS查询 -->
+	<select id="searchSaaSByIdInfo" parameterType="map" resultType="map">
+		SELECT st.*,co.hierarchy,co.company_name,svf.file_name,svf.file_context
+		 FROM saas_tenant st 
+		LEFT JOIN company co ON st.company_id = co.company_id 
+		left JOIN saas_verify_file svf ON st.saas_id = svf.sales_id
+		WHERE 
+		1=1
+		<if test="p_company_id!=null and p_company_id!=''  and p_company_id!='0'  and p_company_id!=0">
+		and co.hierarchy LIKE '%${p_company_id}%'
+		</if>
+		<if test="company_name!=null and company_name!=''">
+		and co.company_name LIKE '%${company_name}%'
+		</if>
+		<if test="company_id!=null and company_id!=''">
+		and st.company_id =#{company_id}
+		</if>
+		<if test="enable_status!=null and enable_status!=''">
+		and st.enable_status = #{enable_status}
+		</if>
+		ORDER BY co.company_id DESC 
+		<if test="start!=null and start!=''">
+		limit ${start},${limit}
+		</if>
+		
+	</select>
+	<!-- 树节点搜索 -->
+	<select id="searchCompayTree" parameterType="map" resultType="map">
+		SELECT p.`company_id`,p.`company_name`,p.`p_company_id`, c.`hierarchy`
+		hierarchy,LENGTH(c.`hierarchy`) h_length
+		FROM (SELECT * FROM company v WHERE v.hierarchy REGEXP
+		'${hierarchy}' and v.del_status=0) p LEFT JOIN company c ON p.`company_id`=
+		c.`company_id` 
+		AND c.`company_name` LIKE '%${company_name}%' ORDER BY h_length DESC
+	</select>
+	<!-- 用户名是否存在 -->
+	<select id="isExistUsername" parameterType="string" resultType="int">
+		SELECT COUNT(1) FROM plat_user WHERE username=#{user_name}
+	</select>
+	<select id="loadHeadImg" parameterType="string" resultType="string">
+		SELECT company_logo FROM  company WHERE domain_name= #{serverName} ORDER BY company_logo  LIMIT 1
+	</select>
+	<!-- 查询用户角色所在组-->
+		<select id="findUserOrg" parameterType="string" resultType="string">
+		SELECT r.orgId from plat_role_user ru left join plat_role r on ru.roleId=r.roleId 
+		left join plat_user u on u.userId=ru.userId WHERE u.userId=#{user_id}
+		</select>
+	<!-- 删除用户 关联管辖-->
+	<delete id="delUserResourceByUId" parameterType="string">
+		DELETE FROM plat_user_resource WHERE userId=#{user_id}
+	</delete>
+
+
+
+	<update id="updateUserRoleByUserId" parameterType="map">
+		update plat_role_user set roleId = #{roleid} where userId=#{userid} 
+	</update>
+
+	<delete id="delRoleUserByUserId" parameterType="string">
+		delete from plat_role_user where userId =#{userid}
+	</delete>
+		
+	<select id="loadComanpyInfo" parameterType="string" resultType="map">
+		select orgId,orgName from plat_user where userId=#{userId}
+	</select>
+	<select id="finddefaultCompany" parameterType="string" resultType="map">
+				SELECT  c.default_device_report, c.default_tariff_package_id
+		FROM company c
+			LEFT JOIN tariff_package_info t ON t.tariff_package_id = c.default_tariff_package_id
+			LEFT JOIN (
+				SELECT *
+				FROM xtbm
+				WHERE group_id = 'DEVICE_REPORT'
+			) x
+			ON c.default_device_report = x.id
+		WHERE c.company_id = #{companyId};
+	</select>
+	<select id="loadRuleOrgTree" parameterType="map" resultType="map">
+		SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,c.total_ne_count as ne_online_count,c.hierarchy,company_code
+		FROM company c 
+		WHERE
+		1=1
+		<if test="companyId!=null and companyId!=''">
+			<choose>
+				<when test="flag==1">
+					and c.p_company_id <![CDATA[ < ]]> 10 and c.p_company_id in(1)
+				</when>
+				<otherwise>
+					and c.p_company_id=#{companyId}
+				</otherwise>
+			</choose>
+		</if>
+		and c.del_status=0 and c.company_id <![CDATA[ > ]]> 10
+	</select>
+	
+	<select id="findCreatorName" parameterType="string" resultType="string">
+		select realName from plat_user where username=#{creator}
+	</select>
+	<select id="findPlatROleUserByUID" parameterType="string" resultType="map">
+ 		select roleId,userId from plat_role_user where userId=#{userId}
+ 	</select>
+ 	
+ 	<select id="findUserByUID" parameterType="string" resultType="map">
+ 		select u.username,u.realName,u.orgId,u.orgName,c.hierarchy,pr.roleId from plat_user u join company c on u.orgId=c.company_id  and c.del_status=0 join plat_role_user pr on pr.userId=u.userId where u.userId=#{userId}
+ 	</select>
+ 	
+ 	<insert id="insertOperLog" parameterType="map">
+ 		insert into user_operate_log (USER_NAME,COMPANY_ID,hierarchy,FUN_ID,FUN_NAME,RES_TYPE_NAME,RES_ID,RES_NAME,OPER_DESC,IS_SUCCESS,OPER_TIME) 
+ 		values(#{USER_NAME},#{COMPANY_ID},#{hierarchy},#{FUN_ID},#{FUN_NAME},#{RES_TYPE_NAME},#{RES_ID},#{RES_NAME},#{OPER_DESC},#{IS_SUCCESS},#{OPER_TIME})
+ 	</insert>
+ 	
+ <select id="findUserRole" parameterType="string" resultType="map">
+ 		select ru.userId,ru.roleId from plat_user u join plat_role_user ru on ru.userId=u.userId where u.userId=#{user_id}
+ 	</select>
+ 	<!-- 查询上级组织是否有seachcode -->
+ 		<select id="seachCodeInfoCnt" parameterType="string" resultType="int">
+		SELECT COUNT(company_seachcode) FROM company WHERE company_id = #{p_company_id}
+	</select>
+	 <select id="findSeachCodeByPid" parameterType="string" resultType="map">
+ 		SELECT company_seachcode FROM company WHERE company_id = #{p_company_id}
+ 	</select>
+ 	 <select id="findAllCompanyNo"  resultType="string">
+ 		SELECT DISTINCT insurance_company_no FROM company where insurance_company_no is not null ;
+ 	</select>
+ 	<!-- 搜索层级关系 -->
+	<select id="loadSaasInfo" parameterType="map" resultType="map">
+		select c.company_name,s.* from saas_tenant s ,company c where s.company_id=c.company_id 
+ 		<if test="domain_name!=null and domain_name!=''">
+			and s.domain_name = #{domain_name}
+		</if>
+		<if test="hierarchy!=null and hierarchy!=''">
+			and find_in_set(s.company_id,#{hierarchy}) 
+		</if>
+		order by company_id
+	</select>
+	
+	<!-- 加载登录用户信息 -->
+	<select id="loadCustomerInfo" parameterType="string" resultType="map">
+         select user_name,mobile,password from customer where customer_id=#{customer_id}
+	</select>
+	
+	<select id="findCompanyByCode" parameterType="map" resultType="map">
+         SELECT
+		c.company_id,c.company_name,c.p_company_id,c.company_address,
+		c.total_ne_count as ne_online_count,c.hierarchy,c.is_manage_area,
+		company_code,company_type,insurance_company_no,company_seachcode,
+		default_tariff_package_id,default_device_report,userplat_id
+		FROM company c WHERE
+		c.del_status=0
+		<if test="hierarchy!=null and hierarchy!=''">
+			and hierarchy REGEXP '${hierarchy}'
+		</if>
+		and c.company_code = #{company_code}  
+	</select>
+		<!-- 加载用户信息 -->
+	<select id="getCustomers" parameterType="map" resultType="map">
+         select customer_id,mobile,company_id,hierarchy,idcard_no,customer_type,mobile,user_name,nick_name,age,sex,client_type from customer where idcard_no=#{idcard_no}
+	</select>
+	<!-- 搜索康加用户体系 -->
+	<select id="findUserplatId" parameterType="string" resultType="map">
+		select 
+			c.company_name,c.company_id,c.hierarchy,c.userplat_id 
+		from company c,company cy 
+		where c.userplat_id is not null
+			and cy.company_id=#{company_id}
+			and find_in_set(c.company_id,cy.hierarchy) 
+		order by c.company_id desc limit 1
+	</select>
+	<!-- 搜索康加用户体系 -->
+	<select id="findCompanyCode" parameterType="string" resultType="map">
+		select 
+			c.company_name,c.company_id,c.hierarchy,c.userplat_id,c.company_code
+		from company c,company cy 
+		where c.company_code is not null
+			and cy.company_id=#{company_id}
+			and find_in_set(c.company_id,cy.hierarchy) 
+		order by c.company_id desc limit 1
+	</select>
+	  <!-- 查询组织信息 -->
+	<select id="findCompanyInfo" parameterType="map" resultType="map">
+		SELECT 
+			c.*
+		FROM company c 
+		WHERE 
+			c.del_status=0
+			<if test="company_id!=null and company_id !=''">and c.company_id=#{company_id}</if>
+			<if test="company_name!=null and company_name !=''">and c.company_name LIKE '%${company_name}%'</if>
+			<if test="is_customer_statis!=null and is_customer_statis !=''">and c.is_customer_statis=#{is_customer_statis}</if>
+			<if test="is_auto_create_cc!=null and is_auto_create_cc !=''">and c.is_auto_create_cc=#{is_auto_create_cc}</if>
+			<if test="hierarchy!=null and hierarchy !=''">and c.`hierarchy` REGEXP '${hierarchy}'</if>
+		ORDER BY c.`company_id` ASC
+		
+	</select>
+	  <!-- 查询组织信息 -->
+	<select id="findCompanyByName" parameterType="map" resultType="map">
+		SELECT 
+			c.*
+		FROM company c 
+		WHERE 
+			c.del_status=0
+			<if test="company_id!=null and company_id !=''">and c.company_id=#{company_id}</if>
+			<if test="p_company_id!=null and p_company_id !=''">and c.p_company_id=#{p_company_id}</if>
+			<if test="company_name!=null and company_name !=''">and c.company_name =#{company_name}</if>
+			<if test="hierarchy!=null and hierarchy !=''">and c.`hierarchy` REGEXP '${hierarchy}'</if>
+		ORDER BY c.`company_id` ASC
+		
+	</select>
+	
+</mapper> 

@@ -1,0 +1,65 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+    <head>
+        <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+        <title>Untitled Document</title>
+        <style type="text/css">
+            body {
+                font: normal normal normal 12px / normal Verdana, Arial, Helvetica, sans-serif;
+				padding:10px;
+            }
+            p {
+				margin-bottom:15px;
+			}
+            .select {
+                background-color: #2f7cca;
+                border: 1px solid white;
+            }
+			
+        </style>
+        <link rel="stylesheet" type="text/css" href="../../../css/extjs/ext-all.css" />
+        <script type="text/javascript" src="ext-base.js">
+        </script>
+        <script type="text/javascript" src="../ext-all.js">
+        </script>
+        <script type="text/javascript" src="JsonTreeLoader.js">
+        </script>
+        <script type="text/javascript" src="../../../js/treeFilter/PinyinFilter.js">
+        </script>
+        <script type="text/javascript" src="../../../js/treeFilter/TreeFilter.js">
+        </script>
+        <script type="text/javascript" src="TreeCombo.js">
+        </script>
+        <script type="text/javascript" src="comboTreeTest.js">
+        </script>
+    </head>
+    <body>
+    	<p style="margin:20px 0px 20px 20px;color:red">注意：远程部分需要在web环境下访问才能看到</p>
+        <div style="margin:20px 0px 20px 20px">
+            <p>
+                远程json数据，非延迟加载，输入域不可编辑,带默认值
+            </p>
+            <input type="text" id="combo1" size="20" style="width: 144px;"/> 
+        </div>
+		
+        <div style="margin:20px 0px 20px 20px">
+            <p>
+                远程json数据，延迟加载，输入域可编辑,带默认值,固定宽度
+            </p>
+            <input type="text" id="combo2" size="20" style="width: 144px;"/> 
+        </div>
+        <div style="margin:20px 0px 20px 20px">
+            <p>
+                本地json数据，延迟加载，输入域可编辑,带默认值
+            </p>
+            <input type="text" id="combo3" size="20" style="width: 144px;"/> 
+        </div>
+        <div style="margin:20px 0px 20px 20px">
+            <p>
+                本地json数据，非延迟加载，输入域可编辑,带默认值
+            </p>
+            <input type="text" id="combo4" size="20" style="width: 144px;"/> 
+        </div>
+        
+    </body>
+</html>

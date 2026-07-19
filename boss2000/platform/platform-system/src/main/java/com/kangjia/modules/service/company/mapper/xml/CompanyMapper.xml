@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.company.mapper.CompanyMapper">
+	 <select id="getCompanyByMap" resultType="com.kangjia.modules.service.company.entity.Company">
+        select * from company c 
+		where 
+		c.del_status=0
+    </select>
+    
+     <select id="getCompanyByCode" resultType="com.kangjia.modules.service.company.entity.Company">
+        select * from company c 
+		where 
+		c.del_status=0
+		and find_in_set(c.company_id,#{hierarchy})
+		and c.company_code = #{companyCode}
+		order by c.hierarchy
+    </select>
+
+	<select id="getCompanyByNameAndHierarchy" resultType="com.kangjia.modules.service.company.entity.Company">
+		select * from company c
+		where
+		c.hierarchy like CONCAT('%',#{hierarchy},'%') and c.company_name = #{companyName} and del_status=0
+	</select>
+
+	<resultMap type="java.util.Map" id="nextIdMap">
+		<result property="nextid" column="nextid" />
+	</resultMap>
+	<!-- 生成唯一id的存储过程 -->
+	<select id="callprcGetSequence" statementType="CALLABLE"
+			parameterType="map" resultMap="nextIdMap">
+        <![CDATA[
+		{
+			CALL prcGetSequence('',    #{nextid,mode=OUT,jdbcType=VARCHAR})
+			}
+		]]>
+    </select>
+	<!-- 搜索康加用户体系 -->
+	<select id="findUserplatId" parameterType="string" resultType="com.kangjia.modules.service.company.entity.Company">
+		select * from company where userplat_id is not null and FIND_IN_SET(company_id,#{hierarchy}) and del_status=0
+		order by hierarchy desc limit 1
+	</select>
+	
+</mapper>

@@ -1,0 +1,403 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="account">
+
+    <select id="findAllOrderRule" resultType="map">
+        SELECT
+            check_rule_id,
+            check_rule_name,
+            deal_type,
+            check_rule_msg,
+            check_adpter,
+            remark
+        FROM
+            check_rule
+        WHERE
+            1 = 1
+    </select>
+    
+    <select id="findRuleAdpter" resultType="map">
+        select DISTINCT check_adpter from check_rule where check_adpter is not null order by check_rule_id 
+    </select>
+    
+    <select id="findOrdereAbnormal" parameterType="map" resultType="map">
+        select cpr.check_pay_order_id,cpr.company1_id,fc.company_name as first_company_name,c.company_name,cpr.company_id,cpr.ne_no,cpr.ne_id,cpr.hierarchy,cpr.order_id,cpr.order_num,cpr.pay_num,cpr.pay_price,cpr.pay_type,
+        cpr.pay_channel_id,spc.pay_channel_name,spc.pay_channel_aliasname,cpr.pay_time,cpr.check_rule_id,cpr.check_rule_name,cpr.check_rule_msg,cr.deal_type
+        from check_pay_order cpr
+        left join company c on c.company_id=cpr.company_id
+        left join company fc on fc.company_id=cpr.company1_id
+        left join saas_pay_channel spc on spc.pay_channel_id=cpr.pay_channel_id
+        left join check_rule cr on cr.check_rule_id=cpr.check_rule_id
+        where 1=1
+        <if test="pay_num !=null and pay_num !=''">
+            and cpr.pay_num LIKE '%${pay_num}%'
+        </if>
+        <if test="pay_type !=null and pay_type !=''">
+            and cpr.pay_type=#{pay_type}
+        </if>
+        <if test="check_rule_id!=null and check_rule_id!=''">
+            and cpr.check_rule_id=#{check_rule_id}
+        </if>
+        <if test="ne_no !=null and ne_no !=''">
+            and cpr.ne_no LIKE '%${ne_no}%'
+        </if>
+        <if test="order_id!=null and order_id!=''">
+            and cpr.order_id=#{order_id}
+        </if>
+        <if test="order_num!=null and order_num!=''">
+            and cpr.order_num LIKE '%${order_num}%'
+        </if>
+        <if test="starttime !=null and starttime !=''">
+            and cpr.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endtime !=null and endtime !=''">
+            and cpr.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="check_pay_order_id!=null and check_pay_order_id!=''">and cpr.check_pay_order_id=#{check_pay_order_id}</if>
+        order by cpr.pay_time desc
+        <if test="limit!=null and limit!=''"> limit ${start},${limit}</if>
+    </select>
+
+    <select id="findOrdereAbnormalCnt" parameterType="map" resultType="int">
+        select count(*) from check_pay_order where 1=1
+        <if test="order_num !=null and order_num !=''"> and order_num like '%${order_num}%'</if>
+        <if test="pay_num !=null and pay_num !=''">
+            and pay_num LIKE '%${pay_num}%'
+        </if>
+        <if test="pay_type !=null and pay_type !=''">
+            and pay_type=#{pay_type}
+        </if>
+        <if test="ne_no !=null and ne_no !=''">
+            and ne_no LIKE '%${ne_no}%'
+        </if>
+        <if test="check_rule_id!=null and check_rule_id!=''">
+            and check_rule_id=#{check_rule_id}
+        </if>
+        <if test="order_id!=null and order_id!=''">
+            and order_id=#{order_id}
+        </if>
+        <if test="starttime !=null and starttime !=''">
+            and pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endtime !=null and endtime !=''">
+            and pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %H:%i:%s')
+        </if>
+    </select>
+
+    <update id="updateOrderAbnormal" parameterType="map">
+        update check_pay_order
+        <trim prefix="set" suffixOverrides=",">
+            <if test="company1_id !=null and company1_id!=''">company1_id=#{company1_id},</if>
+            <if test="company_id !=null and company_id!=''">company_id=#{company_id},</if>
+            <if test="ne_id !=null and ne_id!=''">ne_id=#{ne_id},</if>
+            <if test="ne_no !=null and ne_no!=''">ne_no=#{ne_no},</if>
+            <if test="hierarchy !=null and hierarchy!=''">hierarchy=#{hierarchy},</if>
+            <if test="pay_channel_id !=null and pay_channel_id!=''">pay_channel_id=#{pay_channel_id},</if>
+            <if test="order_num !=null and order_num!=''">order_num=#{order_num},</if>
+            <if test="pay_num !=null and pay_num!=''">pay_num=#{pay_num},</if>
+            <if test="pay_type !=null and pay_type!=''">pay_type=#{pay_type},</if>
+            <if test="pay_status !=null and pay_status!=''">pay_status=#{pay_status},</if>
+            <if test="pay_time !=null and pay_time!=''">pay_time=#{pay_time},</if>
+            <if test="order_price !=null and order_price!=''">order_price=#{order_price},</if>
+            <if test="pay_price !=null and pay_price!=''">pay_price=#{pay_price},</if>
+            <if test="check_rule_id !=null and check_rule_id!=''">check_rule_id=#{check_rule_id},</if>
+            <if test="check_rule_name !=null and check_rule_name!=''">check_rule_name=#{check_rule_name},</if>
+            <if test="check_rule_msg !=null and check_rule_msg!=''">check_rule_msg=#{check_rule_msg},</if>
+        </trim>
+        where check_pay_order_id=#{check_pay_order_id}
+    </update>
+
+    <delete id="delOrderAbnormal" parameterType="map">
+        delete from check_pay_order where check_pay_order_id=#{check_pay_order_id}
+    </delete>
+    
+    <select id="getHisOrderAbnormal" parameterType="map" resultType="map">
+        SELECT
+            cpo.check_pay_order_id,
+            c1.company_name as first_company_name,
+            c2.company_name,
+            cpo.company_id,
+            cpo.ne_no,
+            cpo.ne_id,
+            cpo.hierarchy,
+            cpo.order_num,
+            cpo.pay_num,
+            cpo.order_id,
+            cpo.pay_price,
+            cpo.pay_type,
+            cpo.pay_channel_id,
+            spc.pay_channel_name,
+            spc.pay_channel_aliasname,
+            cpo.pay_time,
+            cpo.check_rule_id,
+            cpo.check_rule_msg,
+            cpo.check_rule_name,
+            cr.deal_type,
+            cpo.ack_remark,
+            u.realName,
+            cpo.create_time
+        FROM
+            check_pay_order_his cpo
+        LEFT JOIN company c1 ON c1.company_id = cpo.company1_id
+        LEFT JOIN company c2 on c2.company_id = cpo.company_id
+        LEFT JOIN saas_pay_channel spc on spc.pay_channel_id=cpo.pay_channel_id
+        LEFT JOIN plat_user u on u.userId=cpo.ack_user_id
+        left join check_rule cr on cr.check_rule_id=cpo.check_rule_id
+        WHERE 1=1
+        <if test="order_num!=null and order_num!=''"> and cpo.order_num like '%${order_num}%'</if>
+        <if test="pay_num !=null and pay_num !=''"> and cpo.pay_num like '%${pay_num}%'</if>
+        <if test="pay_type !=null and pay_type !=''"> and cpo.pay_type=#{pay_type}</if>
+        <if test="check_rule_id!=null and check_rule_id!=''">and cpo.check_rule_id=#{check_rule_id}</if>
+        <if test="ne_no !=null and ne_no !=''"> and cpo.ne_no like '%${ne_no}%'</if>
+        <if test="order_id!=null and order_id!=''">and cpo.order_id=#{order_id}</if>
+        <if test="check_pay_order_id!=null and check_pay_order_id!=''"> and cpo.check_pay_order_id=#{check_pay_order_id}</if>
+        <if test="starttime !=null and starttime !=''">
+            and cpo.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endtime !=null and endtime !=''">
+            and cpo.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        order by cpo.pay_time desc
+        <if test="limit!=null and limit!=''"> limit ${start},${limit}</if>
+    </select>
+
+    <select id="getHisOrderAbnormalCnt" parameterType="map" resultType="int">
+        select count(*) from check_pay_order_his WHERE 1=1
+        <if test="order_num !=null and order_num !=''"> and order_num like '%${order_num}%'</if>
+        <if test="pay_num !=null and pay_num !=''"> and pay_num like '%${pay_num}%'</if>
+        <if test="pay_type !=null and pay_type !=''"> and pay_type=#{pay_type}</if>
+        <if test="check_rule_id!=null and check_rule_id!=''">and check_rule_id=#{check_rule_id}</if>
+        <if test="ne_no !=null and ne_no !=''"> and ne_no like '%${ne_no}%'</if>
+        <if test="order_id=!null and order_id!=''">and ne_id=#{order_id}</if>
+        <if test="starttime !=null and starttime !=''">
+            and pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+        </if>
+        <if test="endtime !=null and endtime !=''">
+            and pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d %H:%i:%s')
+        </if>
+    </select>
+    <insert id="addOrderAbnormal" parameterType="map">
+        insert into check_pay_order(company1_id,company_id,ne_id,ne_no,hierarchy,order_id,pay_channel_id,
+        order_num,pay_num,pay_type,pay_status,pay_time,order_price,pay_price,check_rule_id,check_rule_name,check_rule_msg,create_time)
+        values(#{company1_id},#{company_id},#{ne_id},#{ne_no},#{hierarchy},#{order_id},
+        #{pay_channel_id},#{order_num},#{pay_num},#{pay_type},#{pay_status},#{pay_time},
+        #{order_price},#{pay_price},#{check_rule_id},#{check_rule_name},#{check_rule_msg},#{create_time})
+    </insert>
+    <insert id="addHisOrderAbnormal" parameterType="map">
+         insert into check_pay_order_his(company1_id,company_id,ne_id,ne_no,hierarchy,order_id,pay_channel_id,
+        order_num,pay_num,pay_type,pay_status,pay_time,order_price,pay_price,check_rule_id,check_rule_name,
+        check_rule_msg,ack_status,ack_remark,ack_user_id,create_time)
+        values(#{company1_id},#{company_id},#{ne_id},#{ne_no},#{hierarchy},#{order_id},
+        #{pay_channel_id},#{order_num},#{pay_num},#{pay_type},#{pay_status},#{pay_time},
+        #{order_price},#{pay_price},#{check_rule_id},#{check_rule_name},#{check_rule_msg},#{ack_status},#{ack_remark},#{ack_user_id},#{create_time})
+    </insert>
+
+    <insert id="addCheckConfig" parameterType="map">
+        insert into check_config(start_time,end_time,query_time,query_cnt,check_time,exec_status) values(#{start_time},#{end_time},#{query_time},#{query_cnt},#{check_time},#{exec_status})
+    </insert>
+
+    <select id="findLastSuccussCheck" resultType="map">
+        SELECT
+            check_config_id,
+            start_time,
+            end_time,
+            query_time,
+            query_cnt,
+            check_time,
+            exec_status
+        FROM
+            check_config
+        WHERE
+            exec_status = 1
+        ORDER BY
+            end_time DESC
+        LIMIT 1
+    </select>
+
+    <select id="findCheckBillErr" parameterType="map" resultType="map">
+        SELECT
+			cbe.check_bill_id,
+			cbe.order_num,
+			ifnull(p.pay_num, cbd.pay_num) AS pay_num,
+			cbe.platform_type,
+			spc2.pay_tenant_no AS pay_tenant_p,
+			spc2.pay_channel_type AS pay_type_p,
+			spc2.pay_channel_aliasname AS pay_channel_p,
+			p.pay_price AS pay_price_p,
+			spc1.pay_channel_aliasname,
+			spc1.pay_tenant_no AS pay_channel_b,
+			spc1.pay_channel_type AS pay_type_b,
+			cbd.pay_price AS pay_price_b,
+			cbd.service_charge,
+			cbd.service_rate,
+			cbd.settlement_amount,
+			p.pay_status AS pay_status_p,
+			cbd.pay_status AS pay_status_b,
+			ck.check_rule_name,
+			ifnull(cbd.pay_time, p.pay_time) AS pay_time,
+			cbe.create_time,
+			cbe.ack_status,
+			cbe.ack_remark,
+			u.realName,
+			cbe.ack_time
+		FROM
+			check_bill_err cbe
+		LEFT JOIN check_bill_detail cbd ON cbd.bill_id = cbe.bill_id
+		LEFT JOIN saas_pay_channel spc1 ON cbd.pay_tenant_no = spc1.pay_tenant_no
+		LEFT JOIN pay_order p ON p.order_id = cbe.order_id
+		LEFT JOIN saas_pay_channel spc2 ON p.pay_channel_id = spc2.pay_channel_id
+		LEFT JOIN check_rule ck ON ck.check_rule_id = cbe.check_rule_id
+		LEFT JOIN plat_user u ON cbe.ack_user_id = u.userId
+        where 1=1
+        <if test="pay_num!=null and pay_num!=''"> and (cbd.pay_num LIKE '%${pay_num}%' or p.pay_num LIKE '%${pay_num}%') </if>
+        <if test="order_num!=null and order_num!=''"> and cbe.order_num LIKE '%${order_num}%'</if>
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and cbd.pay_tenant_no=#{pay_tenant_no}</if>
+        <if test="pay_channel_id != null and pay_channel_id != ''">
+						AND p.pay_channel_id = #{pay_channel_id}
+		</if>
+        <if test="ack_status!=null and ack_status!=''"> and cbe.ack_status=#{ack_status}</if>
+        <if test="startDate!=null and startDate!=''"> and (p.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s') or cbd.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s'))</if>
+        <if test="endDate!=null and endDate!=''"> and (p.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s') or cbd.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')) </if>
+        GROUP BY
+			cbe.order_num
+		ORDER BY
+			pay_time DESC
+        <if test="pageSize!=null and pageSize!=''">limit ${start},${pageSize}</if>
+    </select>
+
+    <select id="findCheckBillErrCnt" parameterType="map" resultType="int">
+        select count(*) from check_bill_err cbe
+        left join check_bill_detail cbd on cbd.bill_id=cbe.bill_id
+        left join pay_order p on p.order_id=cbe.order_id
+        where 1=1
+        <if test="pay_num!=null and pay_num!=''"> and (cbd.pay_num LIKE '%${pay_num}%' or p.pay_num LIKE '%${pay_num}%') </if>
+        <if test="order_num!=null and order_num!=''">and cbe.order_num LIKE '%${order_num}%'</if>
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and cbd.pay_tenant_no=#{pay_tenant_no}</if>
+        <if test="ack_status!=null and ack_status!=''">and cbe.ack_status=#{ack_status}</if>
+         <if test="pay_channel_id != null and pay_channel_id != ''">
+						AND p.pay_channel_id = #{pay_channel_id}
+		</if>
+        <if test="startDate!=null and startDate!=''">and (p.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s') or cbd.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s'))</if>
+        <if test="endDate!=null and endDate!=''">and (p.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s') or cbd.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s'))</if>
+    </select>
+
+    <update id="dealCheckBillErr" parameterType="map">
+        update check_bill_err set ack_status=1,ack_remark=#{ack_remark},ack_user_id=#{ack_user_id},ack_time=#{ack_time} where check_bill_id=#{check_bill_id}
+    </update>
+    
+    <select id="findCheckBatch" parameterType="map" resultType="map">
+        SELECT
+			cb.pay_tenant_no,
+			spc.pay_channel_aliasname,
+			cb.check_batch_id,
+			cb.task_start_time,
+			cb.task_end_time,
+			cb.task_desc,
+			cb.task_status,
+			cb.order_count,
+			cb.account_bill_count,
+			cb.mistake_count
+		FROM
+			check_batch cb 
+		LEFT JOIN saas_pay_channel spc ON cb.pay_tenant_no = spc.pay_tenant_no
+        WHERE 1=1
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''">and cb.pay_tenant_no=#{pay_tenant_no}</if>
+        <if test="pay_channel_id!=null and pay_channel_id!=''">and spc.pay_channel_id=#{pay_channel_id}</if>
+        <if test="task_desc!=null and task_desc!=''"> and cb.task_desc=#{task_desc}</if>
+        <if test="startDate!=null and startDate!=''">and  cb.task_start_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+        <if test="endDate!=null and endDate!=''"> and cb.task_end_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+        AND spc.pay_channel_aliasname <![CDATA[ != ]]> '康加科技微信_租赁'
+        GROUP BY cb.check_batch_id 
+        ORDER BY
+			cb.task_start_time DESC
+        <if test="pageSize!=null and pageSize!=''">limit ${start},${pageSize}</if>
+    </select>
+    <select id="findCheckBatchCnt" parameterType="map" resultType="int">
+        select count(*)
+        from check_batch cb
+        where 1=1
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''">and cb.pay_tenant_no=#{pay_tenant_no}</if>
+        <if test="pay_channel_id!=null and pay_channel_id!=''">and spc.pay_channel_id=#{pay_channel_id}</if>
+        <if test="task_desc!=null and task_desc!=''"> and cb.task_desc=#{task_desc}</if>
+        <if test="startDate!=null and startDate!=''">and cb.task_start_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+        <if test="endDate!=null and endDate!=''"> and cb.task_end_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+    </select>
+    <select id="findCheckDetail" parameterType="map" resultType="map">
+       SELECT
+			cbd.*,spc.pay_channel_aliasname
+		FROM
+			check_bill_detail cbd
+		LEFT JOIN saas_pay_channel spc ON  spc.pay_tenant_no = cbd.pay_tenant_no
+	   WHERE spc.pay_channel_aliasname <![CDATA[ != ]]> '康加科技微信_租赁'
+        <if test="pay_num!=null and pay_num!=''"> and cbd.pay_num LIKE '%${pay_num}%' </if>
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and cbd.pay_tenant_no LIKE '%${pay_tenant_no}%' </if>
+        <if test="pay_channel_id!=null and pay_channel_id!=''"> and spc.pay_channel_id = #{pay_channel_id} </if>
+        <if test="order_num!=null and order_num!=''">and cbd.order_num LIKE '%${order_num}%'</if>
+        <if test="is_refund!=null and is_refund!=''">and cbd.is_refund = #{is_refund}</if>
+        <if test="startDate!=null and startDate!=''">and  cbd.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+        <if test="endDate!=null and endDate!=''">and cbd.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+        ORDER BY cbd.pay_time DESC
+        <if test="pageSize!=null and pageSize!=''">limit ${firstIndex},${pageSize}</if>
+    </select>
+  <select id="findCheckDetailCount" parameterType="map" resultType="int">
+       SELECT count(*) FROM check_bill_detail cbd LEFT JOIN saas_pay_channel spc ON  spc.pay_tenant_no = cbd.pay_tenant_no   where 1=1
+       
+        <if test="pay_num!=null and pay_num!=''"> and cbd.pay_num LIKE '%${pay_num}%' </if>
+        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and cbd.pay_tenant_no LIKE '%${pay_tenant_no}%' </if>
+        <if test="order_num!=null and order_num!=''">and cbd.order_num LIKE '%${order_num}%'</if>
+        <if test="is_refund!=null and is_refund!=''">and cbd.is_refund = #{is_refund}</if>
+        <if test="pay_channel_id!=null and pay_channel_id!=''"> and spc.pay_channel_id = #{pay_channel_id} </if>
+        <if test="startDate!=null and startDate!=''">and  cbd.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+        <if test="endDate!=null and endDate!=''">and cbd.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+    </select>
+    <select id="findCheckDetailPriceSum" parameterType="map" resultType="map">
+    	SELECT
+			IFNULL(SUM(a.pay_price_a), 0) AS 'sumRefundPrice',
+			IFNULL(SUM(b.pay_price_b), 0) AS 'sumPayPrice'
+		FROM
+			(
+				SELECT
+					sum(pay_price) AS 'pay_price_a',
+					c.*
+				FROM
+					check_bill_detail c
+				WHERE
+					c.is_refund = 1
+					<if test="pay_num!=null and pay_num!=''"> and c.pay_num LIKE '%${pay_num}%' </if>
+			        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and c.pay_tenant_no LIKE '%${pay_tenant_no}%' </if>
+			        <if test="order_num!=null and order_num!=''">and c.order_num LIKE '%${order_num}%'</if>
+			        <if test="is_refund!=null and is_refund!=''">and c.is_refund = #{is_refund}</if>
+			        <if test="startDate!=null and startDate!=''">and  c.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+			        <if test="endDate!=null and endDate!=''">and c.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+			) a,
+			(
+				SELECT
+					sum(pay_price) AS 'pay_price_b',
+					d.*
+				FROM
+					check_bill_detail d
+				WHERE
+					d.is_refund = 0
+			        <if test="pay_num!=null and pay_num!=''"> and d.pay_num LIKE '%${pay_num}%' </if>
+			        <if test="pay_tenant_no!=null and pay_tenant_no!=''"> and d.pay_tenant_no LIKE '%${pay_tenant_no}%' </if>
+			        <if test="order_num!=null and order_num!=''">and d.order_num LIKE '%${order_num}%'</if>
+			        <if test="is_refund!=null and is_refund!=''">and d.is_refund = #{is_refund}</if>
+			        <if test="startDate!=null and startDate!=''">and  d.pay_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+			        <if test="endDate!=null and endDate!=''">and d.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+			) b
+    </select>
+    
+
+    <select id="judgeReCheck" parameterType="map" resultType="int">
+        select if(count(1)!=0,count(1),-1)-ifnull(sum(task_status),0)
+        from check_batch
+        where
+        task_start_time <![CDATA[ >= ]]> DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')
+        and task_end_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')
+    </select>
+
+    <select id="findAllPayTenantNo" resultType="map">
+        select  pay_tenant_no,pay_channel_aliasname from saas_pay_channel where pay_channel_type in(1,11,5,7) GROUP BY pay_tenant_no
+    </select>
+</mapper>

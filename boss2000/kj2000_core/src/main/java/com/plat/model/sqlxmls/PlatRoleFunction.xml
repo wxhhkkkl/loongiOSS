@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platRoleFunction">
+  
+	<insert id="insertRoleFunction" parameterType="PlatRoleFunction" useGeneratedKeys="true" keyProperty="resourceFunctionId">
+	    INSERT INTO plat_role_function(roleId,functionId) VALUES 
+	    <foreach collection="resourceFunctionMap" item="item" index="index" separator=",">
+	       (#{item.roleId},#{item.functionId})
+	    </foreach>
+	</insert>
+	
+	<select id="queryRoleFunction" parameterType="PlatRoleFunction" resultType="PlatRoleFunction">
+          SELECT * FROM plat_role_function 
+          <where>
+            <if test="roleId != null">
+                   roleId = #{roleId}
+            </if>
+          </where>	
+	</select>
+	
+	<select id="queryFunctionPermission" parameterType="hashmap" resultType="hashmap">
+         SELECT pf.functionCode,pf.functionName,prf.roleId,pu.userId FROM plat_user pu JOIN plat_role pr ON pu.orgId = pr.orgId 
+            JOIN plat_role_function prf ON pr.roleId = prf.roleId
+           RIGHT JOIN plat_function pf ON prf.functionId = pf.functionId
+          WHERE (pu.userId = #{userId} OR pr.roleId IS NULL)  AND pf.resourceId = #{resourceId} AND pf.status = 1
+	</select>
+	
+	<select id="queryUserRole" parameterType="hashmap" resultType="hashmap">
+         SELECT * FROM plat_role_user  WHERE userId=#{userId}
+	</select>
+	
+	<select id="queryFunction" parameterType="hashmap" resultType="hashmap">
+         SELECT functionCode,functionName FROM plat_function WHERE resourceId=#{resourceId}
+	</select>
+	
+	
+	<delete id="releaseRoleFunction" parameterType="hashmap">
+         DELETE prf FROM plat_role_function prf,plat_function pf 
+	      WHERE prf.functionId = pf.functionId AND pf.resourceId = #{resourceId} AND prf.roleId = #{roleId} 
+	</delete>
+	
+</mapper> 

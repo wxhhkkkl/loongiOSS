@@ -54,7 +54,7 @@ smart-admin/
 ├── backend/
 │   ├── app/
 │   │   ├── api/devices.py              # [修改] 新增 config/qr 端点
-│   │   ├── config.py                   # [修改] 新增 COMPANY_ID, CONFIG_DATABASE_URL
+│   │   ├── config.py                   # [修改] 新增 COMPANY_ID
 │   │   ├── database.py                 # [修改] 新增 config_engine
 │   │   ├── models/
 │   │   │   ├── old/ne.py               # [不变] 已有反射

@@ -18,6 +18,16 @@ async def get_orgs(db: AsyncSession = Depends(get_db), user=Depends(get_current_
     return ApiResponse(data=tree)
 
 
+@router.get("/tree")
+async def get_org_tree(db: AsyncSession = Depends(get_db), user=Depends(get_current_user)):
+    """返回用户数据范围内的组织树，供设备页面左侧面板使用。
+
+    普通用户仅看到授权组织，admin (user_id=1) 看到全部。
+    """
+    tree = await organization_service.get_org_tree(db, user_id=user.id)
+    return ApiResponse(data=tree)
+
+
 @router.post("")
 async def create_org_endpoint(req: OrgCreate, db: AsyncSession = Depends(get_db),
                               user=Depends(get_current_user)):

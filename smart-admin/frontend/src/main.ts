@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import ElementPlus from 'element-plus';
 import 'element-plus/dist/index.css';
+import zhCn from 'element-plus/dist/locale/zh-cn.mjs';
 import { createI18n } from 'vue-i18n';
 import zhCN from './i18n/zh-CN.json';
 import en from './i18n/en.json';
@@ -19,6 +20,6 @@ const i18n = createI18n({
 const app = createApp(App);
 app.use(createPinia());
 app.use(router);
-app.use(ElementPlus, { locale: { key: 'zh-cn' } });
+app.use(ElementPlus, { locale: zhCn });
 app.use(i18n);
 app.mount('#app');

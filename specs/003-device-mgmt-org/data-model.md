@@ -29,11 +29,12 @@
 │ Config DB (fast_plus) — 只读                                     │
 │                                                                  │
 │  ┌──────────────┐   ┌──────────────┐   ┌──────────────┐         │
-│  │ tb_device_qr │   │tb_upload_info│   │tb_device_    │         │
-│  │ device_id ───┼───│              │   │upload        │         │
-│  │ qr_dept_id   │   │ (device_id?) │   │(device_id?)  │         │
-│  │ qr_url       │   └──────────────┘   └──────────────┘         │
-│  └──────────────┘                                                 │
+│  │ tb_device_qr │   │tb_device_    │   │tb_upload_info│         │
+│  │ device_id ───┼───│upload        │   │u_id ─────────┼──┐      │
+│  │ qr_dept_id   │   │device_id ────┼───│              │  │      │
+│  │ qr_url       │   │u_id          │   └──────────────┘  │      │
+│  └──────────────┘   └──────────────┘                      │      │
+│                       (device_id→ne)  (u_id→tb_device_upload)    │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -120,21 +121,37 @@ CREATE TABLE IF NOT EXISTS sa_device_config (
 
 **查询方式**: `WHERE device_id = :ne_id AND qr_dept_id = :company_id`
 
-### 7. tb_upload_info / tb_device_upload (配置库·上传信息) — 新增反射
+### 7. tb_device_upload (配置库·设备上传) — 新增反射
 
-表结构待运行时反射确定。已知通过 `device_id` 关联设备。
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `device_id` | VARCHAR | 设备 ID (= ne.ne_id) |
+| `u_id` | VARCHAR | 关联键，用于 JOIN tb_upload_info |
+| ... | | 其他字段运行时反射确定 |
+
+**查询方式**: `WHERE device_id = :ne_id`
+
+### 8. tb_upload_info (配置库·上传信息) — 新增反射
+
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `u_id` | VARCHAR | 关联键，与 tb_device_upload.u_id 对应 |
+| ... | | 其他字段运行时反射确定 |
+
+**查询方式**: `JOIN tb_device_upload ON tb_upload_info.u_id = tb_device_upload.u_id WHERE tb_device_upload.device_id = :ne_id`
 
 ## 关系图
 
 ```text
 User ──sa_user_role──→ Role ──sa_role_org──→ Organization
   │                                                │
-  │                                          org_code / company 表
+  │                                          company 表 (PK=company_id)
   │                                                │
   │                                                ↓
   └──────────── 数据范围过滤 ────────────→ ne.company_id ←── tb_device_qr.qr_dept_id
 
 ne.ne_id ────→ sa_device_config.device_id (1:1, 报告语言)
+ne.ne_id ────→ tb_device_upload.device_id ──(u_id)──→ tb_upload_info
 ```
 
 ## 状态流转

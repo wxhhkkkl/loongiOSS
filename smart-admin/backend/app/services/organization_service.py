@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.new.sa_organization import SAOrganization
+from ..security.org_filter import get_user_authorized_orgs
 
 
 async def seed_root_org(db: AsyncSession) -> None:
@@ -17,9 +18,27 @@ async def seed_root_org(db: AsyncSession) -> None:
         await db.commit()
 
 
-async def get_org_tree(db: AsyncSession) -> list[dict]:
+async def get_org_tree(db: AsyncSession, user_id: int | None = None) -> list[dict]:
+    """返回组织树。若指定 user_id，仅返回用户数据范围内的组织节点。"""
     result = await db.execute(select(SAOrganization).order_by(SAOrganization.sort_order))
     orgs = result.scalars().all()
+
+    if user_id is not None and user_id != 1:  # admin 不过滤，显示全部组织
+        authorized_ids, _ = await get_user_authorized_orgs(user_id, db)
+        if authorized_ids:
+            authorized_set = set(authorized_ids)
+            # 补上所有祖先节点，确保树结构完整
+            all_ids = set(authorized_set)
+            org_map = {o.id: o for o in orgs}
+            for oid in authorized_set:
+                org = org_map.get(oid)
+                while org and org.parent_id is not None:
+                    all_ids.add(org.parent_id)
+                    org = org_map.get(org.parent_id)
+            orgs = [o for o in orgs if o.id in all_ids]
+        else:
+            orgs = []  # 非 admin 且无授权组织 → 空树
+
     return _build_tree(orgs)
 
 

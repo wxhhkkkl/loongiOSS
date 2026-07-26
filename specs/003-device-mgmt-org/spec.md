@@ -100,7 +100,7 @@ As an administrator, I want to view a device's QR code (stored as a URL in `tb_d
 - **FR-003**: System MUST filter the device list based on the selected organization node, showing devices whose organization belongs to the selected org or its descendants.
 - **FR-004**: System MUST restrict all device queries to only return devices where `company_id` equals the value of the `COMPANY_ID` environment variable (default: 225671).
 - **FR-005**: System MUST enforce data scope isolation — each user sees only devices belonging to organizations within their role's authorized org scope (via sa_role_org).
-- **FR-006**: System MUST provide a two-column page layout: a fixed-width org tree panel (~240px) on the left, and the device table occupying the remaining space on the right.
+- **FR-006**: System MUST provide a two-column page layout: a fixed-width org tree panel (240px) on the left, and the device table occupying the remaining space on the right.
 - **FR-007**: Users MUST be able to edit a device's name, with changes written directly to the legacy `ne` table.
 - **FR-008**: Users MUST be able to change a device's organization assignment (`company_id` in the `ne` table), with each change logged to `sa_device_change_log` (recording old org, new org, operator ID, and timestamp).
 - **FR-009**: Users MUST be able to select a report language per device, with the selection stored directly in a new `sa_device_config` table (field: `report_language`, values: zh-CN/en/es).
@@ -118,8 +118,8 @@ As an administrator, I want to view a device's QR code (stored as a URL in `tb_d
 - **Organization (from `sa_organization`)**: Org hierarchy node. Key fields: `id`, `org_name`, `org_code`, `parent_id` (self-referencing).
 - **Device Change Log (`sa_device_change_log`)**: Org reassignment audit trail. Fields: `device_id`, `from_org`, `to_org`, `changed_by`, `changed_at`.
 - **Device QR (external `fast_plus.tb_device_qr`)**: QR code storage. Fields: `device_id` (maps to ne.ne_id), `qr_dept_id` (maps to ne.company_id), `qr_url` (text URL to QR code image).
-- **Device Upload Info (external `fast_plus.tb_upload_info`)**: Device configuration parameters. Schema to be reflected at runtime from the external database.
-- **Device Upload (external `fast_plus.tb_device_upload`)**: Device-specific upload/configuration records. Schema to be reflected at runtime.
+- **Device Upload (external `fast_plus.tb_device_upload`)**: Device-specific upload/configuration records. Joined to ne via `device_id`. Schema to be reflected at runtime.
+- **Device Upload Info (external `fast_plus.tb_upload_info`)**: Device configuration parameters. Joined to `tb_device_upload` via `u_id`. Schema to be reflected at runtime.
 
 ## Success Criteria *(mandatory)*
 

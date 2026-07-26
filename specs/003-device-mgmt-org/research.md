@@ -46,6 +46,11 @@ except NoSuchTableError:
     tb_device_qr = None
 ```
 
+**Confirmed table relationships**:
+- `tb_device_qr`: 通过 `device_id` (= ne.ne_id) + `qr_dept_id` (= ne.company_id) 关联设备
+- `tb_device_upload`: 通过 `device_id` 直接关联 ne 表
+- `tb_upload_info`: 通过 `u_id` 与 `tb_device_upload` 关联，需 JOIN 查询获取完整配置数据
+
 ## 3. 数据权限与组织树过滤
 
 **Decision**: 重写 `org_filter.py`，基于 `sa_role_org` 和 `sa_user_role` 查询用户授权组织 ID 列表，替代当前简化的 `user_id=1` 判断。
@@ -62,7 +67,7 @@ except NoSuchTableError:
 - ~~继续用 hierarchy LIKE~~ — 不可靠，organization 变更时 hierarchy 会断裂
 - ~~新建 sa_user_org 过滤~~ — sa_user_org 是用户-组织关联，但数据权限应由角色决定
 
-**Key design decision**: `company_id` 在旧 `ne` 表中是组织标识。`sa_role_org.org_id` 对应 `sa_organization.id`。需要一个映射：`sa_organization.id → company.company_id`（旧 company 表）。如果旧 `company` 表可用，通过反射查询；否则直接用 `sa_organization.org_code` 或其他字段做桥接。
+**Confirmed mapping**: `company_id` 在旧 `ne` 表中是组织标识。`sa_role_org.org_id` 对应 `sa_organization.id`。映射链路：`sa_organization.id` → 旧 `company` 表（PK = `company_id`）→ `ne.company_id`。由于旧 company 表主键即为 company_id，且 ne.company_id 直接引用该值，过滤时可直接将授权 org_id 列表映射为 company_id 列表进行 WHERE IN 过滤。
 
 ## 4. 报告语言存储
 
@@ -105,8 +110,8 @@ except NoSuchTableError:
 | 未知项 | 决策 | 风险 |
 |--------|------|------|
 | 多数据库连接 | 独立 async + sync engine 对 | 低 — 与现有模式一致 |
-| 配置库表反射 | 导入时反射，None fallback | 低 — 与现有 ne 反射一致 |
-| 数据权限过滤 | sa_role_org 查 org_id → 映射 company_id | 中 — company_id ↔ org_id 映射待确认 |
+| 配置库表反射 | 导入时反射，None fallback；tb_device_upload 通过 device_id 关联 ne；tb_upload_info 通过 u_id JOIN tb_device_upload | 低 — 关联键已确认 |
+| 数据权限过滤 | sa_role_org 查 org_id → 旧 company 表（PK=company_id）→ 映射 ne.company_id | 低 — 映射链路已确认 |
 | 报告语言存储 | 新建 sa_device_config 表，直接存语言代码 | 低 — 独立的 sa_ 表，与旧表解耦 |
 | 前端组织树 | 提取共用 OrgTreePanel 组件 | 低 — 逻辑已验证 |
 | ne 表写入 | SQLAlchemy Core update() | 低 — 标准操作 |

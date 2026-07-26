@@ -70,13 +70,21 @@ async def update_user(db: AsyncSession, user_id: int, data):
     if data.status is not None:
         user.status = data.status
     if data.org_ids is not None:
-        old = (await db.execute(select(SAUserOrg).where(SAUserOrg.user_id == user_id))).scalars().all()
-        for o in old: await db.delete(o)
-        for org_id in data.org_ids: db.add(SAUserOrg(user_id=user.id, org_id=org_id))
+        old_ids = set((await db.execute(select(SAUserOrg.org_id).where(SAUserOrg.user_id == user_id))).scalars().all())
+        new_ids = set(data.org_ids)
+        for org_id in old_ids - new_ids:
+            link = (await db.execute(select(SAUserOrg).where(SAUserOrg.user_id == user_id, SAUserOrg.org_id == org_id))).scalar_one()
+            await db.delete(link)
+        for org_id in new_ids - old_ids:
+            db.add(SAUserOrg(user_id=user.id, org_id=org_id))
     if data.role_ids is not None:
-        old = (await db.execute(select(SAUserRole).where(SAUserRole.user_id == user_id))).scalars().all()
-        for o in old: await db.delete(o)
-        for role_id in data.role_ids: db.add(SAUserRole(user_id=user.id, role_id=role_id))
+        old_ids = set((await db.execute(select(SAUserRole.role_id).where(SAUserRole.user_id == user_id))).scalars().all())
+        new_ids = set(data.role_ids)
+        for role_id in old_ids - new_ids:
+            link = (await db.execute(select(SAUserRole).where(SAUserRole.user_id == user_id, SAUserRole.role_id == role_id))).scalar_one()
+            await db.delete(link)
+        for role_id in new_ids - old_ids:
+            db.add(SAUserRole(user_id=user.id, role_id=role_id))
     await db.commit()
     return user
 

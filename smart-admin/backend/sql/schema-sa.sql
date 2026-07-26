@@ -94,7 +94,26 @@ CREATE TABLE IF NOT EXISTS sa_user_org (
     UNIQUE KEY uk_user_org (user_id, org_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户组织关联';
 
--- 8. 设备归属变更日志表
+-- 8. 设备配置表（报告语言等）
+CREATE TABLE IF NOT EXISTS sa_device_config (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    device_id       VARCHAR(50) NOT NULL UNIQUE COMMENT '设备ID (ne.ne_id)',
+    report_language VARCHAR(10) DEFAULT 'zh-CN' COMMENT '报告语言: zh-CN/en/es',
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备配置';
+
+-- 9. 设备-组织关联表（人工维护）
+CREATE TABLE IF NOT EXISTS sa_device_org (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    device_id   VARCHAR(50) NOT NULL COMMENT '设备ID (ne.ne_id)',
+    org_id      BIGINT NOT NULL COMMENT '组织ID (sa_organization.id)',
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  DATETIME NULL,
+    UNIQUE KEY uk_device_org (device_id, org_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='设备-组织关联';
+
+-- 10. 设备归属变更日志表
 CREATE TABLE IF NOT EXISTS sa_device_change_log (
     id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     device_id   VARCHAR(50)  NOT NULL COMMENT '设备ID (ne.ne_id)',

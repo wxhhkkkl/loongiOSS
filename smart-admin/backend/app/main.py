@@ -5,7 +5,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from .api import auth, dashboard, devices, menus, organizations, reports, roles, users
+from .api import auth, customers, dashboard, devices, menus, organizations, reports, roles, users
 from .database import async_session
 from .i18n import get_message
 from .services.organization_service import seed_root_org
@@ -50,6 +50,7 @@ app.include_router(menus.router, prefix="/api/v1")
 app.include_router(organizations.router, prefix="/api/v1")
 app.include_router(devices.router, prefix="/api/v1")
 app.include_router(reports.router, prefix="/api/v1")
+app.include_router(customers.router, prefix="/api/v1")
 app.include_router(dashboard.router, prefix="/api/v1")
 
 

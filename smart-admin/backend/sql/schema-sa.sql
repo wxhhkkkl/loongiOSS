@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS sa_role (
     id          BIGINT AUTO_INCREMENT PRIMARY KEY,
     role_name   VARCHAR(50) NOT NULL COMMENT '角色名称',
     role_code   VARCHAR(50) NOT NULL UNIQUE COMMENT '角色编码',
+    data_scope  VARCHAR(20) DEFAULT 'self' COMMENT '数据权限范围: all=全部组织/self=本组织/self_and_children=本组织及下级',
     status      TINYINT     DEFAULT 1 COMMENT '1=启用,0=禁用',
     created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  DATETIME    NULL
@@ -54,6 +55,15 @@ CREATE TABLE IF NOT EXISTS sa_role_menu (
     created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_role_menu (role_id, menu_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色菜单权限';
+
+-- 4b. 角色-组织数据权限关联表
+CREATE TABLE IF NOT EXISTS sa_role_org (
+    id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+    role_id     BIGINT   NOT NULL COMMENT '角色ID',
+    org_id      BIGINT   NOT NULL COMMENT '组织ID',
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_role_org (role_id, org_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色组织数据权限';
 
 -- 5. 用户-角色关联表
 CREATE TABLE IF NOT EXISTS sa_user_role (

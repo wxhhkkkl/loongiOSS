@@ -8,6 +8,8 @@ from ..security.org_filter import get_user_hierarchy
 
 
 async def get_device_summary(db: AsyncSession, user_id: int, period="today"):
+    if ne_table is None:
+        return {"total_devices": 0, "devices_by_org": [], "trend": []}
     hierarchy = await get_user_hierarchy(user_id, db)
     base = select(func.count(ne_table.c.ne_id))
     if hierarchy:
@@ -17,6 +19,8 @@ async def get_device_summary(db: AsyncSession, user_id: int, period="today"):
 
 
 async def get_detection_summary(db: AsyncSession, user_id: int, period="today"):
+    if ne_table is None:
+        return {"total_inspections": 0, "avg_score": 0.0, "trend": [], "top_devices": []}
     hierarchy = await get_user_hierarchy(user_id, db)
     base = select(ne_table)
     if hierarchy:

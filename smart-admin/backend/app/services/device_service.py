@@ -9,6 +9,8 @@ from ..security.org_filter import get_user_hierarchy
 
 
 async def list_devices(db: AsyncSession, user_id: int, page=1, page_size=10, keyword="", org_id=None):
+    if ne_table is None:
+        return {"records": [], "total": 0, "page": page, "page_size": page_size}
     hierarchy = await get_user_hierarchy(user_id, db)
     base = select(ne_table)
     if hierarchy:
@@ -27,6 +29,8 @@ async def list_devices(db: AsyncSession, user_id: int, page=1, page_size=10, key
 
 async def update_device(db: AsyncSession, device_id: str, data, user_id: int):
     """Record device org change in sa_device_change_log. Does NOT mutate old ne table."""
+    if ne_table is None:
+        raise ValueError("device.not_found")
     result = await db.execute(select(ne_table).where(ne_table.c.ne_id == device_id))
     device = result.one_or_none()
     if not device:

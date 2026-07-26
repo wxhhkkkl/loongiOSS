@@ -9,6 +9,7 @@ from .api import auth, dashboard, devices, menus, organizations, reports, roles,
 from .database import async_session
 from .i18n import get_message
 from .services.organization_service import seed_root_org
+from .services.role_service import seed_admin_role
 
 # Structured logging
 structlog.configure(
@@ -89,9 +90,10 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.on_event("startup")
 async def startup_event():
-    """Ensure root organization exists on application startup."""
+    """Ensure root organization and admin role exist on application startup."""
     async with async_session() as db:
         await seed_root_org(db)
+        await seed_admin_role(db)
 
 
 @app.get("/api/v1/health")

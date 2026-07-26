@@ -29,6 +29,16 @@ class SAUserRole(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
 
 
+class SARoleOrg(Base):
+    __tablename__ = "sa_role_org"
+    __table_args__ = (UniqueConstraint("role_id", "org_id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    role_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    org_id: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
 class SAUserOrg(Base):
     __tablename__ = "sa_user_org"
     __table_args__ = (UniqueConstraint("user_id", "org_id"),)

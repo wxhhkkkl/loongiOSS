@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     DATABASE_URL: str = "mysql+aiomysql://root:root@localhost:3306/smart_admin"
+    CONFIG_DATABASE_URL: str = ""
     JWT_SECRET_KEY: str = "change-me-in-production"
     JWT_EXPIRATION_SECONDS: int = 7200
     JWT_ALGORITHM: str = "HS256"

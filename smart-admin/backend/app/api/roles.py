@@ -19,6 +19,13 @@ async def list_roles(page: int = 1, page_size: int = 10, keyword: str = "",
     return ApiResponse(data=data)
 
 
+@router.get("/{role_id}")
+async def get_role(role_id: int, db: AsyncSession = Depends(get_db),
+                   user=Depends(get_current_user)):
+    detail = await role_service.get_role_detail(db, role_id)
+    return ApiResponse(data=detail)
+
+
 @router.post("")
 async def create_role_endpoint(req: RoleCreate, db: AsyncSession = Depends(get_db),
                                user=Depends(get_current_user)):

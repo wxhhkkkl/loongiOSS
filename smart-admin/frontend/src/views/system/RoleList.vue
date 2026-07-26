@@ -1,28 +1,3 @@
-<template>
-  <div class="page">
-    <el-card>
-      <template #header><div class="header"><span>{{ $t('menu.roleMgmt') }}</span><el-button type="primary" @click="openDialog()">{{ $t('role.createRole') }}</el-button></div></template>
-      <el-table :data="list" border v-loading="loading">
-        <el-table-column prop="id" label="ID" width="80" />
-        <el-table-column prop="role_name" :label="$t('role.roleName')" />
-        <el-table-column prop="role_code" :label="$t('role.roleCode')" />
-        <el-table-column :label="$t('common.operation')" width="250">
-          <template #default="{row}"><el-button text @click="openDialog(row)">{{ $t('common.edit') }}</el-button><el-button text @click="assignPermissions(row)">{{ $t('role.assignPermissions') }}</el-button><el-button text type="danger" @click="del(row)">{{ $t('common.delete') }}</el-button></template>
-        </el-table-column>
-      </el-table>
-      <el-pagination :total="total" v-model:current-page="page" :page-size="pageSize" layout="total,prev,pager,next" @change="fetchList" />
-    </el-card>
-  </div>
-</template>
-
-<script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import api from '@/api/client';
-const list = ref<any[]>([]); const total = ref(0); const page = ref(1); const pageSize = ref(10); const loading = ref(false);
-async function fetchList() { loading.value=true;const r=await api.get('/roles',{params:{page:page.value,page_size:pageSize.value}});list.value=r.data.records;total.value=r.data.total;loading.value=false; }
-function openDialog(row?:any){}
-function assignPermissions(row:any){}
-async function del(row:any){await api.delete(`/roles/${row.id}`);fetchList();}
-onMounted(fetchList);
-</script>
-<style scoped>.page{padding:20px}.header{display:flex;justify-content:space-between}</style>
+<template><div class="page"><h2 class="page-title">{{ $t('menu.roleMgmt') }}</h2><div class="card"><div class="tb"><el-button type="primary">{{ $t('role.createRole') }}</el-button></div><el-table :data="list" v-loading="loading" stripe><el-table-column prop="id" label="ID" width="80"/><el-table-column prop="role_name" :label="$t('role.roleName')"/><el-table-column prop="role_code" :label="$t('role.roleCode')"/><el-table-column :label="$t('common.operation')" width="150"><template #default><el-button text type="primary" size="small">编辑</el-button><el-button text type="danger" size="small">删除</el-button></template></el-table-column></el-table><div class="pager"><el-pagination :total="total" v-model:current-page="page" :page-size="pageSize" layout="total,prev,pager,next" @change="fetchList" background /></div></div></div></template>
+<script setup lang="ts">import {ref,onMounted} from 'vue';import api from '@/api/client';const list=ref<any[]>([]);const total=ref(0);const page=ref(1);const pageSize=ref(10);const loading=ref(false);async function fetchList(){loading.value=true;const r=await api.get('/roles',{params:{page:page.value,page_size:pageSize.value}});list.value=r.data.records;total.value=r.data.total;loading.value=false;}onMounted(fetchList);</script>
+<style scoped>.page{max-width:1400px}.page-title{font-size:22px;font-weight:600;color:#1e293b;margin-bottom:20px}.card{background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}.tb{display:flex;justify-content:flex-end;margin-bottom:16px}.pager{margin-top:16px;display:flex;justify-content:flex-end}</style>

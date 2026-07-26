@@ -1,6 +1,7 @@
 """Pydantic schemas for devices."""
 
 from datetime import datetime
+
 from pydantic import BaseModel
 
 

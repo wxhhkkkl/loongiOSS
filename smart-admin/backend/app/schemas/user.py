@@ -1,6 +1,7 @@
 """Pydantic schemas for users."""
 
 from datetime import datetime
+
 from pydantic import BaseModel, Field
 
 
@@ -15,6 +16,7 @@ class UserCreate(BaseModel):
 
 class UserUpdate(BaseModel):
     real_name: str | None = None
+    password: str | None = Field(None, min_length=8)
     org_ids: list[int] | None = None
     role_ids: list[int] | None = None
     status: int | None = None

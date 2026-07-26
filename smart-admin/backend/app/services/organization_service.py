@@ -1,10 +1,20 @@
-"""Organization service — tree CRUD with validation."""
+"""Organization service — tree CRUD with validation and root org seeding."""
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.new.sa_organization import SAOrganization
-from ..models.old.ne import Ne
+
+
+async def seed_root_org(db: AsyncSession) -> None:
+    """Ensure root organization 'LOONGQI' exists (idempotent)."""
+    existing = (await db.execute(
+        select(SAOrganization).where(SAOrganization.org_code == "LOONGQI")
+    )).scalar_one_or_none()
+    if not existing:
+        root = SAOrganization(org_name="LOONGQI", org_code="LOONGQI", parent_id=None, sort_order=0)
+        db.add(root)
+        await db.commit()
 
 
 async def get_org_tree(db: AsyncSession) -> list[dict]:
@@ -32,10 +42,17 @@ async def update_org(db: AsyncSession, org_id: int, data) -> SAOrganization:
 
 
 async def delete_org(db: AsyncSession, org_id: int):
-    children = (await db.execute(select(func.count()).where(SAOrganization.parent_id == org_id))).scalar() or 0
+    """Delete an organization. Rejects root org and orgs with children."""
+    org = (await db.execute(select(SAOrganization).where(SAOrganization.id == org_id))).scalar_one()
+    # Guard: cannot delete root organization
+    if org.org_code == "LOONGQI":
+        raise ValueError("Cannot delete the root organization")
+    # Guard: cannot delete if has children
+    children = (await db.execute(
+        select(func.count()).select_from(SAOrganization).where(SAOrganization.parent_id == org_id)
+    )).scalar() or 0
     if children > 0:
         raise ValueError("org.has_children")
-    org = (await db.execute(select(SAOrganization).where(SAOrganization.id == org_id))).scalar_one()
     await db.delete(org)
     await db.commit()
 

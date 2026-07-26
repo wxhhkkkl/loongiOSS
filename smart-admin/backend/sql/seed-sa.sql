@@ -2,7 +2,7 @@
 -- Super admin account: admin / Admin@123 (bcrypt hash)
 
 INSERT INTO sa_user (username, password, real_name, lang_pref, must_change_pwd, login_fail_count, status, created_by, created_at)
-VALUES ('admin', '$2b$12$LJ3m4ys3GZfnYMz8kVsKJ.8qPqNQqKzGzY1mPqKzGzY1mPqKzGzY1m', 'Super Admin', 'zh-CN', 1, 0, 1, 0, NOW());
+VALUES ('admin', '$2b$12$krmJCU720G9CU8YDyVB83OC8HXm04F4PJVBSecIaf8gkHASFwZaJK', 'Super Admin', 'zh-CN', 1, 0, 1, 0, NOW());
 
 -- Default menus
 INSERT INTO sa_menu (id, parent_id, name_zh, name_en, name_es, icon, route_path, sort_order, status, created_at) VALUES
@@ -16,3 +16,9 @@ INSERT INTO sa_menu (id, parent_id, name_zh, name_en, name_es, icon, route_path,
 (8, 6, '角色管理', 'Role Management', 'Gestión de Roles', 'role', '/system/roles', 2, 1, NOW()),
 (9, 6, '菜单管理', 'Menu Management', 'Gestión de Menús', 'menu', '/system/menus', 3, 1, NOW()),
 (10, 6, '组织管理', 'Organization Management', 'Gestión de Organizaciones', 'organization', '/system/organizations', 4, 1, NOW());
+
+-- Default root organization (idempotent)
+INSERT INTO sa_organization (org_name, org_code, parent_id, sort_order, created_at)
+SELECT 'LOONGQI', 'LOONGQI', NULL, 0, NOW()
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM sa_organization WHERE org_code = 'LOONGQI');

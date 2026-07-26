@@ -19,6 +19,13 @@ async def list_users(page: int = 1, page_size: int = 10, keyword: str = "",
     return ApiResponse(data=data)
 
 
+@router.get("/{user_id}")
+async def get_user(user_id: int, db: AsyncSession = Depends(get_db),
+                   user=Depends(get_current_user)):
+    detail = await user_service.get_user_detail(db, user_id)
+    return ApiResponse(data=detail)
+
+
 @router.post("")
 async def create_user_endpoint(req: UserCreate, db: AsyncSession = Depends(get_db),
                                user=Depends(get_current_user)):

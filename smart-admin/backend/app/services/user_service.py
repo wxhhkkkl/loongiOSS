@@ -46,6 +46,21 @@ async def create_user(db: AsyncSession, data, created_by: int):
     return user
 
 
+async def get_user_detail(db: AsyncSession, user_id: int) -> dict:
+    user = (await db.execute(select(SAUser).where(SAUser.id == user_id))).scalar_one()
+    roles = (await db.execute(
+        select(SAUserRole).where(SAUserRole.user_id == user_id)
+    )).scalars().all()
+    orgs = (await db.execute(
+        select(SAUserOrg).where(SAUserOrg.user_id == user_id)
+    )).scalars().all()
+    return {
+        **_user_to_dict(user),
+        "role_ids": [r.role_id for r in roles],
+        "org_ids": [o.org_id for o in orgs],
+    }
+
+
 async def update_user(db: AsyncSession, user_id: int, data):
     user = (await db.execute(select(SAUser).where(SAUser.id == user_id))).scalar_one()
     if data.real_name is not None:
@@ -71,6 +86,9 @@ async def delete_user(db: AsyncSession, user_id: int, current_user_id: int):
     if user_id == current_user_id:
         raise ValueError("Cannot delete yourself")
     user = (await db.execute(select(SAUser).where(SAUser.id == user_id))).scalar_one()
+    # Guard: cannot delete the built-in admin user
+    if user.username == "admin":
+        raise ValueError("Cannot delete the built-in admin user")
     # Guard: prevent deletion of users who have created other users
     created_count = (await db.execute(
         select(func.count()).select_from(SAUser).where(SAUser.created_by == user_id)

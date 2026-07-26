@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="gb2312"?>
+<graph baseFont='SunSim' baseFontSize='12' caption='设备状态分布'
+	subcaption=''  yAxisMinValue='51650.1' yAxisMaxValue='71118.3'
+	xaxisname='日期' yaxisname='数量' hovercapbg='FFECAA' hovercapborder='F47E00'
+	formatNumberScale='0' decimalPrecision='0' showvalues='1' numdivlines='10'
+	numVdivlines='0' shownames='1' rotateNames='1'>
+	<set name='2009-10-04' value='57653' color='AFD8F8' />
+	<set name='2009-10-05' value='57389' color='F6BD0F' />
+	<set name='2009-10-06' value='59256' color='8BBA00' />
+	<set name='2009-10-07' value='62762' color='FF8E46' />
+</graph>

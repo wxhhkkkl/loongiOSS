@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.erp.erpStockRecord.mapper.ErpStockRecordMapper">
+<sql id='queryPageList'>
+		<where>
+	   		<if test="erpStockRecord.hierarchy != null and erpStockRecord.hierarchy != ''">
+					AND eao.hierarchy LIKE concat(#{erpStockRecord.hierarchy},'%')
+			 </if>
+	   		<if test="erpStockRecord.ackOrderNo != null and erpStockRecord.ackOrderNo != ''">
+	   					AND eao.ack_order_no LIKE  concat(#{erpStockRecord.ackOrderNo},'%')
+	   		</if>
+			<if test="erpStockRecord.orderNum != null and erpStockRecord.orderNum != ''">
+					 	AND eao.order_num  LIKE  concat ('%',#{erpStockRecord.orderNum},'%')
+			</if>
+			<if test="erpStockRecord.startTime != null">
+					 	AND eao.erp_time &gt;= #{erpStockRecord.startTime}
+			</if>
+			<if test="erpStockRecord.endTime != null">
+					 	AND eao.erp_time &lt;= #{erpStockRecord.endTime}
+			</if>
+			<if test="erpStockRecord.neType != null and erpStockRecord.neType != ''">
+					 	AND eao.ne_type =#{erpStockRecord.neType}
+			</if>
+			<if test="erpStockRecord.isReturnGoods != null">
+					 	AND eao.is_return_goods =#{erpStockRecord.isReturnGoods}
+			</if>
+			<if test="erpStockRecord.address != null and erpStockRecord.address != ''">
+					 	AND eao.address like concat ('%',#{erpStockRecord.address},'%')
+			</if>
+			<if test="erpStockRecord.snNum != null and erpStockRecord.snNum != ''">
+					 	AND eao.sn_num like concat ('%',#{erpStockRecord.snNum},'%')
+			</if>
+			
+			<if test="erpStockRecord.operateResult != null" >
+					 	AND eao.operate_result =#{erpStockRecord.operateResult}
+			</if>
+			<if test="erpStockRecord.expressNo != null and erpStockRecord.expressNo != ''">
+					 	AND eao.express_no = concat ('%',#{erpStockRecord.expressNo},'%')
+			</if>
+		</where>
+	</sql>
+
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.erp.erpStockRecord.entity.ErpStockRecord">
+		select eao.*,ac.company_name belong_company_name,oc.company_name o_company_name
+		from erp_stock_record eao
+		left join company ac on ac.company_id=eao.belong_company_id
+		left join company oc on oc.company_id =eao.o_company_id
+		<include refid="queryPageList"/>
+		order by eao.erp_time desc
+		<if test="start != null">
+			limit #{start},#{limit}
+		</if>
+		
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+		select count(eao.record_id)
+		from erp_stock_record eao
+   		<include refid="queryPageList"/>
+	</select>
+</mapper>

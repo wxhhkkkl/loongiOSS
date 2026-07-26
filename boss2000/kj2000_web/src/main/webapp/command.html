@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Web Socket Echo Test</title>
+<script>
+	var ws = null;
+	var count = 0;
+	function setConnected(connected) {
+		document.getElementById('connect').disabled = connected;
+		document.getElementById('disconnect').disabled = !connected;
+		document.getElementById('echo').disabled = !connected;
+	}
+	function connect() {
+		var target = document.getElementById('target').value;
+		if (target == '') {
+			alert('Please select server side connection implementation.');
+			return;
+		}
+
+		if ('WebSocket' in window) {
+			ws = new WebSocket(target);
+		} else if ('MozWebSocket' in window) {
+			ws = new MozWebSocket(target);
+		} else {
+			alert('WebSocket is not supported by this browser.');
+			return;
+		}
+
+		ws.onopen = function() {
+			setConnected(true);
+			log('Info: WebSocket connection opened.');
+		};
+
+		ws.onmessage = function(event) {
+			log('Received: ' + event.data);
+			if (event.data instanceof ArrayBuffer) {
+				var bytes = new Uint8Array(event.data);
+				alert(bytes.length + " : " + bytes[0]);
+			}
+		};
+
+		ws.onclose = function(event) {
+			setConnected(false);
+			log('Info: WebSocket connection closed, Code: ' + event.code
+					+ (event.reason == "" ? "" : ", Reason: " + event.reason));
+		};
+	}
+
+	function disconnect() {
+		if (ws != null) {
+			ws.close();
+			ws = null;
+		}
+		setConnected(false);
+	}
+
+	function echo() {
+		if (ws != null) {
+			var message = document.getElementById('message').value + ": "
+					+ count;
+			log('Sent: ' + message);
+			ws.send(document.getElementById('message').value);
+			//ws.send(JSON.stringify({'textMessage' : message}));
+			count++
+		} else {
+			alert('WebSocket connection not established, please connect.');
+		}
+	}
+
+	var i=0;
+	function log(message) {
+		i=i+1;
+		var echomsg = document.getElementById('echomsg');
+		var p = document.createElement('p');
+		p.style.wordWrap = 'break-word';
+		p.appendChild(document.createTextNode(i+"--"+message));
+		echomsg.appendChild(p);
+		while (echomsg.childNodes.length > 10) {
+			echomsg.removeChild(echomsg.firstChild);
+		}
+		echomsg.scrollTop = echomsg.scrollHeight;
+	}
+	document.addEventListener("DOMContentLoaded", function() {
+		// Remove elements with "noscript" class - <noscript>is not allowed in XHTML   
+		var noscripts = document.getElementsByClassName("noscript");
+		for (var i = 0; i < noscripts.length; i++) {
+			noscripts[i].parentNode.removeChild(noscripts[i]);
+		}
+	}, false);
+</script>
+</head>
+<body>
+	<div>
+
+		<h4>URL - ws://localhost/carmove</h4>
+
+		<input id="target" type="text" value="ws://localhost/platform/command/hhh/,0,101417,101418,101394," size="40" style="width: 650px" />
+
+		<button id="connect" onclick="connect();">Connect</button>
+		<button id="disconnect" disabled="disabled" onclick="disconnect();">Disconnect</button>
+	</div>
+	<div>
+		<textarea id="message" style="width: 850px;height: 100px">{"action":"COMMAND","msgRes":{"resType":"ne","resID":"123","commandType":"necommand","ne_no":"18519850812J","serveradd_domain":"dearhjb.tpddns.cn","serveradd_port":"18290","work_interval":"30","sleep_interval":"300","HEARTBEAT_INTERVAL":"120"}}</textarea>
+		<button id="echo" onclick="echo();" disabled="disabled"  style="width: auto;height: 50px">Echo
+			message</button>
+	</div>
+	<div id="echomsg"></div>
+</body>
+</html>

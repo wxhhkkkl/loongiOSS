@@ -1,0 +1,5058 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="statmgr">
+	<!-- 电压查询统计Cnt -->
+	<select id="voltagestatcnt"  parameterType="map" resultType="int">
+      	   SELECT  count(1) FROM v_car_status  where hierarchy like concat('${hierarchy}','%')
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="device_voltage != null  and device_voltage != ''">
+			 		and device_voltage &lt; #{device_voltage}
+			 </if>
+	</select>
+	<!-- 电压查询统计 -->
+	<select id="voltagestat"  parameterType="map" resultType="map">
+      	   SELECT 
+				company_name,ne_id,company_id,ne_no,ne_simcard_no,ne_imei,ne_model_id,max_locat_count,ack_status,ack_user,ack_time,ack_remark,
+				protocol_type,active_time,hierarchy,reply_number,reply_time,device_locate_time,device_status,device_mode,device_imei,
+				device_imsi,device_iccid,locate_way,car_id,car_model,car_number,motor_type,motor_number,owner_company,OWNER,owner_tel,owner_address,
+				mount_time,mount_user,mount_address,mount_location,remark,create_user,create_time,device_work_hours,device_voltage
+			 FROM v_car_status  where hierarchy like concat('${hierarchy}','%')
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="device_voltage != null  and device_voltage != ''">
+			 		and device_voltage &lt; #{device_voltage}
+			 </if>
+			 order by ne_id limit ${start},${limit}
+	</select>
+	<!-- TOP子机构排名总查询统计 -->
+	<select id="findCompanyTopRanking"  parameterType="map" resultType="map">
+			      	  SELECT
+				co.company_id,
+				co.company_name,
+				co.company_code,
+				co.hierarchy,
+				IFNULL(SUM(r.inspect_count),0) AS inspect_count
+			FROM
+				company co
+			LEFT JOIN report_company_pay_day_2 r  ON co.company_id = r.company_id
+			WHERE
+				1 = 1
+			AND co.del_status=0
+			AND co.hierarchy REGEXP '${hierarchy}'
+			AND co.p_company_id = #{company_id}
+			GROUP BY
+				co.company_id
+			ORDER BY
+				SUM(r.inspect_count) DESC,co.company_id ASC
+	</select>
+	<!-- TOP子机构排名日查询统计 -->
+	<select id="findCompanyTopDayRanking"  parameterType="map" resultType="map">
+			      	  SELECT
+				co.company_id,
+				co.company_name,
+				co.hierarchy,
+				IFNULL(SUM(r.inspect_count),0) AS inspect_count
+			FROM
+				company co
+			LEFT JOIN report_company_pay_day_2 r  ON co.company_id = r.company_id
+			AND r.pay_day >= DATE_FORMAT(NOW(), '%Y-%m-%d')
+			WHERE
+				1 = 1
+			AND co.hierarchy REGEXP '${hierarchy}'
+			AND co.p_company_id = #{company_id}
+			GROUP BY
+				co.company_id
+			ORDER BY
+				SUM(r.inspect_count) DESC,co.company_id ASC
+	</select>
+	<!-- 工时查询统计cnt -->
+	<select id="devicestatStoreCnt" parameterType="map" resultType="int">
+			SELECT count(1)  FROM v_car_status  where hierarchy like concat('${hierarchy}','%') 
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="work_hour != null  and work_hour != ''">
+			 		and device_work_hours > #{work_hour}
+			 </if>
+	</select>
+	<!-- 工时查询统计 -->
+	<select id="devicestatStore" parameterType="map" resultType="map">
+			SELECT 
+				company_name,ne_id,company_id,ne_no,ne_simcard_no,ne_imei,ne_model_id,max_locat_count,ack_status,ack_user,ack_time,ack_remark,
+				protocol_type,active_time,hierarchy,reply_number,reply_time,device_locate_time,device_status,device_mode,device_imei,
+				device_imsi,device_iccid,locate_way,car_id,car_model,car_number,motor_type,motor_number,owner_company,OWNER,owner_tel,owner_address,
+				mount_time,mount_user,mount_address,mount_location,remark,create_user,create_time,device_work_hours,device_voltage
+			 FROM v_car_status  where hierarchy like concat('${hierarchy}','%') 
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="work_hour != null  and work_hour != ''">
+			 		and device_work_hours > #{work_hour} 
+			 </if> 
+			 order by ne_id limit ${start},${limit}
+	</select>
+	<!-- 统计设备工时 -->
+	<select id="deviceStatWorkTime"  parameterType="map" resultType="map">
+			SELECT ne_no, DATE_FORMAT(device_locate_time,'%Y-%m-%d') deviceday,HOUR(device_locate_time) totaltime,HOUR(reply_time) worktime 
+				FROM ne  where ne_no=#{ne_no} 
+	</select>
+	<!-- 停车时长查询统计 -->
+	<select id="deviceStatStopTimeCnt"  parameterType="map" resultType="int">
+      	   SELECT 
+				count(1) 
+			 FROM v_ne_stop_report where hierarchy like concat('${hierarchy}','%')
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="stop_time != null  and device_voltage != ''">
+			 		and stop_time &gt; #{stop_time}
+			 </if>
+	</select>	
+	<!-- 停车时长查询统计 -->
+	<select id="deviceStatStopTime"  parameterType="map" resultType="map">
+      	   SELECT 
+				*
+			 FROM v_ne_stop_report where hierarchy like concat('${hierarchy}','%')
+			 <if test="company_name != null  and company_name != ''">
+			 		and company_name like '%${company_name}%'
+			 </if>
+			 <if test="starttime != null  and starttime != ''">
+			 		and device_locate_time &gt;= #{starttime}
+			 </if>
+			 <if test="endtime != null  and endtime != ''">
+			 		and device_locate_time &lt;= #{endtime}
+			 </if>
+			 <if test="stop_time != null  and device_voltage != ''">
+			 		and stop_time &gt; #{stop_time}
+			 </if>
+			 order by stop_time desc limit ${start},${limit}
+	</select>
+	
+	
+   <!-- 设备收入汇总(支付方式) -->
+	<select id="deviceStatEquipmentIncome"  parameterType="map" resultType="map">
+	SELECT * FROM (
+    SELECT t.* FROM (
+		SELECT
+			co.company_name AS company_name,
+			cm.company_name AS province_company_name,
+			cm.company_code AS province_company_code,
+			co.hierarchy AS hierarchy,
+			rdpd1.company_id AS `company_id`,
+			rdpd1.ne_id AS device_id,
+			rdpd1.sn_num,
+			rdpd1.pay_type,
+			rdpd1.province_id,
+			rdpd1.city_id,
+			rdpd1.region_id,
+			rdpd1.pay_type as paytype,
+			rdpd1.device_name AS 'alias',
+			rdpd1.pay_day,
+			SUM(rdpd1.pay_count) as pay_count,
+			SUM(rdpd1.pay_sum) AS pay_sum
+			
+		FROM
+			report_device_pay_day_1 rdpd1
+		LEFT JOIN company co ON co.company_id= rdpd1.company_id
+		LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd1.hierarchy,6,6) 
+		<where>
+		1=1
+		<if test="company_id != null and company_id != ''">AND  co.company_id = #{company_id} </if>
+		   <if test="snNum != null and snNum != ''">
+					    	AND ( rdpd1.sn_num like '%${snNum}%' or rdpd1.device_name like '%${snNum}%')
+		   </if>
+		   <if test="company_name!=null and company_name!=''">
+	    		and co.company_name like '%${company_name}%'
+	    	</if>
+	    	<if test="province_id!=null and province_id!=''">
+	    		and rdpd1.province_id = #{province_id}
+	    	</if>
+	    	<if test="city_id!=null and city_id!=''">
+	    		and rdpd1.city_id = #{city_id}
+	    	</if>
+	    	<if test="region_id!=null and region_id!=''">
+	    		and rdpd1.region_id = #{region_id}
+	    	</if>
+		   <if test="company != null and company != ''">AND co.company_name like '${company}%'	</if>
+		   <if test="payType != null and payType != ''">AND rdpd1.pay_type = #{payType}</if>
+		   
+		   <if test="startPayDate != null and startPayDate != ''">and rdpd1.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+		   <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		  <!--  <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(#{endPayDate} ,'%Y-%m-%d')</if> -->
+		   <if test=" hierarchy!= null  and hierarchy!= ''">
+				AND rdpd1.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd1.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		</where>
+		GROUP BY rdpd1.company_id,rdpd1.ne_id,rdpd1.pay_type 
+		ORDER BY pay_sum DESC) t ) u 
+		WHERE 1=1
+		<if test="endPrice != null and endPrice != ''">AND u.pay_sum <![CDATA[ <= ]]> #{endPrice}</if>
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- cl liancha设备区域收入汇总 -->
+	<select id="findAreaFacility"  parameterType="map" resultType="map">
+	SELECT * FROM (
+   		select hierarchy,company_name,company_id,device_id,province_company_name,province_company_code,sn_num,pay_type,paytype,alias,pay_count,pay_sum,province,city,region
+   		from(
+		SELECT
+			co.hierarchy,
+			co.company_name AS company_name,
+			rdpd1.company_id AS `company_id`,
+			rdpd1.ne_id AS device_id,
+			cm.company_name AS province_company_name,
+			cm.company_code AS province_company_code,
+			rdpd1.sn_num,
+			rdpd1.pay_type,
+			rdpd1.pay_type as paytype,
+			rdpd1.device_name AS 'alias',
+			SUM(rdpd1.pay_count) as pay_count,
+			SUM(rdpd1.pay_sum) AS pay_sum,
+			a1.area_name as province,a2.area_name as city,a3.area_name as region
+		FROM
+			report_device_pay_day_1 rdpd1
+			
+		JOIN company co ON co.company_id= rdpd1.company_id
+		LEFT JOIN areas a1 on a1. area_id=rdpd1.province_id
+			LEFT JOIN areas a2 on a2. area_id=rdpd1.city_id
+			LEFT JOIN areas a3 on a3. area_id=rdpd1.region_id
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd1.hierarchy,6,6) 
+			,(
+						select DISTINCT v.cityId as cityId
+						from v_areas v
+						join company_area c on v.cityId=c.area_id and c.area_type=2 
+						join company y on c.company_id= y.company_id
+						 AND y.hierarchy REGEXP '${hierarchy}'
+			)t
+		<where>
+		1=1
+		   <if test="snNum != null and snNum != ''">
+					    	AND ( rdpd1.sn_num like '%${snNum}%' or rdpd1.device_name like '%${snNum}%')
+		   </if>
+		   <if test="company_name!=null and company_name!=''">
+	    		and co.company_name like '%${company_name}%'
+	    	</if>
+	    	<if test="province_id!=null and province_id!=''">
+	    		and rdpd1.province_id = #{province_id}
+	    	</if>
+	    	<if test="city_id!=null and city_id!=''">
+	    		and rdpd1.city_id = #{city_id}
+	    	</if>
+	    
+	    	<if test="region_id!=null and region_id!=''">
+	    		and rdpd1.region_id = #{region_id}
+	    	</if>
+		   <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+		   <if test="payType != null and payType != ''">AND rdpd1.pay_type = #{payType}</if>
+		   <if test="startPayDate != null and startPayDate != ''">and rdpd1.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+		   <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		  AND rdpd1.city_id=t.cityId
+		</where>
+		GROUP BY rdpd1.ne_id,rdpd1.pay_type 
+		ORDER BY pay_sum DESC) as w
+		where  1=1
+		<if test="lv1_company!=null and lv1_company!=''">
+			and w.province_company_name LIKE '%${lv1_company}%'
+		</if>
+		) g where 1=1
+			<if test="endPrice!=null and endPrice!=''">
+	    		and g.pay_sum <![CDATA[ <= ]]> #{endPrice}
+	    	</if>
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<select id="findAreaFacilityCnt"  parameterType="map" resultType="int">
+	select count(1) from (
+				select hierarchy,company_name,company_id,device_id,province_company_name,sn_num,pay_type,paytype,alias,pay_count,pay_sum,province,city,region
+   		from(
+		SELECT
+			co.hierarchy,
+			co.company_name AS company_name,
+			rdpd1.company_id AS `company_id`,
+			rdpd1.ne_id AS device_id,
+			cm.company_name AS province_company_name,
+			rdpd1.sn_num,
+			rdpd1.pay_type,
+			rdpd1.pay_type as paytype,
+			rdpd1.device_name AS 'alias',
+			SUM(rdpd1.pay_count) as pay_count,
+			SUM(rdpd1.pay_sum) AS pay_sum,
+			a1.area_name as province,a2.area_name as city,a3.area_name as region
+		FROM
+			report_device_pay_day_1 rdpd1
+			
+		JOIN company co ON co.company_id= rdpd1.company_id
+		LEFT JOIN areas a1 on a1. area_id=rdpd1.province_id
+			LEFT JOIN areas a2 on a2. area_id=rdpd1.city_id
+			LEFT JOIN areas a3 on a3. area_id=rdpd1.region_id
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd1.hierarchy,6,6) 
+			,(
+						select DISTINCT v.cityId as cityId
+						from v_areas v
+						join company_area c on v.cityId=c.area_id and c.area_type=2 
+						join company y on c.company_id= y.company_id
+						 AND y.hierarchy REGEXP '${hierarchy}'
+			)t
+		<where>
+		1=1
+		   <if test="snNum != null and snNum != ''">
+					    	AND ( rdpd1.sn_num like '%${snNum}%' or rdpd1.device_name like '%${snNum}%')
+		   </if>
+		   <if test="company_name!=null and company_name!=''">
+	    		and co.company_name like '%${company_name}%'
+	    	</if>
+	    	<if test="province_id!=null and province_id!=''">
+	    		and rdpd1.province_id = #{province_id}
+	    	</if>
+	    	<if test="city_id!=null and city_id!=''">
+	    		and rdpd1.city_id = #{city_id}
+	    	</if>
+	    	<if test="endPrice!=null and endPrice!=''">
+	    		and rdpd1.pay_sum <![CDATA[ <= ]]> #{endPrice}
+	    	</if>
+	    	<if test="region_id!=null and region_id!=''">
+	    		and rdpd1.region_id = #{region_id}
+	    	</if>
+		   <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+		   <if test="payType != null and payType != ''">AND rdpd1.pay_type = #{payType}</if>
+		   <if test="startPayDate != null and startPayDate != ''">and rdpd1.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+		   <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		  AND rdpd1.city_id=t.cityId
+		</where>
+		GROUP BY rdpd1.ne_id,rdpd1.pay_type 
+		ORDER BY pay_sum DESC) as w
+		where  1=1
+		<if test="lv1_company!=null and lv1_company!=''">
+			and w.province_company_name LIKE '%${lv1_company}%'
+		</if>
+	) as cn
+	</select>
+	
+	<!-- 设备收入汇总 查询数量 -->
+	<select id="findSummaryReportCount" parameterType="map" resultType="int">
+	SELECT count(1) FROM (
+		SELECT
+			count(1) as cnt
+		FROM
+			report_device_pay_day_1 rdpd1
+		LEFT JOIN company co ON co.company_id= rdpd1.company_id
+		<where>
+		1=1
+		 <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+		 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND rdpd1.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		   <if test="company != null and company != ''">AND co.company_name like '${company}%'	</if>
+		      <if test="snNum != null and snNum != ''">
+					    	AND ( rdpd1.sn_num like '%${snNum}%' or rdpd1.device_name like '%${snNum}%')
+				    </if>
+			<if test="endPrice != null and endPrice != ''">AND rdpd1.pay_sum <![CDATA[ <= ]]> #{endPrice}</if>
+		   <if test="payType != null and payType != ''">AND rdpd1.pay_type = #{payType}</if>
+		   <if test="startPayDate != null and startPayDate != ''">and rdpd1.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+		   <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		    <if test=" hierarchy!= null  and hierarchy!= ''">
+				AND rdpd1.hierarchy REGEXP '${hierarchy}'
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd1.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		</where>
+		GROUP BY rdpd1.company_id,rdpd1.ne_id,rdpd1.pay_type 
+		ORDER BY rdpd1.company_id,rdpd1.device_name,rdpd1.pay_day) t
+	</select>
+	
+	
+	
+	<!-- 设备收入汇总(支付方式) 底部汇总-->
+	<select id="deviceStatEquipmentIncomeSelect"  parameterType="map" resultType="map">
+    	SELECT
+				sum(r.pay_count) AS countSum,
+				sum(r.pay_sum) AS priceSum
+			FROM
+			report_device_pay_day_1 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			<where>
+			        <if test="snNum != null and snNum != ''">
+					    	AND ( r.sn_num like '%${snNum}%' or r.device_name like '%${snNum}%')
+				    </if>
+			      <if test="company_id != null and company_id != ''">co.company_id = #{company_id}</if>
+				   <if test="company != null and company != ''">AND co.company_name like '${company}%'	</if>
+				   <if test="payType != null and payType != ''">AND r.pay_type = #{payType}</if>
+				   <if test="endPrice != null and endPrice != ''">AND r.pay_sum <![CDATA[ <= ]]> #{endPrice}</if>
+				   <if test="startPayDate != null and startPayDate != ''">and r.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+				    <if test="endPayDate != null and endPayDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				     <if test=" hierarchy!= null  and hierarchy!= ''">
+						AND r.hierarchy REGEXP '${hierarchy}'
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND r.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+			</where>
+	</select>
+	
+	
+
+	<!-- 组织场景汇总 ，查询条件：组织,场景,日期 -->
+	<select id="findSummaryCompanyForScene" parameterType="map" resultType="map">
+	
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+					SELECT
+				r.company_id,
+				co.company_name,
+				co.company_code,
+				r.hierarchy,
+				r.scene1_id,
+				xtbm.`name`,
+				k.ne_cnt AS device_cnt,
+				SUM(r.inspect_count) AS inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.pay_count) AS wxpay_count,
+				SUM(r.inspect_count2) AS firstfree_count,
+				SUM(r.inspect_count3) AS password_count,
+				SUM(r.inspect_count4) AS yearcard_count,
+				SUM(r.pay_sum) AS pay_sum,
+				FORMAT(
+					sum(r.pay_count) / sum(r.inspect_count_p),
+					3
+				) AS trans,
+				FORMAT(
+					sum(r.pay_sum) / sum(r.pay_count),
+					3
+				) AS singlePrice,
+				REPLACE (
+					FORMAT(
+						sum(r.pay_sum) / sum(r.device_cnt),
+						3
+					),
+					',',
+					''
+				) AS output,
+				sum(r.device_cnt) AS check_day_count
+			FROM
+				report_company_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN xtbm ON xtbm.id = r.scene1_id
+			AND xtbm.group_id = 'SCENE1'
+			LEFT JOIN (
+				SELECT
+					company_id,
+					sum(t.total_count) AS ne_cnt,
+					scene1_id
+				FROM
+					report_company_device_cnt_day t
+			where t.create_day=DATE_FORMAT(DATE_SUB(
+			<choose>
+		        	<when test="endDate != null and endDate != ''">
+		        		#{endDate}
+		        	</when>	
+		        	<otherwise>	
+						NOW()
+					 </otherwise>
+	    	</choose>
+			,INTERVAL 0 DAY),'%Y-%m-%d') 
+				GROUP BY
+					company_id,
+					scene1_id
+			) k ON k.company_id = r.company_id
+			AND k.scene1_id = r.scene1_id
+	        </when>
+	        <otherwise>
+	          SELECT
+				r.company_id,
+				co.company_name,
+				co.company_code,
+				r.hierarchy,
+				r.scene1_id,
+				xtbm.`name`,
+				k.ne_cnt AS device_cnt,
+				SUM(r.inspect_count) AS inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.pay_count) AS wxpay_count,
+				SUM(r.inspect_count2) AS firstfree_count,
+				SUM(r.inspect_count3) AS password_count,
+				SUM(r.inspect_count4) AS yearcard_count,
+				SUM(r.pay_sum) AS pay_sum ,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+				count(r.ne_id) AS check_day_count
+			FROM
+				report_device_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN xtbm ON xtbm.id = r.scene1_id AND xtbm.group_id = 'SCENE1'
+			LEFT JOIN (
+				SELECT company_id,COUNT(ne_id) AS ne_cnt,scene1_id FROM ne GROUP BY company_id,scene1_id
+			) k ON k.company_id = r.company_id AND k.scene1_id = r.scene1_id
+	        
+	        </otherwise>
+    	</choose>
+			<where>
+			     1=1
+				<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+				<if test="sceneId != null and sceneId != ''">AND r.scene1_id = #{sceneId}	</if>
+				<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				<if test="hierarchy!= null and hierarchy!=''">
+						AND r.hierarchy REGEXP '${hierarchy}'
+			    </if>
+			    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    AND r.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+		  <if test="company_id != null and company_id != ''">AND (co.company_id = #{company_id} or co.p_company_id = #{company_id})</if> 
+			</where>
+			GROUP BY r.company_id,r.scene1_id
+			order by pay_sum DESC 
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 组织场景汇总   分页统计-->
+<select id="findSummaryCompanyForSceneCount" parameterType="map" resultType="int">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+	        	
+			select 
+			count(1) 
+		from (
+		SELECT
+				count(*)
+			FROM
+				report_company_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN xtbm ON xtbm.id = r.scene1_id AND xtbm.group_id = 'SCENE1'
+		        </when>
+	        <otherwise>
+		select 
+			count(1) 
+		from (
+		SELECT
+				count(*)
+			FROM
+				report_device_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN xtbm ON xtbm.id = r.scene1_id AND xtbm.group_id = 'SCENE1'
+				        </otherwise>
+    	</choose>
+		<where>
+		     1=1
+			<if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+			<if test="sceneId != null and sceneId != ''">AND r.scene1_id = #{sceneId}	</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy  REGEXP '${hierarchy}'
+			</if>
+			    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    AND r.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+		<if test="company_id != null and company_id != ''">AND (co.company_id = #{company_id} or co.p_company_id = #{company_id})</if> 
+		</where>
+		GROUP BY r.company_id,r.scene1_id
+	) t
+	</select>
+	
+	<!-- 组织场景汇总  底部汇总,废弃-->
+	<select id="findSumCompanyForScene" parameterType="map" resultType="map">
+	
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+	        SELECT
+			'' AS company_id,
+			'合计' as company_name, 
+			'' AS hierarchy,
+			'' AS scene1_id,
+			'' AS `name`,		
+			sum(r.device_cnt) as robotNum,
+			sum(r.inspect_count) AS reportNum,
+			sum(r.wxpay_count) AS wxPay,
+			sum(r.pay_sum) AS totalFee,
+			FORMAT(sum(r.wxpay_count)/ sum(r.inspect_count),3) as trans,
+			FORMAT(sum(r.pay_sum)/ sum(r.wxpay_count),3) as singlePrice,
+			REPLACE(FORMAT(sum(r.pay_sum)/ sum(r.check_day_count),3),',','') as output
+			 from (SELECT
+						r.company_id,
+						co.company_name,
+						r.hierarchy,
+						r.scene1_id,
+						xtbm.`name`,
+						MAX(r.device_cnt) AS device_cnt,
+						SUM(r.inspect_count) AS inspect_count,
+						SUM(r.wxpay_count) AS wxpay_count,
+						SUM(r.pay_sum) AS pay_sum ,
+						FORMAT(sum(r.wxpay_count) / sum(r.inspect_count),3) AS trans,
+						FORMAT(sum(r.pay_sum) / sum(r.wxpay_count),3) AS singlePrice,
+						FORMAT(sum(r.pay_sum) / count(*), 3) AS output,
+						count(*) AS check_day_count
+					FROM
+						report_company_pay_day_2 r
+					LEFT JOIN company co ON co.company_id = r.company_id
+					LEFT JOIN xtbm ON xtbm.id = r.scene1_id AND xtbm.group_id = 'SCENE1'
+	 		</when>
+	        <otherwise>
+		        SELECT
+				'' AS company_id,
+				'合计' as company_name, 
+				'' AS hierarchy,
+				'' AS scene1_id,
+				'' AS `name`,		
+				sum(r.device_cnt) as robotNum,
+				sum(r.inspect_count) AS reportNum,
+				sum(r.wxpay_count) AS wxPay,
+				sum(r.pay_sum) AS totalFee,
+				FORMAT(sum(r.wxpay_count)/ sum(r.inspect_count),3) as trans,
+				FORMAT(sum(r.pay_sum)/ sum(r.wxpay_count),3) as singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum)/ sum(r.check_day_count),3),',','') as output
+				 from (SELECT
+							r.company_id,
+							co.company_name,
+							co.ne_count AS device_cnt,
+							SUM(r.inspect_count) AS inspect_count,
+							SUM(r.wxpay_count) AS wxpay_count,
+							SUM(r.pay_sum) AS pay_sum ,
+							FORMAT(sum(r.wxpay_count) / sum(r.inspect_count),3) AS trans,
+							FORMAT(sum(r.pay_sum) / sum(r.wxpay_count),3) AS singlePrice,
+							FORMAT(sum(r.pay_sum) / count(*), 3) AS output,
+							count(*) AS check_day_count
+						FROM
+							report_device_pay_day_2 r
+						LEFT JOIN company co ON co.company_id = r.company_id
+	            GROUP BY r.company_id) r;
+	         </otherwise>
+    	</choose>
+	
+		
+					<where>
+					           <!--  <if test="company_id != null and company_id != ''">AND co.p_company_id = #{company_id}</if> -->
+								<if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+								<if test="sceneId != null and sceneId != ''">AND r.scene1_id = #{sceneId}	</if>
+								<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+								<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+								<if test="hierarchy!= null and hierarchy!=''">
+									AND r.hierarchy REGEXP '${hierarchy}'
+								</if>
+								    <if test="select_hierarchy != null and select_hierarchy != ''">
+										    AND r.hierarchy LIKE '${select_hierarchy}%'
+									</if>
+					</where>
+					GROUP BY r.company_id,r.scene1_id) r;
+	</select>
+	
+	<!-- 设备场景汇总 -->
+	<select id="findSummaryDeviceForScene" parameterType="map" resultType="map">
+	SELECT
+			t.company_name,
+			t.hierarchy,
+			t.company_id,
+			t.ne_id AS deviceId,
+			t.ne_no AS sn_num,
+			t.device_name,
+			t.scene_name AS device_scene_name,
+			t.scene1_id,
+			t.province_company_name,
+			t.inspect_count AS reportNum,
+			t.valid_inspect_count,
+			t.pay_count AS wxPay,
+			t.firstfree_count,
+			t.password_count,
+			t.yearcard_count,
+			t.pay_sum AS totalFee,
+			t.trans AS trans,
+			t.singlePrice AS singlePrice,
+			t.output AS output,
+			t.check_day_count AS check_day_count,
+			t.device_type_id
+		FROM
+			(
+				SELECT
+					co.company_name,
+					ne.hierarchy,
+					ne.company_id,
+					ne.ne_id,
+					ne.ne_no,
+					cy.company_id AS province_company_id,
+					cy.company_name AS province_company_name,
+					ifnull(t.scene1_id,ne.scene1_id) AS scene1_id,
+					ifnull(
+						t.device_name,
+						ne.device_name
+					) AS device_name,
+ne.device_type_id,
+					ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+					ifnull(t.inspect_count, 0) AS inspect_count,
+					ifnull(t.valid_inspect_count, 0) AS valid_inspect_count,
+					ifnull(t.firstfree_count, 0) AS firstfree_count,
+					ifnull(t.password_count, 0) AS password_count,
+					ifnull(t.yearcard_count, 0) AS yearcard_count,
+					ifnull(t.pay_count, 0) AS pay_count,
+					ifnull(t.pay_sum, 0) AS pay_sum,
+					ifnull(t.trans, 0) AS trans,
+					ifnull(t.singlePrice, 0) AS singlePrice,
+					ifnull(t.output, 0) AS output,
+					ifnull(t.check_day_count, 0) AS check_day_count
+				FROM
+					ne ne
+				LEFT JOIN company co ON co.company_id = ne.company_id
+	JOIN xtbm ON xtbm.id = ne.scene1_id
+				AND xtbm.group_id = 'SCENE1'
+				LEFT JOIN (
+					SELECT
+					
+						rdpd2.company_id,
+						rdpd2.ne_id,
+					
+						rdpd2.hierarchy,
+						rdpd2.sn_num,
+						rdpd2.device_name,
+						xtbm.`name` AS scene_name,
+						xtbm.`id` AS scene1_id,
+						SUM(rdpd2.inspect_count) AS inspect_count,
+						SUM(rdpd2.inspect_count_p) AS valid_inspect_count,
+						SUM(rdpd2.inspect_count2) AS firstfree_count,
+						SUM(rdpd2.inspect_count3) AS password_count,
+						SUM(rdpd2.inspect_count4) AS yearcard_count,
+						SUM(rdpd2.pay_count) AS pay_count,
+						SUM(rdpd2.pay_sum) AS pay_sum,
+						FORMAT(
+							sum(rdpd2.pay_count) / sum(rdpd2.inspect_count_p),
+							3
+						) AS trans,
+						FORMAT(
+							sum(rdpd2.pay_sum) / sum(rdpd2.pay_count),
+							3
+						) AS singlePrice,
+						REPLACE (
+							FORMAT(
+								sum(rdpd2.pay_sum) / count(*),
+								3
+							),
+							',',
+							''
+						) AS output,
+						count(*) AS check_day_count
+					FROM
+						report_device_pay_day_2 rdpd2
+					LEFT JOIN company co ON co.company_id = rdpd2.company_id
+					
+					JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+									GROUP BY
+						rdpd2.company_id,
+						rdpd2.ne_id,
+						rdpd2.sn_num,
+						rdpd2.scene1_id,
+						rdpd2.device_name
+				) t ON ne.ne_id = t.ne_id
+
+				LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue == 1">
+						AND ifnull(t.pay_sum,0) = 0
+					</if>
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue != 1">
+						AND ifnull(t.pay_sum,0) > 0
+					</if>
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				     </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				   	 <if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+					
+			) t   
+			 <where> 
+			1=1
+		<if test="endPrice!= null and endPrice!=''">
+		AND t.pay_sum <![CDATA[ <= ]]> #{endPrice}
+     	</if>
+		<if test="device_type_id != null and device_type_id !=''">
+		AND t.device_type_id = #{device_type_id}
+     	</if>
+     	</where>
+     	ORDER BY
+		t.pay_sum DESC
+		 <if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 资源方设备场景汇总 -->
+	<select id="findResourceDeviceForScene" parameterType="map" resultType="map">
+			SELECT
+			t.company_name,
+			t.hierarchy,
+			t.company_id,
+			t.ne_id AS deviceId,
+			t.ne_no AS sn_num,
+			t.device_name,
+			t.scene_name AS device_scene_name,
+			t.scene1_id,
+			t.inspect_count AS reportNum,
+			t.valid_inspect_count,
+			t.pay_count AS wxPay,
+			t.firstfree_count,
+			t.password_count,
+			t.yearcard_count,
+			t.pay_sum AS totalFee,
+			t.trans AS trans,
+			t.singlePrice AS singlePrice,
+			t.output AS output,
+			t.check_day_count AS check_day_count,
+			t.device_type_id
+		FROM
+			(
+				SELECT
+					co.company_name,
+					ne.hierarchy,
+					ne.company_id,
+					ne.ne_id,
+					ne.ne_no,
+					ifnull(t.scene1_id,ne.scene1_id) AS scene1_id,
+					ifnull(
+						t.device_name,
+						ne.device_name
+					) AS device_name,
+ne.device_type_id,
+					ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+					ifnull(t.inspect_count, 0) AS inspect_count,
+					ifnull(t.valid_inspect_count, 0) AS valid_inspect_count,
+					ifnull(t.firstfree_count, 0) AS firstfree_count,
+					ifnull(t.password_count, 0) AS password_count,
+					ifnull(t.yearcard_count, 0) AS yearcard_count,
+					ifnull(t.pay_count, 0) AS pay_count,
+					ifnull(t.pay_sum, 0) AS pay_sum,
+					ifnull(t.trans, 0) AS trans,
+					ifnull(t.singlePrice, 0) AS singlePrice,
+					ifnull(t.output, 0) AS output,
+					ifnull(t.check_day_count, 0) AS check_day_count
+				FROM
+					ne ne
+				LEFT JOIN company co ON co.company_id = ne.company_id
+	JOIN xtbm ON xtbm.id = ne.scene1_id
+				AND xtbm.group_id = 'SCENE1'
+				LEFT JOIN (
+					SELECT
+					
+						rdpd2.company_id,
+						rdpd2.ne_id,
+					
+						rdpd2.hierarchy,
+						rdpd2.sn_num,
+						rdpd2.device_name,
+						xtbm.`name` AS scene_name,
+						xtbm.`id` AS scene1_id,
+						SUM(rdpd2.inspect_count) AS inspect_count,
+						SUM(rdpd2.inspect_count_p) AS valid_inspect_count,
+						SUM(rdpd2.inspect_count2) AS firstfree_count,
+						SUM(rdpd2.inspect_count3) AS password_count,
+						SUM(rdpd2.inspect_count4) AS yearcard_count,
+						SUM(rdpd2.pay_count) AS pay_count,
+						SUM(rdpd2.pay_sum) AS pay_sum,
+						FORMAT(
+							sum(rdpd2.pay_count) / sum(rdpd2.inspect_count_p),
+							3
+						) AS trans,
+						FORMAT(
+							sum(rdpd2.pay_sum) / sum(rdpd2.pay_count),
+							3
+						) AS singlePrice,
+						REPLACE (
+							FORMAT(
+								sum(rdpd2.pay_sum) / count(*),
+								3
+							),
+							',',
+							''
+						) AS output,
+						count(*) AS check_day_count
+					FROM
+						report_device_pay_day_2 rdpd2
+					LEFT JOIN company co ON co.company_id = rdpd2.company_id
+					
+					JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+						</where>
+									GROUP BY
+						rdpd2.company_id,
+						rdpd2.sn_num,
+						rdpd2.scene1_id,
+						rdpd2.device_name
+				) t ON ne.ne_id = t.ne_id
+
+				<where>
+				1=1
+					AND t.ne_id in (SELECT ne_id FROM user_ne WHERE user_id = #{user_id})
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				     </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+				   	 <if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+					
+			) t   
+			 <where> 
+			1=1
+     	</where>
+     	ORDER BY
+		t.pay_sum DESC
+		 <if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 资源方设备场景汇总分页 -->
+	<select id="findResourceDeviceForSceneCount" parameterType="map" resultType="int">
+			SELECT count(*) FROM (
+				SELECT rdpd2.company_id, rdpd2.ne_id, rdpd2.hierarchy, rdpd2.sn_num, rdpd2.device_name
+				, xtbm.`name` AS scene_name, xtbm.`id` AS scene1_id, SUM(rdpd2.inspect_count) AS inspect_count
+				, SUM(rdpd2.inspect_count_p) AS valid_inspect_count, SUM(rdpd2.inspect_count2) AS firstfree_count
+				, SUM(rdpd2.inspect_count3) AS password_count, SUM(rdpd2.inspect_count4) AS yearcard_count
+				, SUM(rdpd2.pay_count) AS pay_count, SUM(rdpd2.pay_sum) AS pay_sum
+				, FORMAT(SUM(rdpd2.pay_count) / SUM(rdpd2.inspect_count_p), 3) AS trans
+				, FORMAT(SUM(rdpd2.pay_sum) / SUM(rdpd2.pay_count), 3) AS singlePrice
+				, REPLACE(FORMAT(SUM(rdpd2.pay_sum) / COUNT(*), 3), ',', '') AS output
+				, COUNT(*) AS check_day_count
+			FROM report_device_pay_day_2 rdpd2
+				LEFT JOIN company co ON co.company_id = rdpd2.company_id
+				JOIN xtbm
+				ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+			WHERE 1 = 1
+			  <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+			<if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			GROUP BY rdpd2.company_id, rdpd2.ne_id, rdpd2.sn_num, rdpd2.scene1_id, rdpd2.device_name ) t 
+			WHERE t.ne_id in (SELECT ne_id FROM user_ne WHERE user_id = #{user_id}) 
+		 <if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+		<!-- 资源方设备场景底部汇总 -->
+	<select id="findResourceDeviceForSceneSum" parameterType="map" resultType="map">
+			SELECT COUNT(*) AS countSum,ifnull(SUM(pay_sum),0) AS priceSum FROM (
+				SELECT rdpd2.company_id, rdpd2.ne_id, rdpd2.hierarchy, rdpd2.sn_num, rdpd2.device_name
+				, xtbm.`name` AS scene_name, xtbm.`id` AS scene1_id, SUM(rdpd2.inspect_count) AS inspect_count
+				, SUM(rdpd2.inspect_count_p) AS valid_inspect_count, SUM(rdpd2.inspect_count2) AS firstfree_count
+				, SUM(rdpd2.inspect_count3) AS password_count, SUM(rdpd2.inspect_count4) AS yearcard_count
+				, SUM(rdpd2.pay_count) AS pay_count, SUM(rdpd2.pay_sum) AS pay_sum
+				, FORMAT(SUM(rdpd2.pay_count) / SUM(rdpd2.inspect_count_p), 3) AS trans
+				, FORMAT(SUM(rdpd2.pay_sum) / SUM(rdpd2.pay_count), 3) AS singlePrice
+				, REPLACE(FORMAT(SUM(rdpd2.pay_sum) / COUNT(*), 3), ',', '') AS output
+				, COUNT(*) AS check_day_count
+			FROM report_device_pay_day_2 rdpd2
+				LEFT JOIN company co ON co.company_id = rdpd2.company_id
+				JOIN xtbm
+				ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+			WHERE 1 = 1
+			  <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+			<if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			GROUP BY rdpd2.company_id, rdpd2.ne_id, rdpd2.sn_num, rdpd2.scene1_id, rdpd2.device_name ) t 
+			WHERE t.ne_id in (SELECT ne_id FROM user_ne WHERE user_id = #{user_id}) 
+		 <if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	
+	<!-- 无营收设备场景汇总 -->
+	<select id="findNoSummaryDeviceForScene" parameterType="map" resultType="map">
+		select p.deviceId,p.company_id,p.company_name,p.device_name,p.device_type_id,p.firstfree_count,p.hierarchy,p.inspect_count,valid_inspect_count,p.ne_no,p.password_count,p.pay_sum,p.province_company_id,p.province_company_name,p.scene1_id,p.scene_name,p.yearcard_count from (
+		SELECT
+			ifnull(
+				t.company_name,
+				ne.company_name
+			) AS company_name,
+			t.hierarchy,
+			t.company_id,
+			ne.ne_id as deviceId,
+			ne.ne_no,
+			t.province_company_id,
+			ifnull(
+				cm.company_name,
+				cy.company_name
+			) AS province_company_name,
+			ifnull(t.scene1_id,ne.scene1_id) AS scene1_id,
+			ifnull(
+				t.device_name,
+				ne.device_name
+			) AS device_name,
+			ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+			ifnull(t.inspect_count, 0) AS inspect_count,
+			ifnull(t.valid_inspect_count, 0) AS valid_inspect_count,
+			ifnull(t.firstfree_count, 0) AS firstfree_count,
+			ifnull(t.password_count, 0) AS password_count,
+			ifnull(t.yearcard_count, 0) AS yearcard_count,
+			ifnull(t.pay_sum, 0) AS pay_sum,
+			ne.device_type_id
+		FROM
+			v_car ne
+		LEFT JOIN company co ON co.company_id = ne.company_id
+		JOIN xtbm ON xtbm.id = ne.scene1_id AND xtbm.group_id = 'SCENE1'LEFT JOIN (
+			SELECT
+				co.company_name,
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				cm.company_id AS province_company_id,
+				rdpd2.hierarchy,
+				rdpd2.sn_num,
+				rdpd2.device_name,
+				xtbm.`name` AS scene_name,
+				xtbm.`id` AS scene1_id,
+				SUM(rdpd2.inspect_count) AS inspect_count,
+				SUM(rdpd2.inspect_count_p) AS valid_inspect_count,
+				SUM(rdpd2.inspect_count2) AS firstfree_count,
+				SUM(rdpd2.inspect_count3) AS password_count,
+				SUM(rdpd2.inspect_count4) AS yearcard_count,
+				SUM(rdpd2.pay_sum) AS pay_sum
+				
+			FROM
+				report_device_pay_day_2 rdpd2
+			LEFT JOIN company co ON co.company_id = rdpd2.company_id
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd2.hierarchy, 6, 6)
+			JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+			AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="endPrice!= null and endPrice!=''">
+								AND rdpd2.pay_sum <![CDATA[ <= ]]> #{endPrice}
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				rdpd2.sn_num,
+				rdpd2.scene1_id,
+				rdpd2.device_name
+		) t ON ne.ne_id = t.ne_id
+		LEFT JOIN company cm ON cm.company_id = t.province_company_id
+		LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+						AND ifnull(t.pay_sum,0) = 0
+				
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				   	<if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+			) p where p.pay_sum=0 
+			<if test="device_type_id != null and device_type_id != ''">AND p.device_type_id = #{device_type_id}</if>
+			 ORDER BY inspect_count desc
+		 <if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 无营收设备场景汇总的底部汇总 -->
+	<select id="findNoSumDeviceForScene" parameterType="map" resultType="map">
+	select count(*) as countSum,ifnull(sum(inspect_count),0) as priceSum from (
+		select p.company_id,p.company_name,p.device_name,p.device_type_id,p.firstfree_count,p.hierarchy,p.inspect_count,valid_inspect_count,p.ne_id,p.ne_no,p.password_count,p.pay_sum,p.province_company_id,p.province_company_name,p.scene1_id,p.scene_name,p.yearcard_count from (
+SELECT
+			ifnull(
+				t.company_name,
+				ne.company_name
+			) AS company_name,
+			t.hierarchy,
+			t.company_id,
+			ne.ne_id,
+			ne.ne_no,
+			t.province_company_id,
+			ifnull(
+				cm.company_name,
+				cy.company_name
+			) AS province_company_name,
+			t.scene1_id,
+			ifnull(
+				t.device_name,
+				ne.device_name
+			) AS device_name,
+			ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+			ifnull(t.inspect_count, 0) AS inspect_count,
+			ifnull(t.valid_inspect_count, 0) AS valid_inspect_count,
+			ifnull(t.firstfree_count, 0) AS firstfree_count,
+			ifnull(t.password_count, 0) AS password_count,
+			ifnull(t.yearcard_count, 0) AS yearcard_count,
+			ifnull(t.pay_sum, 0) AS pay_sum,
+			ne.device_type_id
+		FROM
+			v_car ne
+		LEFT JOIN company co ON co.company_id = ne.company_id
+		JOIN xtbm ON xtbm.id = ne.scene1_id AND xtbm.group_id = 'SCENE1'LEFT JOIN (
+			SELECT
+				co.company_name,
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				cm.company_id AS province_company_id,
+				rdpd2.hierarchy,
+				rdpd2.sn_num,
+				rdpd2.device_name,
+				xtbm.`name` AS scene_name,
+				xtbm.`id` AS scene1_id,
+				SUM(rdpd2.inspect_count) AS inspect_count,
+				SUM(rdpd2.inspect_count_p) AS valid_inspect_count,
+				SUM(rdpd2.inspect_count2) AS firstfree_count,
+				SUM(rdpd2.inspect_count3) AS password_count,
+				SUM(rdpd2.inspect_count4) AS yearcard_count,
+				SUM(rdpd2.pay_sum) AS pay_sum
+				
+			FROM
+				report_device_pay_day_2 rdpd2
+			LEFT JOIN company co ON co.company_id = rdpd2.company_id
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd2.hierarchy, 6, 6)
+			JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+			AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="endPrice!= null and endPrice!=''">
+								AND rdpd2.pay_sum <![CDATA[ <= ]]> #{endPrice}
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				rdpd2.sn_num,
+				rdpd2.scene1_id,
+				rdpd2.device_name
+		) t ON ne.ne_id = t.ne_id
+		LEFT JOIN company cm ON cm.company_id = t.province_company_id
+		LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+						AND ifnull(t.pay_sum,0) = 0
+				
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				   		 <if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+			) p where p.pay_sum=0 
+			<if test="device_type_id != null and device_type_id != ''">AND p.device_type_id = #{device_type_id}</if>
+			 ORDER BY inspect_count desc ) t
+	</select>
+	<!-- 设备场景汇总  分页统计 -->
+	<select id="findSummaryDeviceForSceneCount" parameterType="map" resultType="int">
+	SELECT count(*) FROM(
+			SELECT
+			t.company_name,
+			t.hierarchy,
+			t.company_id,
+			t.ne_id AS deviceId,
+			t.ne_no AS sn_num,
+			t.device_name,
+			t.scene_name AS NAME,
+			t.scene1_id,
+			t.province_company_name,
+			t.inspect_count AS reportNum,
+			t.pay_count AS wxPay,
+			t.pay_sum AS totalFee,
+			t.trans AS trans,
+			t.singlePrice AS singlePrice,
+			t.output AS output,
+			t.check_day_count AS check_day_count,
+			t.device_type_id
+		FROM
+			(
+				SELECT
+					co.company_name,
+					ne.hierarchy,
+					ne.company_id,
+					ne.ne_id,
+					ne.ne_no,
+					cy.company_id AS province_company_id,
+					cy.company_name AS province_company_name,
+					t.scene1_id,
+					ifnull(
+						t.device_name,
+						ne.device_name
+					) AS device_name,
+					ne.device_type_id,
+					ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+					ifnull(t.inspect_count, 0) AS inspect_count,
+					ifnull(t.pay_count, 0) AS pay_count,
+					ifnull(t.pay_sum, 0) AS pay_sum,
+					ifnull(t.trans, 0) AS trans,
+					ifnull(t.singlePrice, 0) AS singlePrice,
+					ifnull(t.output, 0) AS output,
+					ifnull(t.check_day_count, 0) AS check_day_count
+				FROM
+					ne ne
+				LEFT JOIN company co ON co.company_id = ne.company_id
+	JOIN xtbm ON xtbm.id = ne.scene1_id
+				AND xtbm.group_id = 'SCENE1'
+				LEFT JOIN (
+					SELECT
+					
+						rdpd2.company_id,
+						rdpd2.ne_id,
+					
+						rdpd2.hierarchy,
+						rdpd2.sn_num,
+						rdpd2.device_name,
+						xtbm.`name` AS scene_name,
+						xtbm.`id` AS scene1_id,
+						SUM(rdpd2.inspect_count) AS inspect_count,
+						SUM(rdpd2.wxpay_count) AS pay_count,
+						SUM(rdpd2.pay_sum) AS pay_sum,
+						FORMAT(
+							sum(rdpd2.wxpay_count) / sum(rdpd2.inspect_count),
+							3
+						) AS trans,
+						FORMAT(
+							sum(rdpd2.pay_sum) / sum(rdpd2.wxpay_count),
+							3
+						) AS singlePrice,
+						REPLACE (
+							FORMAT(
+								sum(rdpd2.pay_sum) / count(*),
+								3
+							),
+							',',
+							''
+						) AS output,
+						count(*) AS check_day_count
+					FROM
+						report_device_pay_day_2 rdpd2
+					LEFT JOIN company co ON co.company_id = rdpd2.company_id
+					
+					JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+									GROUP BY
+						rdpd2.company_id,
+						rdpd2.ne_id,
+						rdpd2.sn_num,
+						rdpd2.scene1_id,
+						rdpd2.device_name
+				) t ON ne.ne_id = t.ne_id
+
+				LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue == 1">
+						AND ifnull(t.pay_sum,0) = 0
+					</if>
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue != 1">
+						AND ifnull(t.pay_sum,0) > 0
+					</if>
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				   		 <if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+					ORDER BY
+					pay_sum DESC
+			) t   
+			 <where> 
+			1=1
+		<if test="endPrice!= null and endPrice!=''">
+		AND t.pay_sum <![CDATA[ <= ]]> #{endPrice}
+     	</if>
+		<if test="device_type_id != null and device_type_id !=''">
+		AND t.device_type_id = #{device_type_id}
+     	</if>
+     	</where>
+     	) l
+	</select>
+	<!-- 无营收  分页 -->
+	<select id="findNoSummaryDeviceForSceneCount" parameterType="map" resultType="int">
+		SELECT
+			COUNT(1)
+		FROM
+			(
+				select p.company_id,p.company_name,p.device_name,p.device_type_id,p.firstfree_count,p.hierarchy,p.inspect_count,p.ne_id,p.ne_no,p.password_count,p.pay_sum,p.province_company_id,p.province_company_name,p.scene1_id,p.scene_name,p.yearcard_count from (
+SELECT
+			ifnull(
+				t.company_name,
+				ne.device_name
+			) AS company_name,
+			t.hierarchy,
+			t.company_id,
+			ne.ne_id,
+			ne.ne_no,
+			t.province_company_id,
+			ifnull(
+				cm.company_name,
+				cy.company_name
+			) AS province_company_name,
+			t.scene1_id,
+			ifnull(
+				t.device_name,
+				ne.device_name
+			) AS device_name,
+			ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+			ifnull(t.inspect_count, 0) AS inspect_count,
+			ifnull(t.firstfree_count, 0) AS firstfree_count,
+			ifnull(t.password_count, 0) AS password_count,
+			ifnull(t.yearcard_count, 0) AS yearcard_count,
+			ifnull(t.pay_sum, 0) AS pay_sum,
+			ne.device_type_id
+		FROM
+			v_car ne
+		LEFT JOIN company co ON co.company_id = ne.company_id
+		JOIN xtbm ON xtbm.id = ne.scene1_id AND xtbm.group_id = 'SCENE1'LEFT JOIN (
+			SELECT
+				co.company_name,
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				cm.company_id AS province_company_id,
+				rdpd2.hierarchy,
+				rdpd2.sn_num,
+				rdpd2.device_name,
+				xtbm.`name` AS scene_name,
+				xtbm.`id` AS scene1_id,
+				SUM(rdpd2.inspect_count) AS inspect_count,
+				SUM(rdpd2.inspect_count2) AS firstfree_count,
+				SUM(rdpd2.inspect_count3) AS password_count,
+				SUM(rdpd2.inspect_count4) AS yearcard_count,
+				SUM(rdpd2.pay_sum) AS pay_sum
+				
+			FROM
+				report_device_pay_day_2 rdpd2
+			LEFT JOIN company co ON co.company_id = rdpd2.company_id
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(rdpd2.hierarchy, 6, 6)
+			JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+			AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="endPrice!= null and endPrice!=''">
+								AND rdpd2.pay_sum <![CDATA[ <= ]]> #{endPrice}
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY
+				rdpd2.company_id,
+				rdpd2.ne_id,
+				rdpd2.sn_num,
+				rdpd2.scene1_id,
+				rdpd2.device_name
+		) t ON ne.ne_id = t.ne_id
+		LEFT JOIN company cm ON cm.company_id = t.province_company_id
+		LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+						AND ifnull(t.pay_sum,0) = 0
+				
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				   		 <if test="endDate != null and endDate != ''">and ne.create_time <![CDATA[ <  ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				</where>
+			) p where p.pay_sum=0 
+			<if test="device_type_id != null and device_type_id != ''">AND p.device_type_id = #{device_type_id}</if>
+			 ORDER BY inspect_count desc
+		) t
+	</select>
+	<!-- 设备场景汇总  底部汇总 作废-->
+	<!-- <select id="findSumDeviceForScene" parameterType="map" resultType="map">
+			select sum(wxPay) as countSum,sum(totalFee) as priceSum
+			from
+			(SELECT
+			t.company_name,
+			t.hierarchy,
+			t.company_id , 
+			t.ne_id as deviceId,
+			t.ne_no AS sn_num,
+			t.device_name ,
+			t.scene_name as name,
+			t.scene1_id,
+			t.inspect_count as reportNum,
+			t.pay_count as wxPay,
+			t.pay_sum as totalFee,
+			t.trans as trans,
+			t.singlePrice as singlePrice,
+			t.output as output
+			
+		FROM
+			(
+				SELECT
+					co.company_name,
+					co.hierarchy,
+					ne.company_id,
+					ne.ne_id,
+					ne.ne_no,
+					ne.scene1_id,
+					ifnull(t.device_name, ne.device_name) AS device_name,
+					ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+					ifnull(t.inspect_count, 0) AS inspect_count,
+					ifnull(t.pay_count, 0) AS pay_count,
+					ifnull(t.pay_sum, 0) AS pay_sum,
+					ifnull(t.trans, 0) AS trans,
+					ifnull(t.singlePrice, 0) AS singlePrice,
+					ifnull(t.output, 0) AS output
+				FROM
+					ne ne
+				LEFT JOIN company co ON co.company_id = ne.company_id
+				JOIN xtbm ON xtbm.id = ne.scene1_id AND xtbm.group_id = 'SCENE1'
+				LEFT JOIN (
+						SELECT
+							co.company_name,  
+							rdpd2.company_id,
+							rdpd2.ne_id,
+							rdpd2.hierarchy,
+							rdpd2.sn_num,
+							rdpd2.device_name,
+							xtbm.`name` AS scene_name,
+							SUM(rdpd2.inspect_count) AS inspect_count,
+							SUM(rdpd2.wxpay_count) AS pay_count,
+							SUM(rdpd2.pay_sum) AS pay_sum,
+							FORMAT(sum(rdpd2.wxpay_count)/ sum(rdpd2.inspect_count),3) as trans,
+							FORMAT(sum(rdpd2.pay_sum)/ sum(rdpd2.wxpay_count),3) as singlePrice,
+							REPLACE(FORMAT(sum(rdpd2.pay_sum)/ count(*),3),',','') as output
+						FROM
+							report_device_pay_day_2 rdpd2
+						LEFT JOIN company co ON co.company_id = rdpd2.company_id
+						JOIN xtbm ON xtbm.id = rdpd2.scene1_id AND xtbm.group_id = 'SCENE1' 
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY rdpd2.company_id,rdpd2.ne_id, rdpd2.sn_num,rdpd2.scene1_id,rdpd2.device_name
+				) t on ne.ne_id=t.ne_id 
+		
+				<where>
+					条件：是否有营收 1：无营收   非1 ：有营收
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue == 1">
+						AND ifnull(t.pay_sum,0) = 0
+					</if>
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue != 1">
+						AND ifnull(t.pay_sum,0) > 0
+					</if>
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				</where>
+				order by ne.hierarchy 
+		
+		) t  ) su
+	</select> -->
+	<!-- 运营汇总-->
+	<select id="findSummayCompany" parameterType="map" resultType="map">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">		
+		SELECT
+			r.company_id,
+			co.company_name,
+			co.company_code,
+			r.hierarchy,
+			k.device_cnt AS device_cnt,
+			k.operation_device_cnt,
+			SUM(r.inspect_count) AS inspect_count,
+			SUM(r.inspect_count_p) AS valid_inspect_count,
+			SUM(r.inspect_count2) AS pay_count2,
+			SUM(r.inspect_count3) AS pay_count3,
+			SUM(r.inspect_count4) AS pay_count4,
+			SUM(r.pay_count) AS wxpay_count,
+			SUM(r.pay_sum) AS pay_sum ,
+			FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+			FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+			REPLACE(FORMAT(sum(r.pay_sum) / SUM(r.device_cnt), 3),',','') AS output,
+			SUM(r.device_cnt) AS check_day_count
+		FROM
+			report_company_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day 
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+	        	<when test="endDate != null and endDate != ''">
+	        		#{endDate}
+	        	</when>	
+	        	<otherwise>	
+					NOW()
+				 </otherwise>
+    			</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+			) k ON k.company_id = r.company_id  
+		  </when>
+	   <otherwise>
+		SELECT
+			r.company_id,
+			co.company_name,
+			co.company_code,
+			r.hierarchy,
+			co.ne_count AS device_cnt,
+			'' as operation_device_cnt,
+			SUM(r.inspect_count) AS inspect_count,
+			SUM(r.inspect_count_p) AS valid_inspect_count,
+			SUM(r.inspect_count2) AS pay_count2,
+			SUM(r.inspect_count3) AS pay_count3,
+			SUM(r.inspect_count4) AS pay_count4,
+			SUM(r.pay_count) AS wxpay_count,
+			SUM(r.pay_sum) AS pay_sum ,
+			FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+			FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+			REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+			count(r.ne_id) AS check_day_count
+		FROM
+			report_device_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id 
+			
+	        
+	        
+	         </otherwise>
+    	</choose>	  
+		<where>
+			
+		     1=1
+			<if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''"> and (co.company_id = #{company_id} or co.p_company_id = #{company_id})</if>
+		</where>
+		GROUP BY r.company_id 
+		order by pay_sum DESC,SUM(r.inspect_count) desc
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 业务经理汇总-->
+	<select id="findSalesmanSummay" parameterType="map" resultType="map">
+		select c.company_name,sc.userid,sc.company_id,sc.hierarchy,sc.username,u.realName,sc.salesman_code,
+		count(sc.customer_id) customer_count,
+		(select count(ib.inspect_base_id ) from inspect_base ib where ib.salesman_id=sc.userid and ib.hierarchy like CONCAT(sc.hierarchy,'%')
+			<if test="startDate != null and startDate != ''">and ib.inspect_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and ib.inspect_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		) inspect_count
+		from salesman_customer sc
+		left join plat_user u on u.userid=sc.userid
+		join company c on c.company_id=sc.company_id
+		where sc.hierarchy REGEXP '${hierarchy}' 
+		<if test="select_hierarchy != null and select_hierarchy != ''"> AND sc.hierarchy LIKE '${select_hierarchy}%' </if>
+		<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+		<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+		<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+		group by sc.company_id,sc.userid,sc.username,sc.salesman_code
+		ORDER BY inspect_count desc
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 经理日分析-->
+	<select id="findSalesmanSummayDay" parameterType="map" resultType="map">
+		select c.company_name,sc.userid,sc.company_id,sc.hierarchy,sc.username,u.realName,sc.salesman_code,DATE_FORMAT(sc.create_date, '%Y-%m-%d') AS createday,
+		count(sc.customer_id) customer_count,
+		(
+			select count(ib.inspect_base_id ) from inspect_base ib where ib.salesman_id=sc.userid and ib.hierarchy like CONCAT(sc.hierarchy,'%')
+			and DATE_FORMAT(ib.inspect_date, '%Y-%m-%d') = DATE_FORMAT(sc.create_date, '%Y-%m-%d')
+		) inspect_count
+		from salesman_customer sc
+		left join plat_user u on u.userid=sc.userid
+		join company c on c.company_id=sc.company_id
+		where sc.hierarchy REGEXP '${hierarchy}' 
+		<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+		<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+		<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+		<if test="user_id != null and user_id != ''"> and sc.userId = #{user_id} </if>
+		<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		group by sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date, '%Y-%m-%d')
+		order by DATE_FORMAT(sc.create_date, '%Y-%m-%d') desc,sc.company_id,sc.userId
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 业务经理汇总 底部汇总-->
+	<select id="findSalesmanSummaySum" parameterType="map" resultType="map">
+		SELECT
+			ifnull(SUM(s.customer_count),0) as customer_count,
+			ifnull(SUM(s.inspect_count),0) as inspect_count
+		FROM(
+				select c.company_name,sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,
+				count(sc.customer_id) customer_count,
+				(select count(ib.inspect_base_id ) from inspect_base ib where ib.salesman_id=sc.userid and ib.hierarchy like CONCAT(sc.hierarchy,'%')
+					<if test="startDate != null and startDate != ''">and ib.inspect_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and ib.inspect_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				) inspect_count
+				from salesman_customer sc
+				join company c on c.company_id=sc.company_id
+				where sc.hierarchy REGEXP '${hierarchy}' 
+				<if test="select_hierarchy != null and select_hierarchy != ''"> AND sc.hierarchy LIKE '${select_hierarchy}%' </if>
+				<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+				<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+				<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+				group by sc.company_id,sc.userid,sc.username,sc.salesman_code
+		)s
+	</select>
+	<!-- 经理日分析 底部汇总-->
+	<select id="findSalesmanSummaySumDay" parameterType="map" resultType="map">
+		SELECT
+			ifnull(SUM(a.customer_count),0) as customer_count,
+			ifnull(SUM(a.inspect_count),0) as inspect_count
+		FROM (
+			select
+			sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date,
+			'%Y-%m-%d') AS createday,
+			count(sc.customer_id) customer_count,
+			(
+			select count(ib.inspect_base_id ) from inspect_base ib where
+			ib.salesman_id=sc.userid and ib.hierarchy like CONCAT(sc.hierarchy,'%')
+			and DATE_FORMAT(ib.inspect_date, '%Y-%m-%d') =
+			DATE_FORMAT(sc.create_date, '%Y-%m-%d')
+			) inspect_count
+			from salesman_customer sc
+			join company c on c.company_id=sc.company_id
+			where sc.hierarchy REGEXP '${hierarchy}' 
+			<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+			<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+			<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+			<if test="user_id != null and user_id != ''"> and sc.userId = #{user_id} </if>
+			<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')
+			</if>
+			<if test="endDate != null and endDate != ''">and
+				sc.create_date <![CDATA[ < ]]>
+				DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')
+			</if>
+			group by
+			sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date,
+			'%Y-%m-%d')
+		) a 
+	</select>
+	<!-- 经理 count-->
+	<select id="findSalesmanSummayCount" parameterType="map" resultType="int">
+		SELECT
+			count(1)
+		FROM (select
+			c.company_name,sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date,
+			'%Y-%m-%d') AS createday,
+			count(sc.customer_id) customer_count,
+			(
+			select count(ib.inspect_base_id ) from inspect_base ib where
+			ib.salesman_id=sc.userid and ib.hierarchy like CONCAT(sc.hierarchy,'%')
+			and DATE_FORMAT(ib.inspect_date, '%Y-%m-%d') =
+			DATE_FORMAT(sc.create_date, '%Y-%m-%d')
+			) inspect_count
+			from salesman_customer sc
+			join company c on c.company_id=sc.company_id
+			where sc.hierarchy REGEXP '${hierarchy}'
+			<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+			<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+			<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+			<if test="user_id != null and user_id != ''"> and sc.userId = #{user_id} </if>
+			<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')
+			</if>
+			<if test="endDate != null and endDate != ''">and
+				sc.create_date <![CDATA[ < ]]>
+				DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')
+			</if>
+			group by
+			sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date,
+			'%Y-%m-%d')
+			) t
+	</select>
+	<!-- 经理日分析 count-->
+	<select id="findSalesmanSummayDayCount" parameterType="map" resultType="int">
+		select count(1) from (
+			select
+			count(1)
+			from salesman_customer sc
+			where sc.hierarchy REGEXP '${hierarchy}' 
+			<if test="salesman_code != null and salesman_code != ''"> and sc.salesman_code = #{salesman_code} </if>
+			<if test="select_hierarchy != null and select_hierarchy != ''"> and sc.hierarchy like '${select_hierarchy}%' </if>
+			<if test="company_id != null and company_id != ''"> and sc.company_id = #{company_id} </if>
+			<if test="user_id != null and user_id != ''"> and sc.userId = #{user_id} </if>
+			<if test="startDate != null and startDate != ''">and sc.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')
+			</if>
+			<if test="endDate != null and endDate != ''">and
+				sc.create_date <![CDATA[ < ]]>
+				DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')
+			</if>
+			group by
+			sc.userid,sc.company_id,sc.hierarchy,sc.username,sc.salesman_code,DATE_FORMAT(sc.create_date,
+			'%Y-%m-%d')
+		)a
+	</select>
+	
+		<!-- 机构汇总- 底部汇总-->
+	<select id="findSummayOrganCut" parameterType="map" resultType="map">
+	        	<choose>
+	        <when test="levelSum !=null and levelSum != ''">		
+		SELECT
+			
+			SUM(r.inspect_count) AS inspect_count,
+			
+			SUM(r.inspect_count3) AS pay_count3
+			
+		FROM
+			report_company_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day 
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+	        	<when test="endDate != null and endDate != ''">
+	        		#{endDate}
+	        	</when>	
+	        	<otherwise>	
+					NOW()
+				 </otherwise>
+    			</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+			) k ON k.company_id = r.company_id  
+		  </when>
+	   <otherwise>
+		SELECT
+			
+			SUM(r.inspect_count) AS inspect_count,
+			SUM(r.inspect_count3) AS pay_count3
+		FROM
+			report_device_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id 
+	         </otherwise>
+    	</choose>	  
+		<where>
+		     1=1
+			<if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''"> and (co.company_id = #{company_id})</if>
+		</where>
+		GROUP BY r.company_id 
+	</select>
+	
+	
+	
+	<!-- 组织汇总	分页统计  -->
+	<select id="findSummayCompanyCount" parameterType="map" resultType="int">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+				select 
+				count(*) 
+			from (
+				SELECT
+						count(*)
+					FROM
+						report_company_pay_day_2 r
+					LEFT JOIN company co ON co.company_id = r.company_id
+	        </when>
+	        <otherwise>
+			select 
+			count(*) 
+		from (
+			SELECT
+					count(*)
+				FROM
+					report_device_pay_day_2 r
+				LEFT JOIN company co ON co.company_id = r.company_id
+
+	         </otherwise>
+    	</choose>
+			<where>
+				 1=1
+			   <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+				<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND r.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="company_id != null and company_id != ''"> and (co.company_id = #{company_id} or  co.p_company_id = #{company_id})</if>
+			</where>
+			GROUP BY r.company_id
+	) t
+	</select>
+	
+	<!-- 组织汇总 底部汇总-->
+	<select id="findSumCompany" parameterType="map" resultType="map">
+		SELECT
+			'' AS company_id,
+			'合计' as company_name, 
+			'' AS hierarchy,	
+			sum(r.device_cnt) as robotNum,
+			sum(r.inspect_count) AS reportNum,
+			sum(r.wxpay_count) AS wxPay,
+			sum(r.pay_sum) AS totalFee,
+			FORMAT(sum(r.wxpay_count)/ sum(r.inspect_count),3) as trans,
+			FORMAT(sum(r.pay_sum)/ sum(r.wxpay_count),3) as singlePrice,
+			REPLACE(FORMAT(sum(r.pay_sum)/ sum(r.check_day_count),3),',','') as output
+			 from (SELECT
+							r.company_id,
+							co.company_name,
+							r.hierarchy,
+							MAX(r.device_cnt) AS device_cnt,
+							SUM(r.inspect_count) AS inspect_count,
+							SUM(r.wxpay_count) AS wxpay_count,
+							SUM(r.pay_sum) AS pay_sum ,
+							FORMAT(sum(r.wxpay_count) / sum(r.inspect_count),3) AS trans,
+							FORMAT(sum(r.pay_sum) / sum(r.wxpay_count),3) AS singlePrice,
+							REPLACE(FORMAT(sum(r.pay_sum) / sum(r.device_cnt), 3),',','') AS output,
+							sum(r.device_cnt) AS check_day_count
+						FROM
+							report_company_pay_day_2 r
+						LEFT JOIN company co ON co.company_id = r.company_id
+						<where>
+							<if test="company_id != null and company_id != ''">AND co.p_company_id  = #{company_id}	</if>
+			                <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							<if test="hierarchy!= null and hierarchy!=''">
+								AND r.hierarchy REGEXP '${hierarchy}' 
+							</if>
+							<if test="select_hierarchy != null and select_hierarchy != ''">
+								AND r.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY r.company_id) r;
+	</select>
+	
+	<!-- 收入明细-->
+	<select id="findOrderPayDetail" parameterType="map" resultType="map">
+		SELECT
+			po.sn_num AS sn_num,
+			po.device_id AS device_id,
+			po.device_name AS `alias`,
+			po.order_num,
+			po.pay_num,
+			po.pay_price,
+			po.pay_type,
+			cm.company_name AS province_company_name,
+			cm.company_code AS province_company_code,
+			po.mobile,
+			po.dept_id,
+			co.hierarchy,
+			po.pay_time,
+			co.company_name,
+			spc.pay_channel_name,
+			po.pay_channel_id,
+			ifnull(po.is_refund,0) is_refund,
+			spc.pay_channel_aliasname,
+			cv.discount_name
+		FROM
+			pay_order po 
+			LEFT JOIN saas_pay_channel spc ON spc.pay_channel_id = po.pay_channel_id 
+			LEFT JOIN company cm ON cm.company_id = SUBSTRING(po.hierarchy,6,6) 
+			LEFT JOIN company co ON co.company_id = po.dept_id
+			LEFT JOIN customer_voucher cv on cv.voucher_id=po.voucher_id
+			<where>
+				po.pay_status=2
+			       <if test="company_id != null and company_id != ''">AND  po.dept_id = #{company_id} </if>
+					<if test="snNum != null and snNum != ''">
+					    	AND (po.sn_num like '%${snNum}%' or po.device_name like '%${snNum}%')
+				    </if>
+					<if test="payNum != null and payNum != ''">AND po.pay_num like '%${payNum}%'</if>
+					<if test="mobile != null and mobile != ''">AND po.mobile like '%${mobile}%'</if>
+					<if test="payType != null and payType != ''">AND po.pay_type = #{payType}</if>
+					<if test="deviceId != null and deviceId != ''">AND po.device_id = #{deviceId}</if>
+					<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+					<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+								AND po.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND po.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+					<if test="pay_channel_id != null and pay_channel_id != ''">
+						AND po.pay_channel_id = #{pay_channel_id}
+					</if>
+			</where>
+			ORDER BY po.order_id DESC
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 收入明细  分页数量-->
+	<select id="findOrderPayDetailCount" parameterType="map" resultType="int">
+		SELECT
+			count(1)
+		FROM
+			pay_order po 
+			<where>
+			po.pay_status=2
+						<if test="company_id != null and company_id != ''">AND po.dept_id = #{company_id}</if>
+					    <if test="snNum != null and snNum != ''">
+					    	AND (po.sn_num like '%${snNum}%' or po.device_name like '%${snNum}%')
+				        </if>
+						<if test="payNum != null and payNum != ''">AND po.pay_num like '%${payNum}%'	</if>
+						<if test="mobile != null and mobile != ''">AND po.mobile like '%${mobile}%'	</if>
+						<if test="payType != null and payType != ''">AND po.pay_type = #{payType}	</if>
+						<if test="deviceId != null and deviceId != ''">AND po.device_id = #{deviceId}</if>
+						<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+						<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+						<if test="hierarchy!= null and hierarchy!=''">
+								AND po.hierarchy REGEXP '${hierarchy}' 
+						</if>
+						<if test="select_hierarchy != null and select_hierarchy != ''">
+							AND po.hierarchy LIKE '${select_hierarchy}%'
+						</if>
+						<if test="pay_channel_id != null and pay_channel_id != ''">
+							AND po.pay_channel_id = #{pay_channel_id}
+						</if>
+			</where>
+	</select>
+	<!-- 资源方设备汇总 -->
+	<select id="findResourceIncome" parameterType="map" resultType="map">
+		select c.hierarchy,c.company_name,po.sn_num as ne_no,po.device_name,po.pay_type,sum(po.pay_price) as income,count(po.order_id) pay_count 
+		from pay_order po,company c,user_ne un ,plat_user u,
+			company uc
+		where po.pay_status=2 and po.device_id =un.ne_id and un.user_id=#{user_id} and po.dept_id=c.company_id
+		<if test="company_name!=null and company_name!=''">
+		and	c.company_name like '%${company_name}%'
+		</if>
+		<if test="ne_no!=null and ne_no!=''">
+		and	(po.sn_num like '%${ne_no}%' or po.device_name like '%${ne_no}%')
+		</if>
+		<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		AND u.orgId=uc.company_id
+		AND un.user_id=u.userId
+		and po.order_time >=un.create_time
+			<if test="pay_type!=null and pay_type!=''">
+			and po.pay_type=#{pay_type}
+			</if>
+			group by po.device_id,po.pay_type
+			ORDER BY  c.hierarchy
+		<if test="pageSize != null">LIMIT ${start},${pageSize}</if>
+	</select>
+	<select id="findResourceIncomeCmp" parameterType="map" resultType="int">
+		select count(1) from (
+			select c.company_name,po.sn_num as ne_no,po.device_name,po.pay_type,sum(po.pay_price) as income,count(po.order_id) pay_count
+		from pay_order po,company c,user_ne un ,plat_user u,
+			company uc
+		where po.pay_status=2 and po.device_id =un.ne_id and un.user_id=#{user_id} and po.dept_id=c.company_id
+		<if test="company_name!=null and company_name!=''">
+		and	c.company_name like '%${company_name}%'
+		</if>
+		<if test="ne_no!=null and ne_no!=''">
+		and	(po.sn_num like '%${ne_no}%' or po.device_name like '%${ne_no}%')
+		</if>
+		<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		AND u.orgId=uc.company_id
+		AND un.user_id=u.userId
+		and po.order_time >=un.create_time
+		<if test="pay_type!=null and pay_type!=''">
+			and po.pay_type=#{pay_type}
+		</if>
+		group by po.device_id,po.pay_type
+		) as res 
+		
+	</select>
+		
+	<select id="findResourceCount" parameterType="map" resultType="map">
+		select sum(income) as priceSum,sum(pay_count) as countSum from
+		(select c.company_name,po.sn_num as ne_no,po.device_name,po.pay_type,sum(po.pay_price) as income,count(po.order_id) pay_count 
+		from pay_order po,company c,user_ne un ,plat_user u,
+			company uc
+		where po.pay_status=2 and po.device_id =un.ne_id and un.user_id=#{user_id} and po.dept_id=c.company_id
+		<if test="company_name!=null and company_name!=''">
+		and	c.company_name like '%${company_name}%'
+		</if>
+		<if test="ne_no!=null and ne_no!=''">
+		and	(po.sn_num like '%${ne_no}%' or po.device_name like '%${ne_no}%')
+		</if>
+		<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		AND u.orgId=uc.company_id
+		AND un.user_id=u.userId
+		and po.order_time >=un.create_time
+			<if test="pay_type!=null and pay_type!=''">
+			and po.pay_type=#{pay_type}
+			</if>
+			group by po.device_id,po.pay_type) as t
+	</select>
+	
+	
+	<!-- 运营排名 -->
+	<select id="findCompanyRanking" parameterType="map" resultType="map">
+		SELECT 
+			t.*
+		FROM 
+		(
+		SELECT
+					r.company_id,
+					co.company_name,
+					cm.company_name AS province_company_name,
+					cm.company_code AS province_company_code,
+					r.hierarchy,
+					k.device_cnt AS device_cnt,
+					SUM(r.inspect_count) AS inspect_count,
+					SUM(r.inspect_count_p) AS valid_inspect_count,
+					SUM(r.pay_count) AS wxpay_count,
+					SUM(r.pay_sum) AS pay_sum ,
+					FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+					FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+					REPLACE(FORMAT(sum(r.pay_sum) / sum(r.device_cnt), 3),',','') AS output,
+					sum(r.device_cnt) AS check_day_count,
+					'0' AS workTime,
+					'0' AS onlineTime,
+					'0' AS aveOnlineTime
+				FROM
+					report_company_pay_day_2 r
+					LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6)
+				LEFT JOIN company co ON co.company_id = r.company_id
+				LEFT JOIN (
+					select company_id,sum(total_count) AS device_cnt from report_company_device_cnt_day 
+					where create_day=DATE_FORMAT(DATE_SUB(
+					<choose>
+		        	<when test="endDate != null and endDate != ''">
+		        		#{endDate}
+		        	</when>	
+		        	<otherwise>	
+						NOW()
+					 </otherwise>
+	    			</choose>
+					,INTERVAL 0 DAY),'%Y-%m-%d')
+					group by company_id
+				) k ON k.company_id = r.company_id 
+ 
+				<where>
+				    1=1
+					<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+								AND r.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND r.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+					<if test="company_id != null and company_id != ''">AND (co.company_id = #{company_id} or co.p_company_id = #{company_id})</if>
+				</where>
+				GROUP BY r.company_id
+		) t 
+		 <if test="sort != null and sort != ''">
+				 ORDER BY ${sort}  ${dir}
+		</if>
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	
+	
+	<select id="findCompanyRankingCount" parameterType="map" resultType="int">
+		SELECT 
+			COUNT(1)
+		FROM 
+		(
+		SELECT
+					r.company_id,
+					co.company_name,
+					r.hierarchy,
+					MAX(r.device_cnt) AS device_cnt,
+					SUM(r.inspect_count) AS inspect_count,
+					SUM(r.inspect_count_p) AS valid_inspect_count,
+					SUM(r.pay_count) AS wxpay_count,
+					SUM(r.pay_sum) AS pay_sum ,
+					FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+					FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+					REPLACE(FORMAT(sum(r.pay_sum) / sum(r.device_cnt), 3),',','') AS output,
+					sum(r.device_cnt) AS check_day_count
+				FROM
+					report_company_pay_day_2 r
+				LEFT JOIN company co ON co.company_id = r.company_id
+				<where>
+				     1=1
+					<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+								AND r.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND r.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+					<if test="company_id != null and company_id != ''">AND (co.company_id = #{company_id} or co.p_company_id = #{company_id})</if>
+				</where>
+				GROUP BY r.company_id
+		) t 
+		
+	</select>
+	
+	<!-- 设备收入日分析 -->
+	<select id="findDevicePayDetailByDay" parameterType="map" resultType="map">
+		SELECT 
+	r.company_id, r.ne_id AS device_id, r.pay_day
+	, r.sn_num, r.device_name ,r.scene1_id,r.scene2_id
+	,r.wxpay_count pay_count
+	, r.pay_sum
+
+	,r.inspect_count AS inspect_count
+	, c.company_name
+	,cm.company_name province_company_name
+	FROM report_device_pay_day_2 r 
+	LEFT JOIN company c ON r.company_id = c.company_id
+	LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy, 6,6)
+		<where>
+			1=1
+		    <if test="scene1_id != null and scene1_id != ''">and r.scene1_id = #{scene1_id}</if>
+			<if test="deviceId != null and deviceId != ''">and r.ne_id = #{deviceId}</if>
+			<if test="company_id != null and company_id != ''">AND c.company_id = #{company_id} </if>
+			<if test="endPrice != null and endPrice != ''">AND r.pay_sum <![CDATA[ <= ]]> #{endPrice} </if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="snNum != null and snNum != ''">AND (r.sn_num like '%${snNum}%' or r.device_name like '%${snNum}%')</if>
+		    <if test="company != null and company != ''">AND c.company_name like '%${company}%'	</if>
+		</where>
+		ORDER BY r.pay_day desc,  r.pay_sum desc
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 设备收入日分析 总条数 -->
+	<select id="findDevicePayDetailByDayCount" parameterType="map" resultType="int">
+	
+		SELECT
+			count(1)
+		FROM(
+			SELECT 
+		r.company_id, r.ne_id AS device_id, r.pay_day
+		, r.sn_num, r.device_name ,r.scene1_id,r.scene2_id
+		
+		, r.pay_sum
+
+		,r.inspect_count AS inspect_count
+	, c.company_name
+	,cm.company_name province_company_name
+	FROM report_device_pay_day_2 r 
+	LEFT JOIN company c ON r.company_id = c.company_id
+	LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy, 6,6)
+		<where>
+			1=1
+		    <if test="scene1_id != null and scene1_id != ''">and r.scene1_id = #{scene1_id}</if>
+			<if test="deviceId != null and deviceId != ''">and r.ne_id = #{deviceId}</if>
+			<if test="company_id != null and company_id != ''">AND c.company_id = #{company_id} </if>
+			<if test="endPrice != null and endPrice != ''">AND r.pay_sum <![CDATA[ <= ]]> #{endPrice} </if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="snNum != null and snNum != ''">AND (r.sn_num like '%${snNum}%' or r.device_name like '%${snNum}%')</if>
+		    <if test="company != null and company != ''">AND c.company_name like '%${company}%'	</if>
+		</where>
+		ORDER BY r.pay_day desc,  r.pay_sum desc ) o
+			
+	</select>
+	<!-- 组织收入日分析-->
+	<select id="findCompanyPaidByDay" parameterType="map" resultType="map">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+			SELECT
+				r.company_id,
+				r.pay_day,
+				k.device_cnt AS device_cnt,
+				k.operation_device_cnt,
+				cm.company_name AS province_company_name,
+				cm.company_code AS province_company_code,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_count) as pay_count,
+				SUM(r.pay_sum) AS pay_sum ,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / SUM(r.device_cnt), 3),',','') AS output,
+				count(r.device_cnt) AS check_day_count,
+				r.device_cnt,
+			 c.company_name
+			FROM
+				report_company_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_company_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+					<when test="endDate != null and endDate != ''">
+						#{endDate}
+					</when>
+					<otherwise>
+						NOW()
+					</otherwise>
+				</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+				) k ON k.company_id = r.company_id
+			JOIN company c ON r.company_id = c.company_id
+				        </when>
+	        <otherwise>
+						SELECT
+				r.company_id,
+				r.pay_day,
+				'' as operation_device_cnt,
+				cm.company_name AS province_company_name,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				sum(r.pay_count) as pay_count,
+				c.ne_count as device_cnt,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+				count(r.ne_id) AS check_day_count,
+			 c.company_name
+			FROM
+				report_device_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_device_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			JOIN company c ON r.company_id = c.company_id
+			
+			        </otherwise>
+    	</choose>
+		<where>
+			 1=1
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''">AND (c.company_id = #{company_id} or c.p_company_id = #{company_id} )</if>
+			<if test="company != null and company != ''"> AND  c.company_name  like '%${company}%'</if>
+		</where>
+		group by r.company_id,r.pay_day
+		ORDER BY  pay_sum DESC
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 机构日分析-->
+	<select id="findCompanyByDay" parameterType="map" resultType="map">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+			SELECT
+				r.company_id,
+				r.pay_day,
+				k.device_cnt AS device_cnt,
+				cm.company_name AS province_company_name,
+				cm.company_code AS province_company_code,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_count) as pay_count,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / SUM(r.device_cnt), 3),',','') AS output,
+				count(r.device_cnt) AS check_day_count,
+			 c.company_name
+			FROM
+				report_company_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_company_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+					<when test="endDate != null and endDate != ''">
+						#{endDate}
+					</when>
+					<otherwise>
+						NOW()
+					</otherwise>
+				</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+				) k ON k.company_id = r.company_id
+			JOIN company c ON r.company_id = c.company_id
+				        </when>
+	        <otherwise>
+						SELECT
+				r.company_id,
+				r.pay_day,
+				'' as operation_device_cnt,
+				cm.company_name AS province_company_name,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				sum(r.pay_count) as pay_count,
+				c.ne_count as device_cnt,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+				count(r.ne_id) AS check_day_count,
+			 c.company_name
+			FROM
+				report_device_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_device_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			JOIN company c ON r.company_id = c.company_id
+			
+			        </otherwise>
+    	</choose>
+		<where>
+			 1=1
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''">AND (c.company_id = #{company_id} or c.p_company_id = #{company_id} )</if>
+			<if test="company != null and company != ''"> AND  c.company_name  like '%${company}%'</if>
+		</where>
+		group by r.company_id,r.pay_day
+		ORDER BY  r.pay_day DESC,r.company_id ASC
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 机构汇总-->
+	<select id="findCompanyPaid" parameterType="map" resultType="map">
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+			SELECT
+				r.company_id,
+				r.pay_day,
+				k.device_cnt AS device_cnt,
+				k.operation_device_cnt,
+				cm.company_name AS province_company_name,
+				cm.company_code AS province_company_code,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_count) as pay_count,
+				SUM(r.pay_sum) AS pay_sum ,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / SUM(r.device_cnt), 3),',','') AS output,
+				count(r.device_cnt) AS check_day_count,
+				r.device_cnt,
+			 c.company_name
+			FROM
+				report_company_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_company_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+					<when test="endDate != null and endDate != ''">
+						#{endDate}
+					</when>
+					<otherwise>
+						NOW()
+					</otherwise>
+				</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+				) k ON k.company_id = r.company_id
+			JOIN company c ON r.company_id = c.company_id
+				        </when>
+	        <otherwise>
+						SELECT
+				r.company_id,
+				r.pay_day,
+				'' as operation_device_cnt,
+				cm.company_name AS province_company_name,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				sum(r.pay_count) as pay_count,
+				c.ne_count as device_cnt,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+				count(r.ne_id) AS check_day_count,
+			 c.company_name
+			FROM
+				report_device_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_device_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			JOIN company c ON r.company_id = c.company_id
+			
+			        </otherwise>
+    	</choose>
+		<where>
+			 1=1
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''">AND (c.company_id = #{company_id} or c.p_company_id = #{company_id} )</if>
+			<if test="company != null and company != ''"> AND  c.company_name  like '%${company}%'</if>
+		</where>
+		group by r.company_id
+		ORDER BY  inspect_count DESC
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	
+	
+	
+	<select id="findOrganByDayCut" parameterType="map" resultType="map">
+	select sum(inspect_count) as inspect_count,
+	        		sum(pay_count3) as pay_count3 FROM (
+		<choose>
+	        <when test="levelSum !=null and levelSum != ''">
+			SELECT
+				r.company_id,
+				r.pay_day,
+				k.device_cnt AS device_cnt,
+				cm.company_name AS province_company_name,
+				cm.company_code AS province_company_code,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_count) as pay_count,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / SUM(r.device_cnt), 3),',','') AS output,
+				count(r.device_cnt) AS check_day_count,
+			 c.company_name
+			FROM
+				report_company_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_company_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			LEFT JOIN (
+				select company_id,sum(total_count) AS device_cnt,sum(operation_count) AS operation_device_cnt from report_company_device_cnt_day
+				where create_day=DATE_FORMAT(DATE_SUB(
+				<choose>
+					<when test="endDate != null and endDate != ''">
+						#{endDate}
+					</when>
+					<otherwise>
+						NOW()
+					</otherwise>
+				</choose>
+				,INTERVAL 0 DAY),'%Y-%m-%d')
+				group by company_id
+				) k ON k.company_id = r.company_id
+			JOIN company c ON r.company_id = c.company_id
+				        </when>
+	        <otherwise>
+						SELECT
+				r.company_id,
+				r.pay_day,
+				'' as operation_device_cnt,
+				cm.company_name AS province_company_name,
+				SUM(r.inspect_count_p) AS valid_inspect_count,
+				SUM(r.inspect_count2) AS pay_count2,
+				SUM(r.inspect_count3) AS pay_count3,
+				SUM(r.inspect_count4) AS pay_count4,
+				sum(r.pay_sum) as pay_sum,
+				sum(r.inspect_count) as inspect_count,
+				sum(r.pay_count) as pay_count,
+				c.ne_count as device_cnt,
+				FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+				FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+				REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+				count(r.ne_id) AS check_day_count,
+			 c.company_name
+			FROM
+				report_device_pay_day_2 r
+				LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy,6,6) 
+			LEFT JOIN (
+				SELECT
+					r.company_id,
+					r.pay_day,
+					sum(r.pay_count) as pay_count
+				FROM
+					report_device_pay_day_1 r
+				WHERE
+					pay_type = 3 group by r.company_id,r.pay_day
+			) rp ON rp.company_id = r.company_id
+			AND rp.pay_day = r.pay_day
+			JOIN company c ON r.company_id = c.company_id
+			
+			        </otherwise>
+    	</choose>
+		<where>
+			 1=1
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''">AND (c.company_id = #{company_id})</if>
+			<if test="company != null and company != ''"> AND  c.company_name  like '%${company}%'</if>
+		</where>
+		group by r.company_id,r.pay_day
+		) t
+	</select>
+	
+	
+	
+	
+	
+	
+	<!-- 组织收入日分析 数量统计-->
+	<select id="findCompanyPaidByDayCount" parameterType="map" resultType="int">
+	<choose>
+	    <when test="levelSum !=null and levelSum != ''">
+				SELECT
+					COUNT(1)
+				FROM(select r.report_id from
+					report_company_pay_day_2 r
+				LEFT JOIN (
+					SELECT r.company_id,r.pay_day,r.pay_count FROM report_company_pay_day_1 r WHERE pay_type = 3
+				
+				) rp ON rp.company_id = r.company_id AND rp.pay_day = r.pay_day 
+					JOIN company c ON r.company_id=c.company_id
+		</when>
+	   <otherwise>
+				SELECT
+					COUNT(1)
+				FROM(select r.report_id from
+					report_device_pay_day_2 r
+				LEFT JOIN (
+					SELECT r.company_id,r.pay_day,r.pay_count FROM report_device_pay_day_1 r WHERE pay_type = 3
+				) rp ON rp.company_id = r.company_id AND rp.pay_day = r.pay_day 
+					JOIN company c ON r.company_id=c.company_id
+		</otherwise>
+    	</choose>
+		<where>
+			 1=1
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="company_id != null and company_id != ''">AND (c.company_id = #{company_id} or c.p_company_id = #{company_id} )</if>
+			<if test="company != null and company != ''"> AND c.company_name  like '%${company}%'</if>
+		</where>
+		group by r.company_id,r.pay_day
+		) a
+	</select>
+	
+	<!-- 平均收入日分析 -->
+	<select id="findDeviceAveGet" parameterType="map" resultType="map">
+		SELECT 
+			t.sn_num,
+			t.ne_id,
+			t.device_name,
+			t.scene1_id,
+			t.scene_name,
+			t.avePaid 
+		FROM (
+		SELECT
+					r.sn_num,
+					r.ne_id,
+					r.device_name,
+					r.scene1_id,
+					x.`name` AS scene_name,
+					REPLACE(FORMAT(SUM(r.pay_sum)/COUNT(*),3),',','') AS avePaid
+				FROM
+					report_device_pay_day_1 r
+				LEFT JOIN xtbm x ON x.id = r.scene1_id AND x.group_id = 'SCENE1'
+				<where>
+				    <if test="company_id != null and company_id  != ''">and r.company_id  = #{company_id }</if>
+					<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+							AND r.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND r.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+				</where>
+				GROUP BY r.ne_id
+		
+		)	t
+		<where>
+			<if test="avePaid != null and avePaid != ''">and t.avePaid <![CDATA[ < ]]>#{avePaid}</if>
+		</where>
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 平均收入日分析  数量-->
+	<select id="findDeviceAveGetCount" parameterType="map" resultType="int">
+		SELECT 
+			count(1)
+		FROM (
+			SELECT
+					r.sn_num,
+					r.device_name,
+					r.scene1_id,
+					x.`name` AS scene_name,
+					REPLACE(FORMAT(SUM(r.pay_sum)/COUNT(*),3),',','') AS avePaid
+				FROM
+					report_device_pay_day_1 r
+				LEFT JOIN xtbm x ON x.id = r.scene1_id AND x.group_id = 'SCENE1'
+				<where>
+				   <if test="company_id != null and company_id  != ''">and r.company_id  = #{company_id }</if>
+					<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+							AND r.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND r.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+				</where>
+				GROUP BY r.ne_id
+		
+		)	t
+		<where>
+			<if test="avePaid != null and avePaid != ''">and t.avePaid <![CDATA[ < ]]>#{avePaid}</if>
+		</where>
+	</select>
+	
+	<!-- 盈亏分析  singleDayCost:日平均成本    dayloss：日平均亏损     dayTotalGet：总亏损额 -->
+	<select id="findDevicePayLossDetailByDay" parameterType="map" resultType="map">
+		SELECT * FROM (
+			SELECT 
+				t.sn_num,
+				t.ne_id,
+				t.device_name as `alias`,
+				t.scene_name,
+				t.output,
+				t.singleDayCost,
+				(t.output-t.singleDayCost) AS dayloss,
+				t.dayTotalGet AS dayTotalGet
+			FROM (
+						SELECT
+							rdpd2.sn_num,
+							rdpd2.ne_id,
+							rdpd2.device_name,
+							xtbm.`name` AS scene_name,
+							REPLACE(FORMAT(sum(rdpd2.pay_sum)/ count(*),3),',','') as output,
+							FORMAT(SUM(e.month_total_cost/30)/COUNT(*),3) AS singleDayCost,
+							REPLACE(FORMAT((SUM(rdpd2.pay_sum)-SUM(e.month_total_cost/30)),3),',','') AS dayTotalGet
+							
+						FROM
+							report_device_pay_day_2 rdpd2
+						JOIN company co ON co.company_id = rdpd2.company_id
+						JOIN ne e ON e.ne_id = rdpd2.ne_id
+						JOIN xtbm ON xtbm.id = rdpd2.scene1_id AND xtbm.group_id = 'SCENE1' 
+						<where>
+						1=1
+						    <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+									AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+							</if>
+							<if test="select_hierarchy != null and select_hierarchy != ''">
+								AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY rdpd2.company_id,rdpd2.ne_id, rdpd2.sn_num,rdpd2.scene1_id,rdpd2.device_name
+				) t
+		)t
+		<where>
+			<if test="dayloss != null and dayloss != ''">and t.dayloss <![CDATA[ < ]]>#{dayloss}</if>
+		</where>
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	
+	<!-- 盈亏分析      数量统计-->
+	<select id="findDevicePayLossDetailByDayCount" parameterType="map" resultType="int">
+		SELECT count(1) FROM (
+			SELECT 
+				t.sn_num,
+				t.device_name as `alias`,
+				t.scene_name,
+				t.output,
+				t.singleDayCost,
+				(t.output-t.singleDayCost) AS dayloss,
+				t.dayTotalGet AS dayTotalGet
+			FROM (
+						SELECT
+							rdpd2.sn_num,
+							rdpd2.device_name,
+							xtbm.`name` AS scene_name,
+							REPLACE(FORMAT(sum(rdpd2.pay_sum)/ count(*),3),',','') as output,
+							FORMAT(SUM(e.month_total_cost/30)/COUNT(*),3) AS singleDayCost,
+							REPLACE(FORMAT((SUM(rdpd2.pay_sum)-SUM(e.month_total_cost/30)),3),',','') AS dayTotalGet
+							
+						FROM
+							report_device_pay_day_2 rdpd2
+						JOIN company co ON co.company_id = rdpd2.company_id
+						JOIN ne e ON e.ne_id = rdpd2.ne_id
+						JOIN xtbm ON xtbm.id = rdpd2.scene1_id AND xtbm.group_id = 'SCENE1' 
+						<where>
+						    <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id} </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							  <if test="hierarchy!= null and hierarchy!=''">
+									AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+							</if>
+							<if test="select_hierarchy != null and select_hierarchy != ''">
+								AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+						GROUP BY rdpd2.company_id,rdpd2.ne_id, rdpd2.sn_num,rdpd2.scene1_id,rdpd2.device_name
+
+				) t
+		
+		)t
+		
+		<where>
+			<if test="dayloss != null and dayloss != ''">and t.dayloss <![CDATA[ < ]]>#{dayloss}</if>
+		</where>
+	</select>
+	
+	
+	
+	<!-- 口令统计 -->
+	<select id="findPasswordStatistics" parameterType="map" resultType="map">
+		select * from v_report_promotion_passwd v
+		LEFT join company c on c.company_id=v.company_id LEFT JOIN promotion_passwd pa ON v.passwd_id = pa.passwd_id
+		where 1=1 
+		 <if test="company_id != null  and company_id != ''">
+			 		AND c.company_id = #{company_id}
+		</if>
+		 <if test="company_name != null  and company_name != ''">
+			 		and v.company_name like '%${company_name}%'
+		</if>
+		<if test="hierarchy!= null and hierarchy!=''">
+					AND v.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND v.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 口令统计 数量-->
+	<select id="findPasswordStatisticsCount" parameterType="map" resultType="int">
+		select count(1) from v_report_promotion_passwd v
+		join company c on c.company_id=v.company_id
+		where 1=1 
+		<if test="company_id != null  and company_id != ''">
+			 	AND c.company_id = #{company_id} 
+		</if>
+		 <if test="company_name != null  and company_name != ''">
+			 		and v.company_name like '%${company_name}%'
+		</if>
+		<if test="hierarchy!= null and hierarchy!=''">
+					AND v.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND v.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+	</select>
+	
+	<!-- 年卡主页查询 -->
+	<select id="findYearCard" parameterType="map" resultType="map">
+		SELECT
+		py.yearcard_id AS 'yearcard_id',
+		py.batch_no AS 'batch_no',
+		py.enable_status AS 'enable_status',
+	
+		pyr.target_type AS 'target_type',
+		py.yearcard_type AS 'yearcard_type',
+		py.company_id AS 'buyer_id',
+		c.company_name AS 'buyer_company_name',
+	
+		py.batch_cnt AS 'batch_cnt',
+	
+		CONCAT(
+		py.start_time,
+		'~',
+		py.end_time
+		) validity_period,
+		py.start_time AS 'start_time',
+		py.end_time AS
+		'end_time',
+		py.remark AS 'remark'
+		FROM
+		promotion_yearcard py
+		LEFT JOIN company c ON py.company_id = c.company_id
+		LEFT JOIN promotion_yearcard_res pyr ON pyr.yearcard_id = py.yearcard_id
+		LEFT JOIN promotion_yearcard_detail pyd ON pyd.yearcard_id = py.yearcard_id
+		WHERE py.hierarchy LIKE '%${hierarchy}%' 
+		 <if test="company_id != null  and company_id != ''">
+			 	AND py.company_id = #{company_id}
+		</if>
+		 <if test="passwd_val != null  and passwd_val != ''">
+			 	AND pyd.passwd_val LIKE '%${passwd_val}%'
+		</if>
+		<if test="batch_no != null and batch_no != ''">
+				AND py.batch_no LIKE '%${batch_no}%'
+		 </if>
+		<if test="enable_status != null and enable_status != ''">
+				AND py.enable_status = #{enable_status}
+		 </if>
+		<if test="use_status != null and use_status != ''">
+				AND pyd.use_status = #{use_status}
+		 </if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		GROUP BY py.batch_no
+		ORDER BY py.create_date DESC
+		LIMIT ${start},${limit}
+	</select>
+	<!--  年卡主页查询 数量-->
+	<select id="findYearCardCount" parameterType="map" resultType="int">
+		SELECT count(1) FROM (
+			SELECT
+				py.yearcard_id AS 'yearcard_id',
+				py.batch_no AS 'batch_no',
+				py.enable_status AS 'enable_status',
+				pyd.use_status AS 'use_status',
+				pyd.passwd_val AS 'passwd_val',
+				pyr.target_type AS 'target_type',
+				py.yearcard_type AS 'yearcard_type',
+				py.company_id AS 'buyer_id',
+				c.company_name AS 'buyer_company_name',
+				pyr.res_id AS 'company_id',
+				co.company_name AS `company_name`,
+				py.batch_cnt AS 'batch_cnt',
+				n.ne_id AS 'ne_id',
+				n.ne_no AS 'ne_no',
+				CONCAT(
+					py.start_time,
+					'~',
+					py.end_time
+				) validity_period,
+				py.start_time AS 'start_time',
+				py.end_time AS 'end_time',
+				py.remark AS 'remark',
+				pyd.yearcard_times AS 'yearcard_times',
+				pyd.valid_duration AS 'valid_duration'
+			FROM
+				promotion_yearcard py
+			LEFT JOIN promotion_yearcard_detail pyd ON pyd.yearcard_id = py.yearcard_id
+			LEFT JOIN company c ON py.company_id = c.company_id
+			LEFT JOIN promotion_yearcard_res pyr ON pyr.yearcard_id = py.yearcard_id
+			LEFT JOIN company co ON co.company_id = pyr.res_id
+			LEFT JOIN ne n ON pyd.res_id = n.ne_id
+			WHERE  py.hierarchy LIKE '%${hierarchy}%' 
+			 <if test="company_id != null  and company_id != ''">
+				 	AND py.company_id = #{company_id}
+			</if>
+			 <if test="passwd_val != null  and passwd_val != ''">
+				 	AND pyd.passwd_val LIKE '%${passwd_val}%'
+			</if>
+			<if test="batch_no != null and batch_no != ''">
+					AND py.batch_no LIKE '%${batch_no}%'
+			 </if>
+			<if test="enable_status != null and enable_status != ''">
+					AND py.enable_status = #{enable_status}
+			 </if>
+			<if test="use_status != null and use_status != ''">
+					AND pyd.use_status = #{use_status}
+			 </if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND py.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			GROUP BY py.batch_no
+		)r
+	</select>
+	
+	<!-- 客户统计 -->
+	<select id="findCustomerStatistics" parameterType="map" resultType="map">
+		select * from v_report_customer where 1=1 
+		 <if test="sex != null  and sex != ''">
+			 			and sex like '%${sex}%'
+		</if>
+		
+	</select>
+	<!-- 客户统计 数量-->
+	<select id="findCustomerStatisticsCount" parameterType="map" resultType="int">
+		select count(1) from v_report_customer where 1=1 
+		 <if test="sex != null  and sex != ''">
+			 		and sex like '%${sex}%'
+		</if>
+	</select>
+	
+	<!-- 口令日分析 -->
+	<select id="findDeviceCommendDetailByDay" parameterType="map" resultType="map">
+		SELECT
+			r.company_id,
+			r.hierarchy,
+			r.ne_id AS device_id,
+			r.pay_day,
+			r.pay_type,
+			r.sn_num,
+			r.device_name,
+			r.scene1_id,
+			x.`name`,
+			r.scene2_id,
+			r.pay_count,
+			r.pay_sum,
+			c.company_name,
+			IFNULL(e.month_total_cost,0)/30 AS daycost,
+			(r.pay_sum-IFNULL(e.month_total_cost,0)) AS dayget
+		FROM
+			report_device_pay_day_1 r
+		LEFT JOIN xtbm x ON x.group_id = 'SCENE1' AND x.id = r.scene1_id
+		JOIN ne e ON e.ne_id = r.ne_id
+		JOIN company c ON r.company_id=c.company_id
+		<where>
+			1=1 and r.pay_type = 3
+			<if test="company_id != null and company_id != ''">and r.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="snNum != null and snNum != ''">AND (e.ne_no like '%${snNum}%' or e.device_name like '%${snNum}%')</if>
+		<if test="company != null and company != ''"> AND c.company_name  like '%${company}%'</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND r.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		</where>
+		ORDER BY pay_day DESC,r.hierarchy
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 口令日分析 底部-->
+	<select id="findDeviceCommendDetailByDayCut" parameterType="map" resultType="map">
+	select count(*) as countSum,ifnull(sum(pay_count),0) as priceSum from (
+		SELECT
+			r.company_id,
+			r.hierarchy,
+			r.ne_id AS device_id,
+			r.pay_day,
+			r.pay_type,
+			r.sn_num,
+			r.device_name,
+			r.scene1_id,
+			x.`name`,
+			r.scene2_id,
+			r.pay_count,
+			r.pay_sum,
+			c.company_name,
+			IFNULL(e.month_total_cost,0)/30 AS daycost,
+			(r.pay_sum-IFNULL(e.month_total_cost,0)) AS dayget
+		FROM
+			report_device_pay_day_1 r
+		LEFT JOIN xtbm x ON x.group_id = 'SCENE1' AND x.id = r.scene1_id
+		JOIN ne e ON e.ne_id = r.ne_id
+		JOIN company c ON r.company_id=c.company_id
+		<where>
+			1=1 and r.pay_type = 3
+			<if test="company_id != null and company_id != ''">and r.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="snNum != null and snNum != ''">AND (e.ne_no like '%${snNum}%' or e.device_name like '%${snNum}%')</if>
+		<if test="company != null and company != ''"> AND c.company_name  like '%${company}%'</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND r.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		</where>
+		ORDER BY pay_day DESC,r.hierarchy
+		) t
+	</select>
+	
+	<!-- 口令日分析  数量-->
+	<select id="findDeviceCommendDetailByDayCount" parameterType="map" resultType="int">
+		SELECT
+			count(1)
+		FROM
+			report_device_pay_day_1 r
+			LEFT JOIN xtbm x ON x.group_id = 'SCENE1' AND x.id = r.scene1_id
+			JOIN ne e ON e.ne_id = r.ne_id
+			JOIN company c ON r.company_id=c.company_id
+		<where>
+			1=1 and r.pay_type = 3
+			<if test="company_id != null and company_id != ''">and r.company_id = #{company_id}</if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="snNum != null and snNum != ''">AND (e.ne_no like '%${snNum}%' or e.device_name like '%${snNum}%')</if>
+			<if test="company != null and company != ''"> AND c.company_name  like '%${company}%'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		</where>
+	</select>
+	
+	<select id="findAreaSum" parameterType="map" resultType="map">
+		SELECT
+		r.company_id,
+		co.company_name,
+		r.hierarchy,
+		c2.company_name as company_name_lv1,
+		co.ne_count AS device_cnt,
+		SUM(r.inspect_count) AS inspect_count,
+		SUM(r.inspect_count_p) AS valid_inspect_count,
+		SUM(r.inspect_count2) AS pay_count2,
+		SUM(r.inspect_count3) AS pay_count3,
+		SUM(r.inspect_count4) AS pay_count4,
+		SUM(r.pay_count) AS wxpay_count,
+		SUM(r.pay_sum) AS pay_sum ,
+		FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+		FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+		REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+		count(r.ne_id) AS check_day_count,
+		v.provName AS province, v.cityName AS city
+		FROM
+		report_device_pay_day_2 r
+		LEFT JOIN company co ON co.company_id = r.company_id
+		LEFT JOIN company c2 ON c2.company_id = SUBSTRING(co.hierarchy,6,6)
+		JOIN v_areas v on  v.cityId=r.city_id
+		JOIN (
+		SELECT DISTINCT
+		v.cityId
+		FROM
+		v_areas v
+		JOIN company_area c ON v.cityId = c.area_id
+		AND c.area_type = 2
+		JOIN company y ON c.company_id = y.company_id
+		AND y.hierarchy REGEXP '${hierarchy_o}'
+		) t ON r.city_id = t.cityId
+		where
+		1=1
+		<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="company_name!=null and company_name!=''">
+			and co.company_name like '%${company_name}%'
+		</if>
+		<if test="province_id!=null and province_id!=''">
+			and r.province_id = #{province_id}
+		</if>
+		<if test="city_id!=null and city_id!=''">
+			and r.city_id = #{city_id}
+		</if>
+		<if test="region_id!=null and region_id!=''">
+			and r.region_id = #{region_id}
+		</if>
+		<if test="u_company_id != null  and  u_company_id != '0' and  u_company_id != 0 ">
+			<if test="isHaveSelf != null  and  isHaveSelf != '1' and  isHaveSelf != 1 ">
+				AND r.company_id != #{u_company_id}
+			</if>
+		</if>
+		group by r.company_id
+		<if test="pageSize != null">LIMIT ${start},${pageSize}</if>
+	</select>
+	<select id="findAreaSumSummary" parameterType="map" resultType="map">
+		select ifnull(sum(t.device_cnt),0) as neCount,ifnull(sum(pay_sum),0) as paySum from
+		(
+		SELECT
+		r.company_id,
+		co.company_name,
+		r.hierarchy,
+		c2.company_name as company_name_lv1,
+		co.ne_count AS device_cnt,
+		SUM(r.inspect_count) AS inspect_count,
+		SUM(r.inspect_count_p) AS valid_inspect_count,
+		SUM(r.inspect_count2) AS pay_count2,
+		SUM(r.inspect_count3) AS pay_count3,
+		SUM(r.inspect_count4) AS pay_count4,
+		SUM(r.pay_count) AS wxpay_count,
+		SUM(r.pay_sum) AS pay_sum ,
+		FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+		FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+		REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+		count(r.ne_id) AS check_day_count,
+		v.provName AS province, v.cityName AS city
+		FROM
+		report_device_pay_day_2 r
+		LEFT JOIN company co ON co.company_id = r.company_id
+		LEFT JOIN company c2 ON c2.company_id = SUBSTRING(co.hierarchy,6,6)
+		JOIN v_areas v on  v.cityId=r.city_id
+		JOIN (
+		SELECT DISTINCT
+		v.cityId
+		FROM
+		v_areas v
+		JOIN company_area c ON v.cityId = c.area_id
+		AND c.area_type = 2
+		JOIN company y ON c.company_id = y.company_id
+		AND y.hierarchy REGEXP '${hierarchy_o}'
+		) t ON r.city_id = t.cityId
+		where
+		1=1
+		<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="company_name!=null and company_name!=''">
+			and co.company_name like '%${company_name}%'
+		</if>
+		<if test="province_id!=null and province_id!=''">
+			and r.province_id = #{province_id}
+		</if>
+		<if test="city_id!=null and city_id!=''">
+			and r.city_id = #{city_id}
+		</if>
+		<if test="region_id!=null and region_id!=''">
+			and r.region_id = #{region_id}
+		</if>
+		<if test="u_company_id != null  and  u_company_id != '0' and  u_company_id != 0 ">
+			<if test="isHaveSelf != null  and  isHaveSelf != '1' and  isHaveSelf != 1 ">
+				AND r.company_id != #{u_company_id}
+			</if>
+		</if>
+		group by r.company_id
+		)as t
+	</select>
+
+
+	<!-- 支付通道-->
+	<select id="findPaymentChannelByDay" parameterType="map" resultType="map">	
+			SELECT
+				spc.pay_channel_id AS 'pay_channel_id',
+				spc.pay_tenant_no AS 'pay_tenant_no',
+				spc.pay_channel_aliasname AS 'pay_channel_aliasname',
+				spc.pay_channel_name AS 'pay_channel_name',
+				IFNULL(p.orderSum, 0) AS 'pay_sum',
+				IFNULL(p.orderCount, 0) AS 'pay_count',
+				IFNULL(c.`checkSum`, 0) AS 'bark_payPriceSum',
+				IFNULL(c.checkCount, 0) AS 'checkCount',
+				cb.mistake_count AS 'check_err_count',
+				date_format(c.pay_time, '%Y-%m-%d') AS 'pay_time',
+				IFNULL(p.orderSum - c.`checkSum`, 0) AS 'err_price',
+				IFNULL(cbe.errPrice, 0) AS 'check_err_priceSum'
+			FROM
+				saas_pay_channel spc
+			LEFT JOIN check_batch cb ON cb.pay_tenant_no = spc.pay_tenant_no
+			LEFT JOIN (
+				SELECT
+					SUM(po.pay_price) AS 'orderSum',
+					po.pay_channel_id AS 'channelId',
+					COUNT(*) AS 'orderCount',
+					po.pay_time AS 'orderTime'
+				FROM
+					pay_order po
+				WHERE
+					po.pay_status = 2
+				<if test="startDate != null and startDate != ''">AND po.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">AND po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					po.pay_channel_id,
+					date_format(po.pay_time, '%Y-%m-%d')
+			) p ON p.channelId = spc.pay_channel_id
+			LEFT JOIN (
+				SELECT
+					SUM(cbd.pay_price) AS 'checkSum',
+					cbd.pay_tenant_no,
+					COUNT(*) AS 'checkCount',
+					cbd.pay_time
+				FROM
+					check_bill_detail cbd
+				WHERE  1=1
+					<if test="startDate != null and startDate != ''">AND cbd.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">AND cbd.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					cbd.pay_tenant_no,
+					date_format(cbd.pay_time, '%Y-%m-%d')
+				ORDER BY
+					date_format(cbd.pay_time, '%Y-%m-%d')
+			) c ON c.pay_tenant_no = spc.pay_tenant_no
+			LEFT JOIN (
+				SELECT
+					SUM(cbd.pay_price) AS 'errPrice',
+					cbe.check_batch_id
+				FROM
+					check_bill_err cbe
+				LEFT JOIN check_bill_detail cbd ON cbd.order_num = cbe.order_num
+				GROUP BY
+					cbe.check_batch_id
+			) cbe ON cbe.check_batch_id = cb.check_batch_id
+			WHERE
+				spc.pay_tenant_no IS NOT NULL
+				<if test="pay_tenant_no!=null and pay_tenant_no!=''">AND spc.pay_tenant_no = #{pay_tenant_no}</if>
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(c.pay_time, '%Y-%m-%d')
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(p.orderTime, '%Y-%m-%d')
+			GROUP BY
+				date_format(c.pay_time, '%Y-%m-%d'),
+				spc.pay_tenant_no
+			ORDER BY
+				date_format(c.pay_time, '%Y-%m-%d') DESC
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!-- 支付通道底部汇总-->
+	<select id="findPaymentChannelByDayCount" parameterType="map" resultType="map">	
+	select ifnull(sum(pay_sum),0) as pay_sum,ifnull(sum(bark_payPriceSum),0) as bark_payPriceSum from (
+			SELECT
+				spc.pay_channel_id AS 'pay_channel_id',
+				spc.pay_tenant_no AS 'pay_tenant_no',
+				spc.pay_channel_aliasname AS 'pay_channel_aliasname',
+				spc.pay_channel_name AS 'pay_channel_name',
+				IFNULL(p.orderSum, 0) AS 'pay_sum',
+				IFNULL(p.orderCount, 0) AS 'pay_count',
+				IFNULL(c.`checkSum`, 0) AS 'bark_payPriceSum',
+				IFNULL(c.checkCount, 0) AS 'checkCount',
+				cb.mistake_count AS 'check_err_count',
+				date_format(c.pay_time, '%Y-%m-%d') AS 'pay_time',
+				IFNULL(p.orderSum - c.`checkSum`, 0) AS 'err_price',
+				IFNULL(cbe.errPrice, 0) AS 'check_err_priceSum'
+			FROM
+				saas_pay_channel spc
+			LEFT JOIN check_batch cb ON cb.pay_tenant_no = spc.pay_tenant_no
+			LEFT JOIN (
+				SELECT
+					SUM(po.pay_price) AS 'orderSum',
+					po.pay_channel_id AS 'channelId',
+					COUNT(*) AS 'orderCount',
+					po.pay_time AS 'orderTime'
+				FROM
+					pay_order po
+				WHERE
+					po.pay_status = 2
+				<if test="startDate != null and startDate != ''">AND po.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">AND po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					po.pay_channel_id,
+					date_format(po.pay_time, '%Y-%m-%d')
+			) p ON p.channelId = spc.pay_channel_id
+			LEFT JOIN (
+				SELECT
+					SUM(cbd.pay_price) AS 'checkSum',
+					cbd.pay_tenant_no,
+					COUNT(*) AS 'checkCount',
+					cbd.pay_time
+				FROM
+					check_bill_detail cbd
+				WHERE  1=1
+					<if test="startDate != null and startDate != ''">AND cbd.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">AND cbd.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					cbd.pay_tenant_no,
+					date_format(cbd.pay_time, '%Y-%m-%d')
+				ORDER BY
+					date_format(cbd.pay_time, '%Y-%m-%d')
+			) c ON c.pay_tenant_no = spc.pay_tenant_no
+			LEFT JOIN (
+				SELECT
+					SUM(cbd.pay_price) + SUM(po.pay_price) AS 'errPrice',
+					cbe.check_batch_id
+				FROM
+					check_bill_err cbe
+				LEFT JOIN check_bill_detail cbd ON cbd.order_num = cbe.order_num
+				LEFT JOIN pay_order po ON po.order_id = cbe.order_id
+				GROUP BY
+					cbe.check_batch_id
+			) cbe ON cbe.check_batch_id = cb.check_batch_id
+			WHERE
+				spc.pay_tenant_no IS NOT NULL
+				<if test="pay_tenant_no!=null and pay_tenant_no!=''">AND spc.pay_tenant_no = #{pay_tenant_no}</if>
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(c.pay_time, '%Y-%m-%d')
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(p.orderTime, '%Y-%m-%d')
+			GROUP BY
+				date_format(c.pay_time, '%Y-%m-%d'),
+				spc.pay_tenant_no
+			ORDER BY
+				date_format(c.pay_time, '%Y-%m-%d') DESC) as t 
+	</select>
+	<!-- 支付通道count -->
+	<select id="findPaymentChannelByDayCnt" parameterType="map" resultType="int">
+		SELECT count(*) FROM (
+		SELECT
+				spc.pay_channel_id AS 'pay_channel_id',
+				spc.pay_tenant_no AS 'pay_tenant_no',
+				spc.pay_channel_aliasname AS 'pay_channel_aliasname',
+				spc.pay_channel_name AS 'pay_channel_name',
+				IFNULL(p.orderSum, 0) AS 'pay_sum',
+				IFNULL(p.orderCount, 0) AS 'pay_count',
+				IFNULL(c.`checkSum`, 0) AS 'bark_payPriceSum',
+				IFNULL(c.checkCount, 0) AS 'checkCount',
+				cb.mistake_count AS 'check_err_count',
+				date_format(c.pay_time, '%Y-%m-%d') AS 'pay_time',
+				IFNULL(p.orderSum - c.`checkSum`, 0) AS 'err_price'
+			FROM
+				saas_pay_channel spc
+			LEFT JOIN check_batch cb ON cb.pay_tenant_no = spc.pay_tenant_no
+			LEFT JOIN (
+				SELECT
+					SUM(po.pay_price) AS 'orderSum',
+					po.pay_channel_id AS 'channelId',
+					COUNT(*) AS 'orderCount',
+					po.pay_time AS 'orderTime'
+				FROM
+					pay_order po
+				WHERE
+					po.pay_status = 2
+				<if test="startDate != null and startDate != ''">AND po.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">AND po.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					po.pay_channel_id,
+					date_format(po.pay_time, '%Y-%m-%d')
+			) p ON p.channelId = spc.pay_channel_id
+			LEFT JOIN (
+				SELECT
+					SUM(cbd.pay_price) AS 'checkSum',
+					cbd.pay_tenant_no,
+					COUNT(*) AS 'checkCount',
+					cbd.pay_time
+				FROM
+					check_bill_detail cbd
+				WHERE 1=1
+					<if test="startDate != null and startDate != ''">AND cbd.pay_time >= DATE_FORMAT(#{startDate}, '%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">AND cbd.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+				GROUP BY
+					cbd.pay_tenant_no,
+					date_format(cbd.pay_time, '%Y-%m-%d')
+				ORDER BY
+					date_format(cbd.pay_time, '%Y-%m-%d')
+			) c ON c.pay_tenant_no = spc.pay_tenant_no
+			WHERE
+				spc.pay_tenant_no IS NOT NULL
+				<if test="pay_tenant_no!=null and pay_tenant_no!=''">AND spc.pay_tenant_no = #{pay_tenant_no}</if>
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(c.pay_time, '%Y-%m-%d')
+			AND date_format(
+				cb.task_start_time,
+				'%Y-%m-%d'
+			) = date_format(p.orderTime, '%Y-%m-%d')
+			GROUP BY
+				date_format(c.pay_time, '%Y-%m-%d'),
+				spc.pay_tenant_no
+			ORDER BY
+				date_format(c.pay_time, '%Y-%m-%d') DESC) t
+
+	</select>
+	
+	
+	<!-- 支付通道名称下拉框 -->
+	<select id="findPaytypeList"  resultType="map" >
+		SELECT pay_channel_id,pay_channel_aliasname FROM saas_pay_channel GROUP BY pay_channel_id
+	</select>
+	
+	<!-- 优惠券-->
+	<select id="findPromotionByDay" parameterType="map" resultType="map">
+		
+			SELECT
+				IFNULL(pc.company_name,'康加科技') province_company_name,
+				<!-- IFNULL(c.company_name,'康加科技') company_name, -->
+				a.activity_id,
+				pa.activity_name,
+				a.discount_name,
+				date_format(a.create_date, '%Y-%m-%d') AS date,
+				count(0) AS `daycreate`,
+				IFNULL(t.`dayuse`,0) dayuse
+			FROM
+				customer_voucher a
+			LEFT JOIN promotion_activity pa on a.activity_id=pa.activity_id
+			LEFT JOIN company c ON c.company_id = a.company_id
+			LEFT JOIN company pc ON pc.company_id = a.company1_id
+			LEFT JOIN (
+				SELECT
+					date_format(b.use_date, '%Y-%m-%d') AS date,
+					sum(b.use_status) AS `dayuse`
+				FROM
+					customer_voucher b
+			<where>
+			
+				<if test="hierarchy!= null and hierarchy!=''">
+					and b.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+					and b.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and b.activity_id = #{activity_id} 
+				</if>
+				<if test="company_id != null and company_id != ''">and b.company_id = #{company_id}</if>
+					<if test="startDate != null and startDate != ''">and b.use_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and b.use_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>	
+			
+				GROUP BY
+					date_format(b.use_date, '%Y-%m-%d'),
+					activity_id
+			) t ON t.date = date_format(a.create_date, '%Y-%m-%d')
+			<where>
+			1=1
+				<if test="hierarchy!= null and hierarchy!=''">
+				and	 a.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+				and	 a.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and a.activity_id = #{activity_id}
+				</if>
+				<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+				<if test="startDate != null and startDate != ''">and a.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and a.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>
+			GROUP BY
+				date_format(a.create_date, '%Y-%m-%d'),
+				activity_id,discount_name
+			order by date_format(a.create_date, '%Y-%m-%d') desc
+
+
+	</select>
+	<!-- 促销劵count -->
+	<select id="findPromotionByDayCnt" parameterType="map" resultType="int">
+		SELECT count(*) FROM(
+			SELECT
+				IFNULL(pc.company_name,'康加科技') province_company_name,
+				<!-- IFNULL(c.company_name,'康加科技') company_name, -->
+				a.activity_id,
+				pa.activity_name,
+				a.discount_name,
+				date_format(a.create_date, '%Y-%m-%d') AS date,
+				count(0) AS `daycreate`,
+				t.`dayuse`
+			FROM
+				customer_voucher a
+			LEFT JOIN promotion_activity pa on a.activity_id=pa.activity_id
+			LEFT JOIN company c ON c.company_id = a.company_id
+			LEFT JOIN company pc ON pc.company_id = a.company1_id
+			LEFT JOIN (
+				SELECT
+					date_format(b.use_date, '%Y-%m-%d') AS date,
+					sum(b.use_status) AS `dayuse`
+				FROM
+					customer_voucher b
+			<where>
+			
+				<if test="hierarchy!= null and hierarchy!=''">
+					and b.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+					and b.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and b.activity_id = #{activity_id} 
+				</if>
+				<if test="company_id != null and company_id != ''">and b.company_id = #{company_id}</if>
+					<if test="startDate != null and startDate != ''">and b.use_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and b.use_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>	
+			
+				GROUP BY
+					date_format(b.use_date, '%Y-%m-%d'),
+					activity_id
+			) t ON t.date = date_format(a.create_date, '%Y-%m-%d')
+			<where>
+			1=1
+				<if test="hierarchy!= null and hierarchy!=''">
+				and	 a.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+				and	 a.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and a.activity_id = #{activity_id}
+				</if>
+				<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+				<if test="startDate != null and startDate != ''">and a.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and a.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>
+			GROUP BY
+				date_format(a.create_date, '%Y-%m-%d'),
+				activity_id,discount_name
+			order by date_format(a.create_date, '%Y-%m-%d') desc	) t
+				
+
+	</select>
+	
+	<!-- 优惠券底部汇总   -->
+	<select id="findPromotionByDayCount" parameterType="map" resultType="map">
+		select ifnull(sum(daycreate),0) as countSum,ifnull(sum(dayuse),0) as priceSum from 
+			(SELECT
+				IFNULL(pc.company_name,'康加科技') province_company_name,
+			<!-- 	IFNULL(c.company_name,'康加科技') company_name, -->
+				a.activity_id,
+				pa.activity_name,
+				a.discount_name,
+				date_format(a.create_date, '%Y-%m-%d') AS date,
+				count(0) AS `daycreate`,
+				t.`dayuse`
+			FROM
+				customer_voucher a
+			LEFT JOIN promotion_activity pa on a.activity_id=pa.activity_id
+			LEFT JOIN company c ON c.company_id = a.company_id
+			LEFT JOIN company pc ON pc.company_id = a.company1_id
+			LEFT JOIN (
+				SELECT
+					date_format(b.use_date, '%Y-%m-%d') AS date,
+					sum(b.use_status) AS `dayuse`
+				FROM
+					customer_voucher b
+			<where>
+			
+				<if test="hierarchy!= null and hierarchy!=''">
+					and b.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+					and b.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and b.activity_id = #{activity_id}
+				</if>
+				<if test="company_id != null and company_id != ''">and b.company_id = #{company_id}</if>
+					<if test="startDate != null and startDate != ''">and b.use_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+					<if test="endDate != null and endDate != ''">and b.use_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>	
+			
+				GROUP BY
+					date_format(b.use_date, '%Y-%m-%d'),
+					activity_id
+			) t ON t.date = date_format(a.create_date, '%Y-%m-%d')
+			<where>
+			1=1
+				<if test="hierarchy!= null and hierarchy!=''">
+				and	 a.hierarchy REGEXP '${hierarchy}' 
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+				and	 a.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="activity_id!= null and activity_id!=''">
+					and a.activity_id = #{activity_id}
+				</if>
+				<if test="company_id != null and company_id != ''">and a.company_id = #{company_id}</if>
+				<if test="startDate != null and startDate != ''">and a.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+				<if test="endDate != null and endDate != ''">and a.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			</where>
+			GROUP BY
+				date_format(a.create_date, '%Y-%m-%d'),
+				activity_id,discount_name
+			order by date_format(a.create_date, '%Y-%m-%d') desc) as t
+
+
+	</select>
+	<!-- 促销卷促销名称下拉框 -->
+	<select id="findpoList"  resultType="map" >
+		select activity_id,activity_name from promotion_activity order by activity_status,activity_id desc
+	</select>
+	
+	
+	<!-- cl shebei - lb -->
+	<select id="findAreaClientSum" parameterType="map" resultType="map">
+		SELECT
+			r.company_id,
+			co.company_name,
+			r.hierarchy,
+			count(ne.ne_id) AS device_cnt,
+			SUM(r.inspect_count) AS inspect_count,
+			SUM(r.wxpay_count) AS wxpay_count,
+			SUM(r.pay_sum) AS pay_sum ,
+			FORMAT(sum(r.wxpay_count) / sum(r.inspect_count),3) AS translate,
+			FORMAT(sum(r.pay_sum) / sum(r.wxpay_count),3) AS singlePrice,
+			REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+			count(r.ne_id) AS check_day_count,
+			a1.area_name as province,a2.area_name as city,a3.area_name as region
+		FROM
+			report_device_pay_day_2 r
+			LEFT JOIN company co ON co.company_id = r.company_id
+			LEFT JOIN ne ON ne.ne_id = r.ne_id
+			LEFT JOIN areas a1 on a1. area_id=ne.province_id
+			LEFT JOIN areas a2 on a2. area_id=ne.city_id
+			LEFT JOIN areas a3 on a3. area_id=ne.region_id
+	    where 1=1
+	    	<if test="company_name!=null and company_name!=''">
+	    		and co.company_name like '%${company_name}%'
+	    	</if>
+	    	<if test="province_id!=null and province_id!=''">
+	    		and ne.province_id = #{province_id}
+	    	</if>
+	    	<if test="city_id!=null and city_id!=''">
+	    		and ne.city_id = #{city_id}
+	    	</if>
+	    	<if test="region_id!=null and region_id!=''">
+	    		and ne.region_id = #{region_id}
+	    	</if>
+	    group by r.company_id
+	    	<if test="pageSize != null">LIMIT ${start},${pageSize}</if>
+	</select>
+	
+	<select id="findAreaSumCmt"  parameterType="map" resultType="int">
+	select count(1) from (
+		SELECT
+		r.company_id,
+		co.company_name,
+		r.hierarchy,
+		c2.company_name as company_name_lv1,
+		co.ne_count AS device_cnt,
+		SUM(r.inspect_count) AS inspect_count,
+		SUM(r.inspect_count_p) AS valid_inspect_count,
+		SUM(r.inspect_count2) AS pay_count2,
+		SUM(r.inspect_count3) AS pay_count3,
+		SUM(r.inspect_count4) AS pay_count4,
+		SUM(r.pay_count) AS wxpay_count,
+		SUM(r.pay_sum) AS pay_sum ,
+		FORMAT(sum(r.pay_count) / sum(r.inspect_count_p),3) AS trans,
+		FORMAT(sum(r.pay_sum) / sum(r.pay_count),3) AS singlePrice,
+		REPLACE(FORMAT(sum(r.pay_sum) / count(r.ne_id), 3),',','') AS output,
+		count(r.ne_id) AS check_day_count,
+		v.provName AS province, v.cityName AS city
+		FROM
+		report_device_pay_day_2 r
+		LEFT JOIN company co ON co.company_id = r.company_id
+		LEFT JOIN company c2 ON c2.company_id = SUBSTRING(co.hierarchy,6,6)
+		JOIN v_areas v on  v.cityId=r.city_id
+		JOIN (
+		SELECT DISTINCT
+		v.cityId
+		FROM
+		v_areas v
+		JOIN company_area c ON v.cityId = c.area_id
+		AND c.area_type = 2
+		JOIN company y ON c.company_id = y.company_id
+		AND y.hierarchy REGEXP '${hierarchy_o}'
+		) t ON r.city_id = t.cityId
+		where
+		1=1
+		<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="company_name!=null and company_name!=''">
+			and co.company_name like '%${company_name}%'
+		</if>
+		<if test="province_id!=null and province_id!=''">
+			and r.province_id = #{province_id}
+		</if>
+		<if test="city_id!=null and city_id!=''">
+			and r.city_id = #{city_id}
+		</if>
+		<if test="region_id!=null and region_id!=''">
+			and r.region_id = #{region_id}
+		</if>
+		<if test="u_company_id != null  and  u_company_id != '0' and  u_company_id != 0 ">
+			<if test="isHaveSelf != null  and  isHaveSelf != '1' and  isHaveSelf != 1 ">
+				AND r.company_id != #{u_company_id}
+			</if>
+		</if>
+		group by r.company_id
+	) as cn
+	</select>
+	
+	
+	<select id="findPayOrder" parameterType="map" resultType="map">
+		select p.order_id,p.order_num,p.pay_num,p.pay_price,p.pay_type,c.mobile,p.pay_time,p.pay_status,
+		p.pay_channel_id,spc.pay_channel_name,spc.pay_channel_aliasname
+		from pay_order p 
+		left join customer c on c.customer_id=p.customer_id
+		LEFT JOIN saas_pay_channel spc ON spc.pay_channel_id=p.pay_channel_id
+		where 1=1 and pay_type =1
+		<if test="order_num!=null and order_num!=''">
+			and p.order_num like '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and p.pay_num like '%${pay_num}%'
+		</if>
+		<if test="pay_channel_id!=null and pay_channel_id!=''">
+			and p.pay_channel_id =#{pay_channel_id}
+		</if>
+		<if test="startDate != null and startDate != ''">and p.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and p.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="hierarchy!= null and hierarchy!=''">
+			AND p.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		order by p.pay_time desc
+		<if test="pageSize != null">LIMIT ${start},${pageSize}</if>
+	</select>
+	
+	<select id="findPayOrderCnt" parameterType="map" resultType="int">
+		select count(1) from(
+			select p.order_id,p.order_num,p.pay_num,p.pay_price,p.pay_type,c.mobile,p.pay_time,p.pay_status
+			from pay_order p 
+			left join customer c on c.customer_id=p.customer_id
+			where 1=1 and pay_type =1
+			<if test="order_num!=null and order_num!=''">
+				and p.order_num like '%${order_num}%'
+			</if>
+			<if test="pay_num!=null and pay_num!=''">
+				and p.pay_num like '%${pay_num}%'
+			</if>
+			<if test="startDate != null and startDate != ''">and p.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and p.pay_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+				AND p.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="pay_channel_id != null and pay_channel_id!=''">
+				AND p.pay_channel_id =#{pay_channel_id}
+			</if>
+				order by p.pay_time desc
+		) as s1
+	</select>
+	
+	<select id="findDevicePayDetailByDaySum" parameterType="map" resultType="map">
+		
+		SELECT 
+			ifnull(sum(wxpay_count),0) as countSum,ifnull(sum(pay_sum),0) as priceSum,
+		 ifnull(sum(inspect_count),0) as inspectSum
+		FROM report_device_pay_day_2 r 
+		LEFT JOIN company c ON r.company_id = c.company_id
+		<where>
+			1=1
+		    <if test="scene1_id != null and scene1_id != ''">and r.scene1_id = #{scene1_id}</if>
+			<if test="deviceId != null and deviceId != ''">and r.ne_id = #{deviceId}</if>
+			<if test="company_id != null and company_id != ''">AND c.company_id = #{company_id} </if>
+			<if test="endPrice != null and endPrice != ''">AND r.pay_sum <![CDATA[ <= ]]> #{endPrice} </if>
+			<if test="startDate != null and startDate != ''">and r.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+			<if test="endDate != null and endDate != ''">and r.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="snNum != null and snNum != ''">AND (r.sn_num like '%${snNum}%' or r.device_name like '%${snNum}%')</if>
+		    <if test="company != null and company != ''">AND c.company_name like '%${company}%'	</if>
+		</where>
+
+	</select>
+	
+	<select id="findOrderPayDetailSum" parameterType="map" resultType="map">
+		SELECT
+			ifnull(sum(po.pay_price),0) as priceSum,ifnull(count(po.order_num),0) as countSum
+		FROM
+			pay_order po 
+			<where>
+				po.pay_status=2
+			       <if test="company_id != null and company_id != ''">AND  po.dept_id = #{company_id} </if>
+					<if test="snNum != null and snNum != ''">
+					    	AND (po.sn_num like '%${snNum}%' or po.device_name like '%${snNum}%')
+				    </if>
+					<if test="payNum != null and payNum != ''">AND po.pay_num like '%${payNum}%'</if>
+					<if test="mobile != null and mobile != ''">AND po.mobile like '%${mobile}%'</if>
+					<if test="payType != null and payType != ''">AND po.pay_type = #{payType}</if>
+					<if test="deviceId != null and deviceId != ''">AND po.device_id = #{deviceId}</if>
+					<if test="startDate != null and startDate != ''">and po.pay_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d %H:%i:%s')</if>
+					<if test="endDate != null and endDate != ''">and po.pay_time <![CDATA[ <= ]]> DATE_FORMAT(#{endDate},'%Y-%m-%d %H:%i:%s')</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+								AND po.hierarchy REGEXP '${hierarchy}' 
+					</if>
+					<if test="select_hierarchy != null and select_hierarchy != ''">
+						AND po.hierarchy LIKE '${select_hierarchy}%'
+					</if>
+					<if test="pay_channel_id != null and pay_channel_id != ''">
+						AND po.pay_channel_id = #{pay_channel_id}
+					</if>
+			</where>
+		
+	</select>
+	<select id="findAreaFacilitySum" parameterType="map" resultType="map">
+	select sum(pay_count) as countSum,sum(pay_sum) as priceSum from 
+	(SELECT
+			co.hierarchy,
+			co.company_name AS company_name,
+			rdpd1.company_id AS `company_id`,
+			rdpd1.ne_id AS device_id,
+			rdpd1.sn_num,
+			rdpd1.pay_type,
+			rdpd1.pay_type as paytype,
+			rdpd1.device_name AS 'alias',
+			SUM(rdpd1.pay_count) as pay_count,
+			SUM(rdpd1.pay_sum) AS pay_sum,
+			a1.area_name as province,a2.area_name as city,a3.area_name as region
+		FROM
+			report_device_pay_day_1 rdpd1
+		JOIN company co ON co.company_id= rdpd1.company_id
+		LEFT JOIN areas a1 on a1. area_id=rdpd1.province_id
+			LEFT JOIN areas a2 on a2. area_id=rdpd1.city_id
+			LEFT JOIN areas a3 on a3. area_id=rdpd1.region_id
+			,(
+						select DISTINCT v.cityId as cityId
+						from v_areas v
+						join company_area c on v.cityId=c.area_id and c.area_type=2 
+						join company y on c.company_id= y.company_id
+						 AND y.hierarchy REGEXP '${hierarchy}'
+			)t
+		<where>
+		1=1
+		   <if test="snNum != null and snNum != ''">
+					    	AND ( rdpd1.sn_num like '%${snNum}%' or rdpd1.device_name like '%${snNum}%')
+		   </if>
+		   <if test="company_name!=null and company_name!=''">
+	    		and co.company_name like '%${company_name}%'
+	    	</if>
+	    	<if test="province_id!=null and province_id!=''">
+	    		and rdpd1.province_id = #{province_id}
+	    	</if>
+	    	<if test="city_id!=null and city_id!=''">
+	    		and rdpd1.city_id = #{city_id}
+	    	</if>
+	    	<if test="endPrice!=null and endPrice!=''">
+	    		and rdpd1.pay_sum <![CDATA[ <= ]]> #{endPrice}
+	    	</if>
+	    	<if test="region_id!=null and region_id!=''">
+	    		and rdpd1.region_id = #{region_id}
+	    	</if>
+		   <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+		   <if test="payType != null and payType != ''">AND rdpd1.pay_type = #{payType}</if>
+		   <if test="startPayDate != null and startPayDate != ''">and rdpd1.pay_day >= DATE_FORMAT(#{startPayDate} ,'%Y-%m-%d') </if>
+		   <if test="endPayDate != null and endPayDate != ''">and rdpd1.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endPayDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		  AND rdpd1.city_id=t.cityId
+		</where>
+		GROUP BY rdpd1.ne_id,rdpd1.pay_type 
+		ORDER BY co.hierarchy,rdpd1.ne_id,rdpd1.pay_day) as t
+	</select>
+	<!--设备场景汇总  底部汇总 reportNum总检测数 totalFee支付金额 wxPay支付数  -->
+	<select id="findSumDeviceForScene" parameterType="map" resultType="map">
+			SELECT
+			sum(wxPay) as payCount,sum(reportNum) as inspectCount,sum(totalFee) as paySum
+		FROM
+			(SELECT
+			t.company_name,
+			t.hierarchy,
+			t.company_id,
+			t.ne_id AS deviceId,
+			t.ne_no AS sn_num,
+			t.device_name,
+			t.scene_name AS NAME,
+			t.scene1_id,
+			t.province_company_name,
+			t.inspect_count AS reportNum,
+			t.pay_count AS wxPay,
+			t.pay_sum AS totalFee,
+			t.trans AS trans,
+			t.singlePrice AS singlePrice,
+			t.output AS output,
+			t.check_day_count AS check_day_count,
+			t.device_type_id
+		FROM
+			(
+				SELECT
+					co.company_name,
+					ne.hierarchy,
+					ne.company_id,
+					ne.ne_id,
+					ne.ne_no,
+					cy.company_id AS province_company_id,
+					cy.company_name AS province_company_name,
+					t.scene1_id,
+					ifnull(
+						t.device_name,
+						ne.device_name
+					) AS device_name,
+ne.device_type_id,
+					ifnull(t.scene_name, xtbm.`name`) AS scene_name,
+					ifnull(t.inspect_count, 0) AS inspect_count,
+					ifnull(t.pay_count, 0) AS pay_count,
+					ifnull(t.pay_sum, 0) AS pay_sum,
+					ifnull(t.trans, 0) AS trans,
+					ifnull(t.singlePrice, 0) AS singlePrice,
+					ifnull(t.output, 0) AS output,
+					ifnull(t.check_day_count, 0) AS check_day_count
+				FROM
+					ne ne
+				LEFT JOIN company co ON co.company_id = ne.company_id
+	JOIN xtbm ON xtbm.id = ne.scene1_id
+				AND xtbm.group_id = 'SCENE1'
+				LEFT JOIN (
+					SELECT
+					
+						rdpd2.company_id,
+						rdpd2.ne_id,
+					
+						rdpd2.hierarchy,
+						rdpd2.sn_num,
+						rdpd2.device_name,
+						xtbm.`name` AS scene_name,
+						xtbm.`id` AS scene1_id,
+						SUM(rdpd2.inspect_count) AS inspect_count,
+						SUM(rdpd2.wxpay_count) AS pay_count,
+						SUM(rdpd2.pay_sum) AS pay_sum,
+						FORMAT(
+							sum(rdpd2.pay_count) / sum(rdpd2.inspect_count_p),
+							3
+						) AS trans,
+						FORMAT(
+							sum(rdpd2.pay_sum) / sum(rdpd2.pay_count),
+							3
+						) AS singlePrice,
+						REPLACE (
+							FORMAT(
+								sum(rdpd2.pay_sum) / count(*),
+								3
+							),
+							',',
+							''
+						) AS output,
+						count(*) AS check_day_count
+					FROM
+						report_device_pay_day_2 rdpd2
+					LEFT JOIN company co ON co.company_id = rdpd2.company_id
+					
+					JOIN xtbm ON xtbm.id = rdpd2.scene1_id
+					AND xtbm.group_id = 'SCENE1'
+						<where>
+						1=1
+						   
+						   <if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+							 <if test="company != null and company != ''">AND co.company_name like '%${company}%'	</if>
+							 <if test="sceneId != null and sceneId != ''">AND rdpd2.scene1_id = #{sceneId}	</if>
+							  <if test="snNum != null and snNum != ''">
+					    	     AND (rdpd2.sn_num like '%${snNum}%' or rdpd2.device_name like '%${snNum}%')
+				               </if>
+							 <if test="startDate != null and startDate != ''">and rdpd2.pay_day >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+							 <if test="endDate != null and endDate != ''">and rdpd2.pay_day <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+							 <if test="hierarchy!= null and hierarchy!=''">
+								AND rdpd2.hierarchy REGEXP '${hierarchy}' 
+				   			 </if>
+				   			 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND rdpd2.hierarchy LIKE '${select_hierarchy}%'
+							</if>
+						</where>
+									GROUP BY
+						rdpd2.company_id,
+						rdpd2.ne_id,
+						rdpd2.sn_num,
+						rdpd2.scene1_id,
+						rdpd2.device_name
+				) t ON ne.ne_id = t.ne_id
+
+				LEFT JOIN company cy ON cy.company_id = SUBSTRING(co.hierarchy, 6, 6)
+		
+				<where>
+				1=1
+					<!-- 条件：是否有营收 1：无营收   非1 ：有营收 -->
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue == 1">
+						AND ifnull(t.pay_sum,0) = 0
+					</if>
+					<if test="noRevenue != null and  noRevenue !='' and noRevenue != 1">
+						AND ifnull(t.pay_sum,0) > 0
+					</if>
+					
+					  <if test="snNum != null and snNum != ''">
+					    	AND (ne.ne_no like '%${snNum}%' or t.device_name like '%${snNum}%')
+				               </if>
+					<if test="company_id != null and company_id != ''">AND co.company_id = #{company_id}</if>
+					<if test="company != null and company != ''">AND co.company_name like '%${company}%'</if>
+					<if test="sceneId != null and sceneId != ''">AND ne.scene1_id = #{sceneId}</if>
+					<if test="hierarchy!= null and hierarchy!=''">
+						AND ne.hierarchy REGEXP '${hierarchy}' 
+		   			 </if>
+		   			  <if test="select_hierarchy != null and select_hierarchy != ''">
+								AND ne.hierarchy like '${select_hierarchy}%' 
+				   	</if>
+				</where>
+					ORDER BY
+					pay_sum DESC
+			) t   
+			 <where> 
+			1=1
+		<if test="endPrice!= null and endPrice!=''">
+		AND t.pay_sum <![CDATA[ <= ]]> #{endPrice}
+     	</if>
+		<if test="device_type_id != null and device_type_id !=''">
+		AND t.device_type_id = #{device_type_id}
+     	</if>
+     	</where>
+		) o 
+	</select>
+	
+	<select id="findRefundCount" parameterType="map" resultType="map">
+		select IFNULL(sum(t.pay_price),0) as paySum,count(order_num) as payCount
+		from
+		(select por.order_num,por.pay_num,por.device_name,por.sn_num,por.tradeTime,por.commodity_name,por.pay_price,c.company_name,cm.company_name AS province_company_name
+		from pay_order_refund por 
+		LEFT JOIN company c on c.company_id=por.dept_id
+		 LEFT JOIN company cm ON cm.company_id = SUBSTRING(por.hierarchy,6,6) 
+		where 1=1
+		<choose>
+			<when test="query!=null and query!=''">
+				and por.hierarchy like '%,${company_id}%'					
+			</when>
+			<otherwise>
+				and por.dept_id=#{company_id}
+			</otherwise>
+		</choose>
+		<if test="order_num!=null and order_num!=''">
+			and por.order_num LIKE '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and por.pay_num LIKE '%${pay_num}%'
+		</if>
+		<if test="pay_channel_id!=null and pay_channel_id!=''">
+			and por.pay_channel_id = #{pay_channel_id}
+		</if>
+		<if test="startDate != null and startDate != ''">and por.tradeTime >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and por.tradeTime <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		 ORDER BY por.tradeTime DESC) as t
+	</select>
+	
+	<insert id="addYearCard"  parameterType="java.util.Map" >
+	   insert into promotion_yearcard 
+		   (
+		   batch_no,batch_cnt,enable_status,yearcard_times,
+		   valid_duration,company_id,hierarchy,yearcard_type,
+		   start_time,end_time,create_by,create_date,remark
+		   )
+	   	values
+	    <foreach collection="list" item="item" index="index" 
+	         separator=","> 
+	         (
+	         #{item.batch_no},
+	         #{item.batch_cnt},
+	         #{item.enable_status},
+	        <choose>
+	                <when test="item.yearcard_times ==''">
+	                   null,
+	                </when>
+	                <otherwise>
+	                     #{item.yearcard_times},
+	                </otherwise>
+            </choose>
+	        <choose>
+	                <when test="item.valid_duration ==''">
+	                   null,
+	                </when>
+	                <otherwise>
+	                     #{item.valid_duration},
+	                </otherwise>
+            </choose>
+	         #{item.buyer_id},
+	         #{item.buyer_hierarchy},
+	         #{item.yearcard_type},
+	         #{item.start_time},
+	         #{item.end_time},
+	         #{item.create_by},
+	         #{item.create_date},
+	         #{item.remark}
+	         ) 
+	     </foreach> 
+ 	</insert>
+
+	<select id="findYearCardByBatchNos" resultType="string">
+		SELECT yearcard_id
+		FROM promotion_yearcard
+		<where>
+			batch_no in
+			<foreach item="batchNos" index="index" collection="list" open="(" separator="," close=")"> #{batchNos}</foreach>
+		</where>
+
+	</select>
+	
+	
+ 	<insert id="addPromotionYearcardRes"  parameterType="java.util.Map" >
+	   insert into promotion_yearcard_res 
+	   (yearcard_id,target_type,res_id,hierarchy,create_by,create_date,
+	   <if test="update_by != null">update_by, </if>
+	   <if test="update_date != null">update_date, </if>
+	   remark)
+	   	values
+	         (
+	         #{yearcard_id},
+	         #{target_type},
+		     #{res_id},
+	         #{hierarchy},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{remark}
+	         ) 
+ 	</insert>
+ 	
+ 	<select id="getBatchNo"  parameterType="string" resultType="string" >
+ 			SELECT batch_no
+			FROM promotion_yearcard 
+			WHERE  yearcard_id = #{yearcard_id}
+ 	</select>
+ 	
+ 	<insert id="addPromotionYearcardDetailCompany" parameterType="java.util.Map"  keyProperty="yearcard_detail_id" useGeneratedKeys="true">
+ 		INSERT INTO promotion_yearcard_detail 
+			(yearcard_id,  target_type, res_id , 
+			hierarchy ,enable_status, passwd_val ,
+			yearcard_times, valid_duration, left_times,
+			 use_status ,create_by ,create_date,
+			 <if test="update_by != null">update_by, </if>
+	  		 <if test="update_date != null">update_date, </if>
+	  		 <if test="qrcode_url != null">qrcode_url, </if>
+			 start_time,end_time)
+			VALUES 
+	         (
+	         #{yearcard_id},
+	         #{target_type},
+	         #{buyer_id},
+	         #{buyer_hierarchy},
+	         #{enable_status},
+	         #{passwd_val},
+	         #{yearcard_times},
+	         #{valid_duration},
+	         #{left_times},
+	         #{use_status},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         <if test="qrcode_url != null">#{qrcode_url}, </if>
+	         #{start_time},
+	         #{end_time}
+	         ) 
+ 	</insert>
+ 	<!-- <insert id="addPromotionYearcardDetailNe" parameterType="java.util.Map"  >
+ 		INSERT INTO  promotion_yearcard_detail 
+ 			(
+ 			yearcard_id,target_type, res_id , 
+			hierarchy ,enable_status, passwd_val ,
+			yearcard_times, valid_duration, left_times,
+			 use_status ,create_by ,create_date,
+			 <if test="update_by != null">update_by, </if>
+	  		 <if test="update_date != null">update_date, </if>
+			 start_time,end_time
+ 			)
+ 		VALUES 
+	         (
+	         #{yearcard_id},
+	         #{target_type},
+		     #{ne_id},
+	         #{neHierarchy},
+	         #{enable_status},
+	         #{passwd_val},
+	         #{yearcard_times},
+	         #{valid_duration},
+	         #{left_times},
+	         #{use_status},
+	         #{create_by},
+	         #{create_date},
+	         <if test="update_by != null">`update_by` = #{update_by}, </if>
+	         <if test="update_date != null">`update_date` = #{update_date}, </if>
+	         #{start_time},
+	         #{end_time}
+	         ) 
+ 	</insert> -->
+ 	
+ 	<select id="findBatchNoByPasswdVal" parameterType="string" resultType="string" >
+ 		SELECT batch_no FROM promotion_yearcard_detail WHERE  passwd_val = #{passwd_val}  limit   1
+ 	</select>
+ 	
+ 	<select id="findYearCardDetail" parameterType="map" resultType="map">
+      	SELECT 
+      		py.yearcard_id AS 'yearcard_id',pyd.yearcard_detail_id,
+      		py.batch_no  AS 'batch_no', 
+      		py.yearcard_times  AS 'yearcard_times', 
+      		pyd.passwd_val  AS 'passwd_val',
+      		pyd.end_time  AS 'end_time',
+      		pyd.left_times  AS 'left_times',
+      		pyd.use_status  AS 'use_status',
+      		pyd.use_date  AS 'use_date',
+			c.nick_name AS 'nick_name',
+      		c.userTel	AS 'userTel',
+      		pyd.qrcode_url AS 'qrcode_url',
+      		py.yearcard_type AS 'yearcard_type',
+      		pyd.remark,
+      		pyd.enable_status,
+      		(select count(*) from promotion_yearcard_used pyu where pyd.yearcard_detail_id=pyu.yearcard_detail_id) usedCount
+      	FROM  promotion_yearcard_detail pyd
+		LEFT JOIN customer c ON  c.customer_id = pyd.customer_id
+		LEFT JOIN promotion_yearcard py ON py.yearcard_id = pyd.yearcard_id
+		WHERE py.batch_no = #{batch_no} 
+			AND py.hierarchy LIKE '%${hierarchy}%'
+		<if test="use_status != null and use_status != ''">
+				AND pyd.use_status = #{use_status}
+		 </if>
+		<if test="userTel != null and userTel != ''">
+				AND c.userTel = #{userTel}
+		 </if>
+		 <if test="passwd_val != null and passwd_val != ''">
+				AND pyd.passwd_val like '%${passwd_val}%'
+		 </if>
+		 <if test="remark != null and remark != ''">
+				AND pyd.remark like '%${remark}%'
+		 </if>
+		 ORDER BY pyd.use_date DESC
+		 LIMIT ${start},${limit}
+	</select>
+	
+	<select id="findYearCardDetailCount" parameterType="map" resultType="int">
+		 SELECT 
+		 		count(1)
+		FROM  promotion_yearcard_detail pyd
+		LEFT JOIN customer c ON  c.customer_id = pyd.customer_id
+		LEFT JOIN promotion_yearcard py ON py.yearcard_id = pyd.yearcard_id
+		WHERE py.batch_no = #{batch_no} 
+			AND py.hierarchy LIKE '%${hierarchy}%'
+		<if test="use_status != null and use_status != ''">
+				AND pyd.use_status = #{use_status}
+		 </if>
+		 <if test="userTel != null and userTel != ''">
+				AND c.userTel = #{userTel}
+		 </if>
+		 <if test="passwd_val != null and passwd_val != ''">
+				AND pyd.passwd_val like '%${passwd_val}%'
+		 </if>
+		 <if test="remark != null and remark != ''">
+				AND pyd.remark like '%${remark}%'
+		 </if>
+	</select>
+	
+	<select id="findYearCardUseDetail"  parameterType="map" resultType="map" >
+		SELECT
+			pyu.yearcard_used_id,
+			pyd.passwd_val,
+			cu.nick_name,cu.userTel,cu.age,
+			pyu.use_date AS 'use_date',
+			n.device_name,
+			n.ne_no AS 'ne_no',
+			po.inspect_code AS 'inspect_code',
+			c.company_name AS 'company_name'
+		FROM
+		promotion_yearcard_used pyu
+		LEFT JOIN ne n ON pyu.ne_id = n.ne_id
+		LEFT JOIN company c ON pyu.company_id = c.company_id
+		LEFT JOIN promotion_yearcard_detail pyd ON pyd.yearcard_detail_id = pyu.yearcard_detail_id
+		LEFT JOIN pay_order po ON po.order_id = pyu.pay_order_id
+		LEFT JOIN customer cu ON cu.customer_id = pyu.customer_id
+		WHERE
+		pyu.yearcard_detail_id=#{yearcard_detail_id}
+		<if test="ne_no != null and ne_no != ''">
+			AND (n.ne_no like '%${ne_no}%' or n.device_name like '%${ne_no}%')
+		</if>
+		 <if test="userTel != null  and userTel != ''">
+				 		AND cu.userTel like '%${userTel}%'
+			</if>
+		
+		<if test="startDate != null and startDate != ''">and pyu.use_date >= #{startDate}</if>
+		<if test="endDate != null and endDate != ''">and pyu.use_date <![CDATA[ < ]]>#{endDate}</if>
+		GROUP BY pyu.yearcard_used_id
+		ORDER BY pyu.use_date DESC 
+		LIMIT ${start},${limit}
+			
+	</select>
+	
+	<select id="findYearCardUseDetailCount"  parameterType="map"  resultType="int" >
+		SELECT
+			count(1)
+		FROM
+			(SELECT
+			pyu.yearcard_used_id,
+			pyd.passwd_val,
+			cu.nick_name,cu.userTel,cu.age,
+			pyu.use_date AS 'use_date',
+			n.device_name,
+			n.ne_no AS 'ne_no',
+			po.inspect_code AS 'inspect_code',
+			c.company_name AS 'company_name'
+		FROM
+		promotion_yearcard_used pyu
+		LEFT JOIN ne n ON pyu.ne_id = n.ne_id
+		LEFT JOIN company c ON pyu.company_id = c.company_id
+		LEFT JOIN promotion_yearcard_detail pyd ON pyd.yearcard_detail_id = pyu.yearcard_detail_id
+		LEFT JOIN pay_order po ON po.order_id = pyu.pay_order_id
+		LEFT JOIN customer cu ON cu.customer_id = pyu.customer_id
+		WHERE
+		pyu.yearcard_detail_id=#{yearcard_detail_id}
+		<if test="ne_no != null and ne_no != ''">
+			AND (n.ne_no like '%${ne_no}%' or n.device_name like '%${ne_no}%')
+		</if>
+		 <if test="userTel != null  and userTel != ''">
+				 		AND cu.userTel like '%${userTel}%'
+			</if>
+		
+		<if test="startDate != null and startDate != ''">and pyu.use_date >= #{startDate}</if>
+		<if test="endDate != null and endDate != ''">and pyu.use_date <![CDATA[ < ]]>#{endDate}</if>
+		GROUP BY pyu.yearcard_used_id
+		)a
+	</select>
+	
+	<update id="cancellationYearCard" parameterType="java.util.Map"  >
+		UPDATE 
+			promotion_yearcard 
+		SET 
+			enable_status = #{enable_status},
+			update_by = #{update_by}, 
+ 			update_date = #{update_date}
+		WHERE yearcard_id = #{yearcard_id}
+	</update>
+	
+	<update id="updateTimeoutInvalid" parameterType="java.util.Map" >
+		UPDATE promotion_yearcard 
+			SET 
+ 				enable_status = 1 
+ 			WHERE
+			<![CDATA[end_time <= #{end_time}]]>
+			AND 
+			yearcard_id = #{yearcard_id}
+	</update>
+	
+	<update id="updateYearCard" parameterType="java.util.Map" >
+		UPDATE promotion_yearcard SET 
+			company_id = #{buyer_id},
+			hierarchy  = #{buyer_hierarchy},
+			start_time = #{start_time},
+	        end_time = #{end_time},
+			update_by  = #{update_by},
+			update_date = #{update_date},
+			remark = #{remark}
+		WHERE yearcard_id = #{yearcard_id}
+	</update>
+	<!-- <update id="updateYearCardDetailCompany"  parameterType="java.util.Map" >
+		UPDATE promotion_yearcard_detail SET 
+			res_id = #{company_id},
+			hierarchy  = #{hierarchy},
+			target_type = #{target_type},
+			start_time = #{start_time},
+			end_time = #{end_time},
+			update_by  = #{update_by},
+			update_date = #{update_date}
+		WHERE yearcard_id = #{yearcard_id}
+	</update> -->
+	
+	<update id="updateYearCardDetail"  parameterType="java.util.Map" >
+		UPDATE promotion_yearcard_detail SET 
+		<if test="start_time != null and start_time != ''">
+		start_time = #{start_time},
+		</if>
+		<if test="end_time != null and end_time != ''">
+		end_time = #{end_time},
+		</if>	
+		<if test="remark != null and remark != ''">
+		remark = #{remark},
+		</if>
+		<if test="enable_status != null and enable_status != ''">
+		enable_status = #{enable_status},
+		</if>
+			update_by  = #{update_by},
+			update_date = #{update_date}
+		<where>
+		<if test="yearcard_id != null and yearcard_id != ''">
+		and yearcard_id = #{yearcard_id}
+		</if>
+		<if test="yearcard_detail_id != null and yearcard_detail_id != ''">
+		and yearcard_detail_id = #{yearcard_detail_id}
+		</if>
+		<if test="use_status != null and use_status != ''">
+		 and use_status = #{use_status}
+		</if>
+		</where> 
+	</update>
+	
+	<update id="updateYearCardResCompany"  parameterType="java.util.Map" >
+		UPDATE promotion_yearcard_res SET 
+			res_id = #{company_id},
+			hierarchy  = #{hierarchy},
+			target_type = #{target_type},
+			update_by  = #{update_by},
+			update_date = #{update_date}
+		WHERE yearcard_id = #{yearcard_id}
+	</update>
+	
+	<select id="getNeByYearCardId" parameterType="map" resultType="map" >
+		SELECT 
+		pyr.res_id ne_id,
+		n.ne_no 
+		FROM  promotion_yearcard_res pyr
+		LEFT JOIN ne n ON pyr.res_id = n.ne_id
+		WHERE pyr.target_type=2 and pyr.yearcard_id = #{yearcard_id}
+	</select>
+	
+	<update id="distributionYearCardId" parameterType="java.util.Map">
+		UPDATE promotion_yearcard SET 
+			company_id = #{company_id},
+			hierarchy  = #{hierarchy},
+			update_by  = #{update_by},
+			update_date  = #{update_date}
+		WHERE batch_no = #{batch_no}
+	</update>
+	
+	<select id="queryYearCardUnusedDetail" parameterType="string" resultType="int" >
+		SELECT COUNT(*) FROM promotion_yearcard_detail pyd WHERE pyd.yearcard_id = #{yearcard_id}  AND pyd.use_status = 0
+	</select>
+	
+	<!-- 年卡统计 -->
+	<select id="findYearCardStatistics" parameterType="map" resultType="map">
+		SELECT  
+			c.company_name AS 'company_name',
+			cu.user_name AS 'user_name',
+			cu.mobile AS 'mobile',
+			py.batch_cnt AS 'batch_cnt',
+			COALESCE(sum(pyu.use_times),0) AS 'use_times',
+			(py.batch_cnt - COALESCE(sum(pyu.use_status),0))  AS 'unused_num'
+			FROM promotion_yearcard py 
+			LEFT JOIN promotion_yearcard_detail pyd ON  pyd.yearcard_id = py.yearcard_id 
+			LEFT JOIN company c ON py.company_id = c.company_id 
+			LEFT JOIN promotion_yearcard_used pyu ON pyu.yearcard_detail_id = pyd.yearcard_detail_id
+			LEFT JOIN customer cu ON cu.customer_id = pyu.customer_id  
+		WHERE 1=1 
+		<if test="company_id != null  and company_id != ''">
+			 		AND c.company_id = #{company_id}
+		</if>
+		 <if test="company_name != null  and company_name != ''">
+			 		AND c.company_name like '%${company_name}%'
+		</if>
+		 <if test="mobile != null  and mobile != ''">
+			 		AND cu.mobile like '%${mobile}%'
+		</if>
+		<if test="hierarchy!= null and hierarchy!=''">
+					AND py.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		GROUP BY py.yearcard_id
+		<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+	</select>
+	<!--  年卡统计 数量-->
+	<select id="findYearCardStatisticsCount" parameterType="map" resultType="int">
+		SELECT COUNT(1) FROM(
+		SELECT  
+			c.company_name AS 'company_name',
+			cu.user_name AS 'user_name',
+			cu.mobile AS 'mobile',
+			py.batch_cnt AS 'batch_cnt',
+			COALESCE(sum(pyu.use_times),0) AS 'use_times',
+			(py.batch_cnt - COALESCE(sum(pyu.use_status),0))  AS 'unused_num'
+			FROM promotion_yearcard py 
+			LEFT JOIN promotion_yearcard_detail pyd ON  pyd.yearcard_id = py.yearcard_id 
+			LEFT JOIN company c ON py.company_id = c.company_id 
+			LEFT JOIN promotion_yearcard_used pyu ON pyu.yearcard_detail_id = pyd.yearcard_detail_id
+			LEFT JOIN customer cu ON cu.customer_id = pyu.customer_id  
+		WHERE 1=1 
+		<if test="company_id != null  and company_id != ''">
+			 		AND c.company_id = #{company_id}
+		</if>
+		 <if test="company_name != null  and company_name != ''">
+			 		AND c.company_name like '%${company_name}%'
+		</if>
+		 <if test="mobile != null  and mobile != ''">
+			 		AND cu.mobile like '%${mobile}%'
+		</if>
+		<if test="hierarchy!= null and hierarchy!=''">
+					AND py.hierarchy REGEXP '${hierarchy}' 
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		GROUP BY py.yearcard_id
+		)r
+	</select>
+	
+	<select id="findYearCardScope" parameterType="map" resultType="map">
+	    SELECT 
+		    n.ne_id AS 'ne_id' , 
+		    n.ne_no AS 'ne_no',
+		    n.device_name AS 'device_name',
+			c.company_name AS 'company_name',
+			c.company_id,
+			pyr.target_type AS 'target_type',
+			nec.company_name AS 'necompany_name',
+			nec.company_id
+	  	FROM  promotion_yearcard_res  pyr
+		LEFT JOIN ne n ON n.ne_id = pyr.res_id 
+		LEFT JOIN company c ON  c.company_id = pyr.res_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6) 
+        WHERE pyr.yearcard_id =  #{yearcard_id}
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if>
+		 GROUP BY pyr.res_id
+		  <if test="start != null and start != ''">
+				 limit ${start},${limit}
+		 </if>
+		
+	</select>
+	<select id="findYearCardScopeCount" parameterType="map" resultType="int">
+		 SELECT count(*) FROM(
+	  	 SELECT 
+		    n.ne_id AS 'ne_id' , 
+		    n.ne_no AS 'ne_no',
+		    n.device_name AS 'device_name',
+			c.company_name AS 'company_name',
+			pyr.target_type AS 'target_type',
+			nec.company_name AS 'necompany_name'
+	  	FROM  promotion_yearcard_res  pyr
+		LEFT JOIN ne n ON n.ne_id = pyr.res_id 
+		LEFT JOIN company c ON  c.company_id = pyr.res_id 
+		LEFT JOIN company nec ON  nec.company_id = SUBSTRING(n.hierarchy,6,6) 
+        WHERE pyr.yearcard_id =  #{yearcard_id}
+		 <if test="ne_no != null and ne_no != ''">
+				AND n.ne_no LIKE '%${ne_no}%'
+		 </if>
+		 <if test="device_name != null and device_name != ''">
+				AND n.device_name LIKE '%${device_name}%'
+		 </if>
+		 GROUP BY pyr.res_id ) r
+	</select>
+	
+	<update id="yearCardTimeoutInvalid">
+	
+		UPDATE promotion_yearcard_detail 
+ 			SET 
+ 				enable_status = 0 
+ 			WHERE 
+ 			  <![CDATA[end_time <= NOW()]]>
+ 			AND use_status = 1
+		
+	</update>
+	
+	<delete id="deletePromotionYearcardRes" parameterType="map" >
+		DELETE FROM promotion_yearcard_res WHERE yearcard_id = #{yearcard_id}
+	</delete>
+	
+	
+	
+	<!-- 以下：年卡接口新增查询年卡码方法 -->
+	<select id="findYearCardDetailById" parameterType="string" resultType="string" >
+ 		select passwd_val from promotion_yearcard_detail where yearcard_detail_id = #{yearcard_detail_id}
+ 	</select>
+	<!-- 以下：年卡接口新增查询年卡码方法 -->
+	<select id="getPasswdvalByBatchNo" parameterType="string" resultType="map" >
+ 		SELECT
+			pyd.passwd_val, pyd.yearcard_detail_id, pyd.yearcard_id
+		FROM
+			promotion_yearcard_detail pyd
+		JOIN promotion_yearcard py ON py.yearcard_id = pyd.yearcard_id
+		WHERE
+			py.batch_no = #{batch_no}
+ 	</select>
+ 	
+ 	<select id="findYearCardReportform" parameterType="map" resultType="map">
+ 		SELECT
+			pyd.yearcard_detail_id,
+			py.company_id,
+			c.company_name,
+			pyd.passwd_val,
+			py.yearcard_type,
+			pyd.yearcard_times,
+			pyd.left_times,
+			pyd.remark,
+			COUNT(pyu.yearcard_detail_id) AS 'used_count',
+			pyd.enable_status,
+			py.batch_no,
+			pyd.create_date
+		FROM
+			promotion_yearcard_detail pyd
+		LEFT JOIN promotion_yearcard py ON pyd.yearcard_id = py.yearcard_id
+		LEFT JOIN promotion_yearcard_used pyu ON pyu.yearcard_detail_id = pyd.yearcard_detail_id
+		LEFT JOIN company c ON c.company_id = py.company_id
+		WHERE py.hierarchy LIKE '%${hierarchy}%'  
+		<if test="company_id != null  and company_id != ''">
+			 		AND c.company_id = #{company_id}
+		</if>
+		<if test="starttime != null and starttime != ''">
+					AND  pyd.create_date <![CDATA[ > ]]>DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="endtime != null  and endtime != ''">
+			 		AND  pyd.create_date <![CDATA[ < ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d 23:59:59')
+		</if>
+		<if test="yearcard_type != null  and yearcard_type != ''">
+			 		AND py.yearcard_type = #{yearcard_type}
+		</if>
+		
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		<if test="enable_status != null  and enable_status != '' and enable_status!='-1'">
+			 		AND pyd.enable_status = #{enable_status}
+		</if>
+		<if test="passwd_val != null and passwd_val != ''">
+					AND pyd.passwd_val LIKE '${passwd_val}%'
+		</if>
+		<if test="batch_no != null and batch_no != ''">
+					AND py.batch_no LIKE '${batch_no}%'
+		</if>
+		<if test="remark != null and remark != ''">
+					AND pyd.remark LIKE '%${remark}%'
+		</if>
+		GROUP BY pyd.yearcard_detail_id
+		order by py.company_id asc,py.hierarchy  asc,py.batch_no asc,pyd.enable_status desc
+		limit ${start},${limit}
+ 	</select>
+ 	<select id="findYearCardReportformCount" parameterType="map" resultType="int">
+ 		SELECT
+			COUNT(*)
+		FROM
+				(SELECT
+			pyd.yearcard_detail_id,
+			py.company_id,
+			c.company_name,
+			pyd.passwd_val,
+			py.yearcard_type,
+			pyd.yearcard_times,
+			pyd.left_times,
+			COUNT(pyu.yearcard_detail_id) AS 'user_count'	
+		FROM
+			promotion_yearcard_detail pyd
+		LEFT JOIN promotion_yearcard py ON pyd.yearcard_id = py.yearcard_id
+		LEFT JOIN promotion_yearcard_used pyu ON pyu.yearcard_detail_id = pyd.yearcard_detail_id
+		LEFT JOIN company c ON c.company_id = py.company_id
+		WHERE py.hierarchy LIKE '%${hierarchy}%'  
+		<if test="company_id != null  and company_id != ''">
+			 		AND c.company_id = #{company_id}
+		</if>
+		<if test="starttime != null and starttime != ''">
+					AND  pyd.create_date<![CDATA[ > ]]>DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="endtime != null  and endtime != ''">
+			 		AND  pyd.create_date <![CDATA[ < ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d 23:59:59')
+		</if>
+		<if test="yearcard_type != null  and yearcard_type != ''">
+			 		AND py.yearcard_type = #{yearcard_type}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		<if test="enable_status != null  and enable_status != '' and enable_status!='-1'">
+			 		AND pyd.enable_status = #{enable_status}
+		</if>
+		<if test="passwd_val != null and passwd_val != ''">
+					AND pyd.passwd_val LIKE '${passwd_val}%'
+		</if>
+		<if test="batch_no != null and batch_no != ''">
+					AND py.batch_no LIKE '${batch_no}%'
+		</if>
+		<if test="remark != null and remark != ''">
+					AND pyd.remark LIKE '%${remark}%'
+		</if>
+		GROUP BY pyd.yearcard_detail_id)a
+ 	</select>
+ 	
+ 	<select id="findYearcrdByDay"  parameterType="map" resultType="map">
+ 		SELECT
+			pyu.yearcard_detail_id,
+			pyd.passwd_val,
+			py.yearcard_type,
+			py.company_id AS 'buyer_id',
+			c.company_name AS 'buyer_name',
+			ifnull(COUNT(pyu.yearcard_used_id),0) AS 'used_count',
+			DATE_FORMAT(pyu.use_date,'%Y-%m-%d') use_date,
+			pyd.remark
+		FROM
+			promotion_yearcard_used pyu
+		JOIN promotion_yearcard_detail pyd ON pyd.yearcard_detail_id = pyu.yearcard_detail_id
+		JOIN promotion_yearcard py ON py.yearcard_id  = pyd.yearcard_id
+		LEFT JOIN company c ON c.company_id = py.company_id
+		WHERE py.hierarchy LIKE '%${hierarchy}%'
+		<if test="yearcard_type != null  and yearcard_type != ''">
+			AND py.yearcard_type = #{yearcard_type}
+		</if>
+		<if test="company_id != null  and company_id != ''">
+			AND py.company_id = #{company_id}
+		</if>
+		<if test="yearcard_detail_id != null  and yearcard_detail_id != ''">
+			AND pyu.yearcard_detail_id = #{yearcard_detail_id}
+		</if>
+		<if test="starttime != null and starttime != ''">
+			AND pyu.use_date <![CDATA[ > ]]>DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="endtime != null  and endtime != ''">
+			AND pyu.use_date <![CDATA[ < ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d 23:59:59')
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		<if test="enable_status != null  and enable_status != '' and enable_status!='-1'">
+			 		AND pyd.enable_status = #{enable_status}
+		</if>
+		<if test="passwd_val != null and passwd_val != ''">
+					AND pyd.passwd_val LIKE '${passwd_val}%'
+		</if>
+		<if test="batch_no != null and batch_no != ''">
+					AND py.batch_no LIKE '${batch_no}%'
+		</if>
+		<if test="remark != null and remark != ''">
+			AND pyd.remark LIKE '%${remark}%'
+		</if>
+		GROUP BY
+			pyu.yearcard_detail_id,DATE_FORMAT(pyu.use_date,'%Y-%m-%d')
+		ORDER BY  py.company_id asc,py.hierarchy  asc,py.batch_no asc,pyd.enable_status desc ,DATE_FORMAT(pyu.use_date,'%Y-%m-%d') DESC
+		limit ${start},${limit}
+ 	</select>
+ 	<select id="findYearcrdByDayCount"  parameterType="map" resultType="int">
+ 		SELECT COUNT(*) FROM (
+ 		SELECT
+			pyu.yearcard_detail_id,
+			pyd.passwd_val,
+			py.yearcard_type,
+			py.company_id AS 'buyer_id',
+			COUNT(pyu.yearcard_used_id) AS 'used_count',
+			DATE_FORMAT(pyu.use_date,'%Y-%m-%d') use_date
+		FROM
+			promotion_yearcard_used pyu
+		 JOIN promotion_yearcard_detail pyd ON pyd.yearcard_detail_id = pyu.yearcard_detail_id
+		 JOIN promotion_yearcard py ON py.yearcard_id  = pyd.yearcard_id
+		WHERE py.hierarchy LIKE '%${hierarchy}%'
+		<if test="yearcard_type != null  and yearcard_type != ''">
+			AND py.yearcard_type = #{yearcard_type}
+		</if>
+		<if test="company_id != null  and company_id != ''">
+			AND py.company_id = #{company_id}
+		</if>
+		<if test="yearcard_detail_id != null  and yearcard_detail_id != ''">
+			AND pyu.yearcard_detail_id = #{yearcard_detail_id}
+		</if>
+		<if test="starttime != null and starttime != ''">
+			AND pyu.use_date <![CDATA[ > ]]>DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+		</if>
+		<if test="endtime != null  and endtime != ''">
+			AND pyu.use_date <![CDATA[ < ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d 23:59:59')
+		</if>
+		<if test="remark != null and remark != ''">
+			AND pyd.remark LIKE '%${remark}%'
+		</if>
+		<if test="enable_status != null  and enable_status != '' and enable_status!='-1'">
+			 		AND pyd.enable_status = #{enable_status}
+		</if>
+		<if test="passwd_val != null and passwd_val != ''">
+					AND pyd.passwd_val LIKE '${passwd_val}%'
+		</if>
+		<if test="batch_no != null and batch_no != ''">
+					AND py.batch_no LIKE '${batch_no}%'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+			AND py.hierarchy LIKE '${select_hierarchy}%'
+		</if>
+		GROUP BY
+			pyu.yearcard_detail_id,DATE_FORMAT(pyu.use_date,'%Y-%m-%d') )t
+ 	</select>
+ 	
+ 	<select id="findYearcardDetailSum" parameterType="map" resultType="map">
+		SELECT
+			COUNT(a.yearcard_detail_id) AS 'yearcardSum',
+			ifnull(SUM(a.used_count),0) AS 'useCountSum'
+			FROM
+				(
+					SELECT
+					pyd.yearcard_detail_id,
+					COUNT(pyu.yearcard_used_id) AS 'used_count'	
+				FROM
+					promotion_yearcard_detail pyd
+				JOIN promotion_yearcard py ON pyd.yearcard_id = py.yearcard_id
+				LEFT JOIN promotion_yearcard_used pyu ON pyu.yearcard_detail_id = pyd.yearcard_detail_id
+				WHERE py.hierarchy LIKE '%${hierarchy}%'  
+				<if test="company_id != null  and company_id != ''">
+					 		AND py.company_id = #{company_id}
+				</if>
+				<if test="starttime != null and starttime != ''">
+							AND pyd.create_date <![CDATA[ > ]]>DATE_FORMAT(#{starttime},'%Y-%m-%d %H:%i:%s')
+				</if>
+				<if test="endtime != null  and endtime != ''">
+					 		AND pyd.create_date <![CDATA[ < ]]> DATE_FORMAT(#{endtime},'%Y-%m-%d 23:59:59')
+				</if>
+				<if test="yearcard_type != null  and yearcard_type != ''">
+					 		AND py.yearcard_type = #{yearcard_type}
+				</if>
+				<if test="select_hierarchy != null and select_hierarchy != ''">
+							AND py.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+				<if test="enable_status != null  and enable_status != '' and enable_status!='-1'">
+			 		AND pyd.enable_status = #{enable_status}
+				</if>
+				<if test="passwd_val != null and passwd_val != ''">
+							AND pyd.passwd_val LIKE '${passwd_val}%'
+				</if>
+				<if test="batch_no != null and batch_no != ''">
+							AND py.batch_no LIKE '${batch_no}%'
+				</if>
+				<if test="remark != null and remark != ''">
+					AND pyd.remark LIKE '%${remark}%'
+				</if>
+				GROUP BY pyd.yearcard_detail_id
+				) a
+ 	</select>
+ 	
+</mapper> 

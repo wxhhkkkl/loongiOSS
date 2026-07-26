@@ -1,0 +1,150 @@
+<beans xmlns="http://www.springframework.org/schema/beans"  
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"  
+           xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd"  
+           default-lazy-init="true">  
+      
+      	<bean id="wxWorkJob" class="com.plat.action.quantz.WxWorkJob"/>
+		<bean id="GDCloudMapJob" class="com.plat.action.quantz.CloudMapWorkJob"/>
+		<bean id="passwdYearCardJob" class="com.plat.action.quantz.PasswdYearCardJob"/>
+		<bean id="CheckOrderJob" class="com.plat.action.quantz.OrderCheckWorkJob"/>
+		<bean id="ErpWorkJob" class="com.plat.action.quantz.ErpWorkJob"/>
+		<bean id="LeaseOrderJob" class="com.plat.action.quantz.LeaseOrderJob"/>
+		<bean id="leaseOrderJobRentWithdrawal" class="com.plat.action.quantz.LeaseOrderJob"/>
+		<bean id="DownloadTargetReportJob" class="com.plat.action.quantz.DownloadTargetReportJob"/>
+		<bean id="EnterpriseBrainJob" class="com.plat.action.quantz.EnterpriseBrainJob"/>
+		
+		
+   	    <bean id="wxJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">  
+	        <property name="targetObject" ref="wxWorkJob" />  
+	        <property name="targetMethod" value="wxDownBillList" />  
+	        <!--将并发设置为false-->  
+	        <property name="concurrent" value="false" />  
+	    </bean>	 		
+		      
+      	 <bean id="wxWorkTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">  
+	        <property name="jobDetail" ref="wxJobDetail" />
+	        <property name="cronExpression" value="0 21 04 * * ? *" />
+	    </bean>
+	     <bean id="passwdYearCardTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">  
+	        <property name="jobDetail" ref="passwdYearCardJobDetail" />   
+	        <property name="cronExpression" value="0 35 0/4 * * ?" />
+	    </bean>
+	    <bean id="passwdYearCardJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">  
+	        <property name="targetObject" ref="passwdYearCardJob" />  
+	        <property name="targetMethod" value="passwdYearCardTimeoutInvalid" />  
+	        <!--将并发设置为false-->  
+	        <property name="concurrent" value="false" />  
+	    </bean> 
+		<bean id="GDCloudMapJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="GDCloudMapJob" />
+			<property name="targetMethod" value="cloudMapJob" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		<bean id="GDCloudMapWorkTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="GDCloudMapJobDetail" />
+			<property name="cronExpression" value="0 0 1 * * ? *" />
+		</bean>
+		<bean id="CheckOrderJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="CheckOrderJob" />
+			<property name="targetMethod" value="CheckOrderJob" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		<bean id="CheckOrderWorkTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="CheckOrderJobDetail" />
+			<property name="cronExpression" value="0 10 2 * * ? *" />
+		</bean>
+		
+		<bean id="ErpWorkJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="ErpWorkJob" />
+			<property name="targetMethod" value="runErpWorkJob" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		<bean id="ErpWorkJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="ErpWorkJobDetail" />
+			<property name="cronExpression" value="0 27 * * * ?" /> 
+			<!-- <property name="cronExpression" value="0 13 * * * ?" />-->
+		</bean>
+		
+		<bean id="LeaseOrderJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="LeaseOrderJobDetail" />
+			<property name="cronExpression" value="0 59 23 L * ?" />
+		</bean>
+		
+		<bean id="LeaseOrderJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="LeaseOrderJob" />
+			<property name="targetMethod" value="leaseOrderJobTimeoutInvalid" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		
+		<bean id="LeaseOrderRentWithdrawalTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="LeaseOrderRentWithdrawalJobDetail" />
+			<property name="cronExpression" value="0 0 1 * * ?" />
+		</bean>
+		
+		<bean id="LeaseOrderRentWithdrawalJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="leaseOrderJobRentWithdrawal" />
+			<property name="targetMethod" value="leaseOrderJobBeOverdueRentWithdrawal" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		<bean id="NeRentStatusTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+			<property name="jobDetail" ref="NeRentStatusJobDetail" />
+			<property name="cronExpression" value="0 8 0/1 * * ?" />
+		</bean>
+		
+		<bean id="NeRentStatusJobDetail" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">
+			<property name="targetObject" ref="leaseOrderJobRentWithdrawal" />
+			<property name="targetMethod" value="changeNeStatus" />
+			<!--将并发设置为false-->
+			<property name="concurrent" value="false" />
+		</bean>
+		
+		
+		<bean id="downloadTargetReportJob" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">  
+	        <property name="targetObject" ref="DownloadTargetReportJob" />  
+	        <property name="targetMethod" value="downloadTargetReport" />  
+	        <!--将并发设置为false-->  
+	        <property name="concurrent" value="false" />  
+	    </bean>	 		
+		      
+      	 <bean id="downloadTargetReportJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">  
+	        <property name="jobDetail" ref="downloadTargetReportJob" />
+	        <property name="cronExpression" value="30 0/15 * * * ? *" />
+	    </bean>
+		
+		<bean id="enterpriseBrainJob" class="org.springframework.scheduling.quartz.MethodInvokingJobDetailFactoryBean">  
+	        <property name="targetObject" ref="EnterpriseBrainJob" />  
+	        <property name="targetMethod" value="insertEnterpriseBrainConfig" />  
+	        <!--将并发设置为false-->  
+	        <property name="concurrent" value="false" />  
+	    </bean>	 		
+		      
+      	 <bean id="enterpriseBrainJobTrigger" class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">  
+	        <property name="jobDetail" ref="enterpriseBrainJob" />
+	         <property name="cronExpression" value="0 0 12 1 * ? *" /> 
+	     <!--  <property name="cronExpression" value="25 1 0 * * ? *" /> -->
+	        
+	    </bean>
+		
+		
+        <bean id="scheduler" class="org.springframework.scheduling.quartz.SchedulerFactoryBean" lazy-init="false">  
+            <property name="triggers">  
+                <list> 
+                   <ref bean="wxWorkTrigger" />
+				  <!-- <ref bean="GDCloudMapWorkTrigger"/> -->
+				  <ref bean="passwdYearCardTrigger" />
+				  <ref bean="CheckOrderWorkTrigger"	/>
+				<!-- <ref bean="LeaseOrderJobTrigger"	/>--> 
+				  <ref bean="ErpWorkJobTrigger"	/>
+				 <!-- <ref bean="LeaseOrderRentWithdrawalTrigger"/>-->
+				<ref bean="NeRentStatusTrigger"/>
+				<ref bean="downloadTargetReportJobTrigger"/>
+				<ref bean="enterpriseBrainJobTrigger"/>
+				</list>
+            </property>  
+        </bean>  
+</beans>  

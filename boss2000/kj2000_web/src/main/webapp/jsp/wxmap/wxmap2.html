@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="initial-scale=1.0, user-scalable=no, width=device-width">
+    <title>附近设备</title>
+    <link rel="stylesheet" href="https://cache.amap.com/lbs/static/main.css"/>
+    <script type="text/javascript"
+            src="https://webapi.amap.com/maps?v=1.4.12&key=350921ce6d9754c1777d35f827dd1c16"></script>
+    <style type="text/css">
+         .title{
+            font: 13px 'Microsoft Yahei';
+            color: #09f
+        }
+          #panel {
+            position: absolute;
+            background-color: white;
+            max-height: 90%;
+            overflow-y: auto;
+            top: 10px;
+            right: 10px;
+            width: 200px;
+        }
+    </style>
+</head>
+<body style='font-size:12px'>
+<div id="mapContainer"></div>
+  <div id="panel"></div>
+<script type="text/javascript">
+    var map;  
+  var mar;
+     var  center =[];
+     var marker = new Array();  
+     var windowsArr = new Array();
+         var search;
+    //初始化地图对象，加载地图
+    var map = new AMap.Map("mapContainer", {
+            resizeEnable: true,
+          //  zoom: 12 //地图显示的缩放级别
+    });
+  
+  			//定位
+            map.plugin('AMap.Geolocation', function() {
+                geolocation = new AMap.Geolocation({
+                    enableHighAccuracy: true,//是否使用高精度定位，默认:true
+                    timeout: 10000,          //超过10秒后停止定位，默认：无穷大
+                  noGeoLocation:0,
+                  extensions:'base',
+                  GeoLocationFirst:true,
+                    buttonOffset: new AMap.Pixel(10, 20),//定位按钮与设置的停靠位置的偏移量，默认：Pixel(10, 20)
+                    zoomToAccuracy: true,      //定位成功后调整地图视野范围使定位位置及精度范围视野内可见，默认：false
+                    buttonPosition:'RB'
+                });
+                map.addControl(geolocation);
+                geolocation.getCurrentPosition();
+                AMap.event.addListener(geolocation, 'complete', onComplete);//返回定位信息
+                AMap.event.addListener(geolocation, 'error', onError);      //返回定位出错信息
+               
+            });
+            //解析定位结果
+            function onComplete(data) {
+                var str = ['定位成功'];
+                str.push('经度：' + data.position.getLng());
+                str.push('纬度：' + data.position.getLat());
+                  center  = [data.position.getLng(), data.position.getLat()];
+                  
+                 
+                      var searchOptions = {
+                          map:map,
+                    //      panel:'panel',
+                          keywords:'',
+                          pageSize:55,
+                          orderBy:'_distance:ASC',
+                        zoom:5,
+                      };
+                      //加载CloudDataSearch服务插件
+                      AMap.service(["AMap.CloudDataSearch"], function() {
+                          search = new AMap.CloudDataSearch('5be3f8917bbf195c077ebb9c', searchOptions); //
+                          search.searchNearBy(center, 10000, function(status, result){
+                          		var resultArr = result.datas;
+                            var resultNum = result.count;
+                            for(var i = 0; i < resultNum; i++){
+                               addmarker(i, resultArr[i] ); 
+                            }
+                            
+                          });
+                      });
+                  
+                  
+                  
+                  
+                //如为IP精确定位结果则没有精度信息
+                if(data.accuracy){
+                     str.push('精度：' + data.accuracy + ' 米');
+                }
+                str.push('是否经过偏移：' + (data.isConverted ? '是' : '否'));
+                document.getElementById('tip').innerHTML = str.join('<br>');
+            }
+    
+  //  addCloudLayer();
+//添加marker和infowindow     
+function addmarker(i, d){ 
+     var lngX = d._location.getLng();  
+     var latY = d._location.getLat();  
+      var s=new AMap.Size(40, 50);
+    var iconimg = new AMap.Icon({
+        size:s            
+    });
+
+     var markerOption = {  
+        map:map,  
+        icon:iconimg,
+        offset: new AMap.Pixel(-10,-30),
+        position:new AMap.LngLat(lngX, latY)    
+    };    
+  
+      mar = new AMap.Marker(markerOption);    
+    marker.push(new AMap.LngLat(lngX, latY));  
+   
+    var infoWindow = new AMap.InfoWindow({
+        content: "<font class='title'>" + d._name + "</font><hr/>" + "地址：" + d._address + "<br />" + "联系电话：" + d.telephone+"<br />",
+        size: new AMap.Size(0, 0),
+        autoMove: true,
+        offset: new AMap.Pixel(0, -25)
+    });
+    windowsArr.push(infoWindow);     
+    var aa = function(){
+      infoWindow.open(map, new AMap.LngLat(lngX, latY));};    
+    AMap.event.addListener(mar, "click", aa);   
+}  
+  
+</script>
+ <script type="text/javascript" src="https://webapi.amap.com/demos/js/liteToolbar.js"></script>
+</body>
+</html>

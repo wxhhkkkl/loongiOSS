@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platOrg"> 
+      
+     <select id="queryPlatOrg" parameterType="PlatOrg"  resultType="PlatOrg"> 
+	      SELECT * FROM plat_org ORDER BY createTime DESC
+	</select>
+	
+	 <select id="getFlatOrgById" parameterType="PlatOrg" resultType="PlatOrg">  
+        select * from plat_org where orgId = #{orgId}  
+    </select> 
+    
+    <select id="getChildrenFlatOrgs" parameterType="PlatOrg" resultType="PlatOrg">  
+        select * from plat_org where status=1 and orgPid = #{orgId}  
+    </select>
+    
+    <select id="getAllChildrenById" parameterType="PlatOrg" resultType="PlatOrg">  
+         select a.* from plat_org a where a.orgId = #{orgId}
+          union all
+         select a.* from plat_org b, plat_org a  where a.orgPid = b.orgId 
+    </select>
+    
+	<select id="findPlatOrgCount" parameterType="PlatOrg"
+		resultType="int"> 
+	      SELECT COUNT(1) FROM plat_org
+	</select>
+	
+	<select id="getPlatOrgByTreeId" parameterType="PlatOrg"  resultType="PlatOrg"> 
+	      SELECT p2.* FROM plat_org p1 ,plat_org p2 where p2.orgPid = p1.orgId
+	      <if test="orgId != null and orgId != ''">
+	         And p2.orgId = #{orgId}
+	      </if>
+	      
+	</select>
+	
+	<update id="updatePlatOrg" parameterType="PlatOrg">
+	     UPDATE plat_org 
+	     <set>
+	        <if test="orgName != null">orgName=#{orgName},</if>
+	        <if test="orgCode != null">orgCode=#{orgCode},</if>
+	        <if test="orgAddr != null">orgAddr=#{orgAddr},</if>
+	        <if test="orgTel != null">orgTel=#{orgTel},</if>
+	        <if test="status != null">status=#{status},</if>
+	        <if test="createTime != null">createTime=#{createTime},</if>
+	        <if test="creator != null">creator=#{creator},</if>
+	        <if test="isLeaf != null">isLeaf=#{isLeaf}</if>
+	     </set>
+	     where orgId=#{orgId}
+	</update>
+	
+	<insert id="insertPlatOrg" parameterType="PlatOrg">
+	    INSERT INTO plat_org(orgName,orgCode,orgAddr,orgTel,status,orgPid,createTime,creator,isLeaf) 
+	    VALUES (#{orgName},#{orgCode},#{orgAddr},#{orgTel},#{status},#{orgPid},#{createTime},#{creator},#{isLeaf})
+	</insert>
+	<!-- 新组织的添加 -->
+	<insert id="insertNewPlatOrg" parameterType="PlatOrg">
+	    INSERT INTO plat_org(orgId,orgName,orgCode,orgAddr,orgTel,status,orgPid,createTime,creator,isLeaf) 
+	    VALUES (#{orgId},#{orgName},#{orgCode},#{orgAddr},#{orgTel},#{status},#{orgPid},#{createTime},#{creator},#{isLeaf})
+	</insert>
+	
+	<delete id="deletePlatOrgById" parameterType="PlatOrg">
+	    DELETE FROM plat_org WHERE orgId = #{orgId}
+	</delete>
+	
+</mapper> 

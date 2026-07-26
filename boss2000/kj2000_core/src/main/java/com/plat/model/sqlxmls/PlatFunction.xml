@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platFunction"> 
+
+	<select id="findPlatFunction" parameterType="PlatFunction"
+		resultType="PlatFunction"> 
+	      SELECT * FROM plat_function
+	    <where>
+	       <if test="functionName != '' and functionName != null">
+	          functionName like '%${functionName}%'
+	       </if>
+	       <if test="functionCode != '' and functionCode != null">
+	          AND functionCode like '%${functionCode}%'
+	       </if>
+	       <if test="resourceId !=  null">
+	          AND resourceId = #{resourceId}   
+	       </if>
+	       <if test="status !=  null">
+	          AND status = #{status}   
+	       </if>
+	    </where>
+	    ORDER BY createTime DESC
+	</select>
+	
+	<!--根据角色查询菜单功能权限-->
+	<select id="findPlatFunctionByRoleId" parameterType="hashmap"
+		resultType="hashmap"> 
+	      SELECT pf.functionId,pf.functionName,prf.roleId FROM plat_function pf 
+	        LEFT JOIN plat_role_function prf ON pf.functionId = prf.functionId AND prf.roleId = #{roleId}
+            WHERE pf.resourceId = #{resourceId} 
+	</select>
+	
+	<select id="findPlatFunctionCount" parameterType="PlatFunction"
+		resultType="int"> 
+	      SELECT COUNT(1) FROM plat_function
+	   <where>
+	       <if test="functionName != '' and functionName != null">
+	          functionName like '%${functionName}%'
+	       </if>
+	       <if test="functionCode != '' and functionCode != null">
+	          AND functionCode like '%${functionCode}%'
+	       </if>
+	       <if test="resourceId !=  null">
+	          AND resourceId = #{resourceId}   
+	       </if>
+	       <if test="status !=  null">
+	          AND status = #{status}   
+	       </if>
+	    </where>
+	</select>
+	
+	<insert id="savePlatFunction" parameterType="platFunction" >
+	    INSERT INTO plat_function(resourceId,functionName,functionCode,status,memo,creator,createTime) 
+	    VALUES(#{resourceId},#{functionName},#{functionCode},#{status},#{memo},#{creator},#{createTime})
+	</insert>
+	
+	<update id="updatePlatFunction" parameterType="platFunction" >
+	     UPDATE plat_function 
+	     <set>
+	     functionName = #{functionName},
+	     <if test="functionCode !='' and functionCode != null">functionCode = #{functionCode},</if>
+	     status = #{status},
+	     resourceId = #{resourceId},
+	     memo = #{memo},
+	     <if test="creator !='' and creator != null">creator = #{creator},</if>
+	     <if test="createTime !='' and createTime != null">createTime = #{createTime}</if>
+	     </set>
+	      WHERE functionId = #{functionId}
+	</update>
+	
+	<delete id="deletePlatFunctionById" parameterType="java.util.List">
+	    DELETE FROM plat_function WHERE functionId IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+ 
+</mapper> 

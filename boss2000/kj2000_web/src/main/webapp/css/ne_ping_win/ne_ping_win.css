@@ -1,0 +1,59 @@
+* {
+	border: none;
+	margin: 0;
+	padding: 0;
+}
+
+.containbox {
+	margin: 0 auto;
+	width: 400px;
+	border: #cccccc solid 0px;
+	padding: 0 20px;
+	font-size: 14px;
+}
+
+.containbox .b-tit {
+	height: 60px;
+	line-height: 60px;
+	border-bottom: #eeeeee solid 1px;
+}
+
+.containbox .b-tit .lab {
+	
+}
+
+.containbox .b-tit span.on {
+	color: #008000;
+}
+
+.containbox .b-tit span.off {
+	color: #F10000;
+}
+
+.containbox .b-tit .sta {
+	float: right;
+	font-size: 16px;
+}
+
+.containbox .b-con {
+	
+}
+
+.containbox .b-con .txt1 {
+	line-height: 46px;
+}
+.containbox .b-con .txt2 {
+	line-height: 46px;
+	display:none;
+}
+
+.containbox .b-con .ing {
+	line-height: 46px;
+	display:inline;
+	color: #F10000;
+}
+.containbox .b-con .result {
+	line-height: 46px;
+	display:none;
+	color: #008000;
+}

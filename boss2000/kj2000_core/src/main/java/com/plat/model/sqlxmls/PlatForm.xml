@@ -1,0 +1,348 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platForm"> 
+    <!-- 
+    <resultType id="flatDicMap" type="PlatDictionary" >
+      <id property="id" column="id"/>
+      <result property="keyname" column="keyname"/>
+      <result property="keyvalue" column="keyvalue"/>
+      <result property="status" column="status"/>
+      <association property="parentDictionary" column="parentid" select="getFlatDicById" />
+    </resultType>
+	 -->
+	<!--查询集成播控平台字典项-->
+	<select id="findDic" parameterType="PlatDictionary" resultType="PlatDictionary"> 
+	      SELECT a.* FROM  v3adbbase.cfg_dictionary a 
+	       JOIN v3adbbase.cfg_dictionary b ON a.parentid = b.id
+		<where>  
+			<if test="keyvalue != '' and keyvalue != null">
+	       AND b.keyvalue = #{keyvalue} 
+			</if>
+	       AND a.status = 1
+		</where>
+	</select>
+	
+	
+	<select id="findCategoryInfo" resultType="hashmap" parameterType="hashmap"> 
+	     SELECT a.id,a.parent_id pid,a.code,a.title FROM voole_cms.cms_category_info a
+            JOIN voole_cms.cms_category_info b  ON a.lft <![CDATA[>= b.lft AND a.rgt <= b.rgt]]>
+            JOIN voole_cms.cms_category_portal_link c ON b.id = c.categoryid
+        <where>
+	       <if test="epgid != '' and epgid != null">
+	       	  c.portalid = #{epgid}
+	       </if>
+	    </where>
+	     GROUP BY a.id
+	</select>
+	
+	<!-- 不用生成树形结构的栏目信息 -->
+	<select id="findCategory" resultType="hashmap" parameterType="hashmap">
+	     SELECT code,title FROM voole_cms.cms_category_info
+	     
+	</select>
+	
+	
+	
+	
+	<select id="findMovieDetialInfo" resultType="hashmap" parameterType="hashmap"> 
+	   SELECT mid,mtype,cnname,years,genre,director,actor,showtime,duration FROM voole_global.res_movieinfo
+        <where>
+	       <if test="mid != '' and mid != null">
+	       	  mid = #{mid}
+	       </if>
+	    </where>
+	</select>
+	
+	<select id="findCname" resultType="hashmap" parameterType="java.util.List"> 
+	   SELECT rm.mid,rm.cnname FROM voole_global.res_movieinfo rm
+	   WHERE rm.mid IN(
+	     <foreach collection="list" item="quickmark" index="index" separator="," >
+	      #{quickmark.mid}
+	    </foreach>
+	     )
+	   
+	</select>
+	
+	
+	<select id="findFid" resultType="hashmap" parameterType="java.util.List">
+	    SELECT rm.cnname,rr.fid FROM voole_global.res_resourceinfo rr,voole_global.res_movieinfo rm
+	     WHERE rr.mid=rm.mid
+	      AND rr.fid IN(
+	    <foreach collection="list" item="statAd" index="index" separator="," >
+	      #{statAd.fid}
+	    </foreach>
+	     )
+	     
+	</select>
+	
+	<select id="findSpInfo" resultType="hashmap"> 
+	      SELECT ispid,ispname
+	      FROM voole_global.res_ispinfo  
+	</select>
+	
+	<select id="findCarouselSpInfos" resultType="hashmap"> 
+	      SELECT DISTINCT ispname,ri.ispid FROM
+	      voole_global.repeat_portal rp,voole_global.res_ispinfo ri WHERE rp.ispid=ri.ispid 
+	</select>
+	
+	<select id="findCpInfo" resultType="hashmap"> 
+	      SELECT cpid,cpname
+	      FROM voole_global.res_cpinfo  
+	</select>
+	
+	<select id="findEpgInfo" resultType="hashmap" parameterType="hashmap"> 
+	     SELECT portalid,portalname,ispid
+	      FROM v3adbbase.v3a_ispportal
+	    <where>
+	       <if test="spid != '' and spid != null">
+	       	  ispid = #{ispid}
+	       </if>
+	    </where> 
+	</select>
+	
+	<select id="findCarouseEpgInfo" resultType="hashmap" parameterType="hashmap"> 
+	     SELECT portalid,portalname,ispid
+	      FROM voole_global.repeat_portal
+	    <where>
+	       <if test="spid != '' and spid != null">
+	       	  ispid = #{ispid}
+	       </if>
+	    </where> 
+	</select>
+	
+	
+	
+	<select id="findProvinceInfo" resultType="hashmap"> 
+	      SELECT ProvinceID id,Name name,Code code FROM ip_province
+	</select>
+	
+	<select id="findAreaInfo" resultType="hashmap" parameterType="hashmap"> 
+	      SELECT ta.Name areaName,ta.Code areaCode,ta.provinceID provinceId,tb.Name provinceName FROM ip_area ta
+	      JOIN ip_province tb ON ta.ProvinceID = tb.ProvinceID 
+	    <where>
+	      <if test="provinceId != null  and provinceId != ''">
+	      	  ta.ProvinceID = #{provinceId}
+	      </if>
+	    </where>
+	</select>
+	
+	<select id="findAreaInfoCount" resultType="int" parameterType="hashmap"> 
+	      SELECT COUNT(1) FROM ip_area ta
+	      JOIN ip_province tb ON ta.ProvinceID = tb.ProvinceID 
+	    <where>
+	      <if test="provinceId != null  and provinceId != ''">
+	      	  ta.ProvinceID = #{provinceId}
+	      </if>
+	    </where>
+	</select>
+	
+	<select id="findMovieinfos" parameterType="hashmap" resultType="hashmap">
+		SELECT sa.seqno,sa.ispid,sa.cpid,sa.mid,sa.lineflag,mi.mtype,mi.genre,mi.series,mi.director,mi.actor,mi.showtime,mi.country,sa.sync_time,mi.cnname 
+		  FROM voole_vrm.vrm_sp_authorlist sa
+		    JOIN voole_global.res_movieinfo mi ON sa.mid=mi.mid
+		    JOIN voole_vrm.vrm_cpmovieinfo cmi ON sa.mid= cmi.mid and cmi.cplineflag = 1
+		    <!-- 
+		    JOIN voole_global.res_mediainfo  rmi ON sa.fid=rmi.fid
+		    LEFT JOIN voole_ad.ad_location_link adll ON sa.mid = adll.contentid AND adll.ad_location_code = #{code} 
+            -->	  
+		   <include refid="movieInfoWhereCase"/>
+		  GROUP BY sa.mid,sa.ispid   
+	</select>
+	
+	<!--影片查询条件-->
+	<sql id="movieInfoWhereCase">
+		  <where>
+	       <if test="ispid != '' and ispid != null">
+	          sa.ispid = #{ispid}
+	       </if>
+	        <if test="cpid != '' and cpid != null">
+	          AND sa.cpid = #{cpid}
+	       </if>
+	        <if test="name != '' and name != null">
+	          AND mi.cnname like '%${name}%'
+	       </if>
+	        <if test="mid != '' and mid != null">
+	          AND sa.mid = #{mid}
+	       </if>
+	        <if test="mtype != '' and mtype != null">
+	          AND mi.mtype = #{mtype}
+	       </if>
+	        <if test="genre != '' and genre != null">
+	          AND mi.genre like '%${genre}%'
+	       </if>
+	        <if test="director != '' and director != null">
+	          AND mi.director like '%${director}%'
+	       </if>
+	        <if test="showtime != '' and showtime != null">
+	          AND mi.showtime like '%${showtime}%'
+	       </if>
+	        <if test="country != '' and country != null">
+	          AND mi.country like '%${country}%'
+	       </if>
+	       <if test="actor != '' and actor != null">
+	          AND mi.actor like '%${actor}%'
+	       </if>
+	       <if test="mids !='' and mids !=null">
+	       	  AND sa.mid IN 
+              <foreach collection="mids" item="mids" index="index" open="(" separator="," close=")">
+                 #{mids}
+              </foreach>
+	       </if>
+	    </where> 
+	</sql>
+	
+	<select id="findMovieinfoCount" parameterType="hashmap" resultType="int">
+		SELECT COUNT(1) AS total FROM (SELECT sa.seqno
+		  FROM voole_vrm.vrm_sp_authorlist sa
+		    JOIN voole_global.res_movieinfo mi ON sa.mid=mi.mid
+		    JOIN voole_vrm.vrm_cpmovieinfo cmi ON sa.mid= cmi.mid AND cmi.cplineflag = 1 
+		    <!--
+		    JOIN voole_global.res_mediainfo  rmi ON sa.fid=rmi.fid
+		    LEFT JOIN voole_ad.ad_location_link adll ON sa.mid = adll.contentid AND adll.ad_location_code = #{code} 
+		    -->
+		 <include refid="movieInfoWhereCase"/>
+		 GROUP BY sa.mid,sa.ispid) t   
+	</select>
+	
+	
+	<!-- 分页查询特定介质广告位选择介质信息 -->
+	<select id="findMediaMovieinfos" parameterType="hashmap" resultType="hashmap">
+		SELECT 
+		  mi.seqno,
+		  mi.mid,
+		  mi.mtype,
+		  mi.genre,
+		  mi.series,
+		  mi.director,
+		  mi.actor,
+		  mi.showtime,
+		  mi.country,
+		  mi.cnname,
+		  rr.sid,
+		  rr.rawname,
+		  rr.fid 
+		FROM
+		  voole_global.res_movieinfo mi 
+		  JOIN voole_global.res_resourceinfo rr 
+		    ON mi.mid = rr.mid 
+		<include refid="mediaInfoWhereCase" />
+	</select>
+
+	<!-- 查询特定介质广告位选择介质信息总数 -->
+	<select id="findMediaMovieinfosCount" parameterType="hashmap" resultType="int">
+		SELECT 
+		  count(1)
+		FROM
+		  voole_global.res_movieinfo mi 
+		  JOIN voole_global.res_resourceinfo rr 
+		    ON mi.mid = rr.mid 
+		<include refid="mediaInfoWhereCase"/>
+	</select>
+	
+	<sql id="mediaInfoWhereCase">
+		<where>
+		   <if test="name != '' and name != null">
+	          mi.cnname like '%${name}%'
+	       </if>
+	        <if test="mid != '' and mid != null">
+	          AND mi.mid = #{mid}
+	       </if>
+	        <if test="mtype != '' and mtype != null">
+	          AND mi.mtype = #{mtype}
+	       </if>
+	        <if test="genre != '' and genre != null">
+	          AND mi.genre like '%${genre}%'
+	       </if>
+	        <if test="director != '' and director != null">
+	          AND mi.director like '%${director}%'
+	       </if>
+	        <if test="fid != '' and fid != null">
+	          AND rr.fid like '%${fid}%'
+	       </if>
+	        <if test="country != '' and country != null">
+	          AND mi.country like '%${country}%'
+	       </if>
+	       <if test="actor != '' and actor != null">
+	          AND mi.actor like '%${actor}%'
+	       </if>
+	       <if test="sid != '' and sid != null">
+	          AND rr.sid = #{sid}
+	       </if>
+	       <if test="fids !='' and fids !=null">
+	       	  AND rr.fid IN 
+              <foreach collection="fids" item="fids" index="index" open="(" separator="," close=")">
+                 #{fids}
+              </foreach>
+	       </if>
+		</where> 
+	</sql>
+	
+	<!--根据uid、hid分库查询用户信息-->
+	<select id="findUserInfoByUidHid" parameterType="map" resultType="list">
+		SELECT hid,uid,oemid FROM 
+		<if test="uid != null and uid !=''">
+			${dbName}.v3a_user_terminal WHERE uid = #{uid}
+		</if>
+		<if test="hid != null and hid !=''">
+		    ${dbName}.v3a_terminal WHERE hid = #{hid}
+		</if>
+	</select>
+	
+	<select id="findCategoryids" parameterType="java.util.List" resultType="map">
+	
+	     SELECT categoryid from voole_cms.cms_category_containinfo WHERE contentid IN
+              <foreach collection="list" item="mids" index="index" open="(" separator="," close=")">
+                 #{mids}
+              </foreach>
+	</select>
+	
+	<select id="findCmscategoryids" parameterType="java.util.List" resultType="map">
+		SELECT DISTINCT(a.id) from voole_cms.cms_category_info a JOIN voole_cms.cms_category_info b ON a.lft<![CDATA[<=b.rgt AND a.rgt>=b.rgt]]> AND a.parent_id=0 
+		   WHERE b.id IN
+              <foreach collection="list" item="categoryids" index="index" open="(" separator="," close=")">
+                 #{categoryids.categoryid}
+              </foreach>
+	</select>
+	
+	<select id="findMid" parameterType="java.util.List" resultType="map">
+		SELECT DISTINCT(mid),cnname FROM voole_global.res_movieinfo vgrm LEFT JOIN voole_cms.cms_category_containinfo ccc ON vgrm.mid=ccc.contentid 
+		WHERE ccc.contentid IN
+		<foreach collection="list" item="mids" index="index" open="(" separator="," close=")">
+                 #{mids}
+        </foreach>
+	</select>
+	
+	<select id="findEpgInfos" parameterType="java.util.List" resultType="map">
+	    SELECT DISTINCT(vi.portalid) epgid,vi.portalname epgname, 1 flag FROM  voole_cms.cms_category_portal_link ccpl LEFT JOIN 
+	       v3adbbase.v3a_ispportal vi ON ccpl.portalid=vi.portalid AND ccpl.categoryid IN
+              <foreach collection="list" item="categoryids" index="index" open="(" separator="," close=")">
+                 #{categoryids.id}
+              </foreach>
+              ORDER BY epgid
+	</select>
+	
+	<select id="queryLinkedMid" resultType="map">
+	    SELECT mid FROM new_channelmid_link WHERE adChannelCode= #{adChannelCode}
+	</select>
+	
+	<select id="findLinkedMid" parameterType="java.util.List" resultType="map">
+		SELECT DISTINCT(mid),cnname FROM voole_global.res_movieinfo WHERE mid IN
+		<foreach collection="list" item="mids" index="index" open="(" separator="," close=")">
+                 #{mids.mid}
+        </foreach>
+	</select>
+	
+	<select id="queryLinkedEpg" resultType="map">
+	    SELECT epgid FROM new_channelepgid_link WHERE adChannelCode= #{adChannelCode}
+	</select>
+	
+	<select id="findLinkedEpgInfos" parameterType="java.util.List" resultType="map">
+		SELECT DISTINCT(portalid) epgid FROM v3adbbase.v3a_ispportal WHERE portalid IN
+		<foreach collection="list" item="epgids" index="index" open="(" separator="," close=")">
+                 #{epgids.epgid}
+        </foreach>
+	</select>
+	
+</mapper> 

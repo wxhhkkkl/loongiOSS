@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platUser"> 
+
+	<select id="findPlatUser" parameterType="PlatUser"
+		resultType="PlatUser"> 
+	      SELECT u.* FROM v_plat_user u
+	      join company c on u.orgId=c.company_id and c.del_status=0 
+	    <where>
+	       <if test="username != '' and username != null">
+	          u.username = #{username}
+	       </if>
+	       <if test="password != '' and password != null">
+	          AND u.password = #{password}
+	       </if>
+	       <if test="realName != '' and realName != null">
+	          AND u.realName LIKE '%${realName}%'   
+	       </if>
+	       <if test="status != null">
+	          AND u.status = #{status}  
+	       </if>
+	       <if test="orgId != null">
+	          AND u.orgId = #{orgId}  
+	       </if>
+	    </where>
+	    ORDER BY u.userId DESC
+	</select>
+	<select id="findPlatUserById" parameterType="string"
+		resultType="PlatUser"> 
+	      SELECT u.* FROM v_plat_user u
+	      join company c on u.orgId=c.company_id and c.del_status=0 
+	      where u.userid=#{userid}
+	   
+	</select>
+	<select id="findByUserName" parameterType="String"
+	   resultType="PlatUser">
+	   SELECT u.* FROM v_plat_user u
+	      join company c on u.orgId=c.company_id and c.del_status=0 
+	       WHERE u.username = #{userName}
+	</select>
+	
+	<select id="findPlatUserCount" parameterType="PlatUser"
+		resultType="int"> 
+	      SELECT COUNT(1) FROM plat_user u
+	      join company c on u.orgId=c.company_id and c.del_status=0 
+	    <where>
+	       <if test="username != '' and username != null ">
+	          u.username = #{username}
+	       </if>
+	       <if test="realName != '' and realName != null ">
+	          AND u.realName LIKE '%${realName}%'  
+	       </if>
+	       <if test="status != null">
+	          AND u.status =  #{status}  
+	       </if>
+	       <if test="orgId != null">
+	          AND u.orgId = #{orgId}  
+	       </if>
+	    </where>
+	</select>
+	
+	<insert id="savePlatUser" parameterType="PlatUser" >
+	    INSERT INTO plat_user(username,password,realName,gender,position,userTel,userEmail,status,creator,createTime,orgId,orgName,type,linkedId) 
+	    VALUES(#{username},#{password},#{realName},#{gender},#{position},#{userTel},#{userEmail},#{status},#{creator},#{createTime},#{orgId},#{orgName},#{type},#{linkedId})
+	</insert>
+	
+	<update id="updatePlatUser" parameterType="PlatUser" >
+	     UPDATE plat_user 
+	     <set>
+	     username = #{username},
+	     <if test="password !='' and password != null"> password = #{password},</if>
+	     realName = #{realName},
+	     gender = #{gender},
+	     position = #{position},
+	     userTel = #{userTel},
+	     userEmail = #{userEmail},
+	     status = #{status},
+	     orgId = #{orgId},
+	     orgName = #{orgName},
+	     type = #{type},
+	     <if test="linkedId !='' and linkedId != null">linkedId = #{linkedId},</if>
+	     <if test="creator !='' and creator != null">creator = #{creator},</if>
+	     <if test="createTime !='' and createTime != null">createTime = #{createTime}</if>
+	     </set>
+	     WHERE userId = #{userId}
+	</update>
+	
+	<delete id="deletePlatUserById" parameterType="java.util.List">
+	    DELETE FROM plat_user WHERE userId IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+ 
+ 
+ 
+</mapper> 

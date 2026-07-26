@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="importFile">
+    
+	<select id="findImportFile" parameterType="map" resultType="map">
+      	select  DISTINCT
+			ifh.*,u.realName,
+			(select count(*) from import_file_detail ifd where ifd.import_file_id=ifh.import_file_id and operate_result=1) success_num,
+			(select count(*) from import_file_detail ifd where ifd.import_file_id=ifh.import_file_id and operate_result=0) fail_num
+		from import_file_his ifh
+		LEFT JOIN plat_user u on u.userId=ifh.create_by
+		LEFT JOIN import_file_detail ifd2 on ifd2.import_file_id=ifh.import_file_id
+		WHERE 1=1
+
+		<if test="ne_no != null and ne_no != ''">
+				AND ifd2.sn_num LIKE '%${ne_no}%'
+		 </if>
+		<if test="file_name != null and file_name != ''">
+				AND ifh.file_name LIKE '%${file_name}%'
+		 </if>
+		<if test="operate_result != null and operate_result != ''">
+				AND ifh.operate_result = #{operate_result}
+		 </if>
+		 <if test="realName != null and realName != ''">
+				AND u.realName LIKE '%${realName}%'
+		 </if>
+		 <if test="starttime!= null and  starttime!= ''">
+				AND ifh.create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+				AND ifh.create_date &lt;=#{endtime}
+		</if>
+		 ORDER BY ifh.import_file_id DESC
+		 limit ${start},${limit}
+	</select>
+	
+	<select id="findImportFileCnt" parameterType="map" resultType="int">
+	select count(*) from (
+		SELECT DISTINCT ifh.import_file_id	FROM import_file_his ifh
+		LEFT JOIN plat_user u on u.userId=ifh.create_by
+		LEFT JOIN import_file_detail ifd2 on ifd2.import_file_id=ifh.import_file_id
+		WHERE 1=1
+			 
+		<if test="file_name != null and file_name != ''">
+				AND ifh.file_name LIKE '%${file_name}%'
+		 </if>
+		 <if test="ne_no != null and ne_no != ''">
+				AND ifd2.sn_num LIKE '%${ne_no}%'
+		 </if>
+		<if test="operate_result != null and operate_result != ''">
+				AND ifh.operate_result = #{operate_result}
+		 </if>
+		 <if test="realName != null and realName != ''">
+				AND u.realName LIKE '%${realName}%'
+		 </if>
+		  <if test="starttime!= null and  starttime!= ''">
+				AND ifh.create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+				AND ifh.create_date &lt;=#{endtime}
+		</if>
+		) t
+	</select>
+	
+	<select id="findImportFileDetail" parameterType="map" resultType="map">
+      	select ifd.*, c.company_name,u.realName
+		from import_file_detail ifd
+		LEFT JOIN plat_user u on u.userId=ifd.create_by
+		LEFT JOIN company c on ifd.company_id=c.company_id
+		WHERE ifd.hierarchy like concat(#{hierarchy},"%")
+		<if test="import_file_id != null and import_file_id != ''">
+				AND ifd.import_file_id = #{import_file_id}
+		 </if>
+		<if test="operate_result != null and operate_result != ''">
+				AND ifd.operate_result = #{operate_result}
+		 </if>
+		 <if test="select_hierarchy != null and select_hierarchy != ''">
+				AND ifd.hierarchy like concat(#{select_hierarchy},"%")
+		 </if>
+		<if test="company_id != null and company_id != ''">
+				AND ifd.company_id = #{company_id}
+		</if>
+		 <if test="ne_no != null and ne_no != ''">
+				AND ifd.sn_num LIKE '%${ne_no}%'
+		 </if>
+		<if test="starttime!= null and  starttime!= ''">
+				AND ifd.create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+				AND ifd.create_date &lt;=#{endtime}
+		</if>
+		 limit ${start},${limit}
+	</select>
+	
+	<select id="findImportFileDetailCnt" parameterType="map" resultType="int">
+		 select count(*)
+		from import_file_detail ifd
+		WHERE ifd.hierarchy like concat(#{hierarchy},"%")
+		<if test="import_file_id != null and import_file_id != ''">
+				AND ifd.import_file_id = #{import_file_id}
+		</if>
+		<if test="company_id != null and company_id != ''">
+				AND ifd.company_id = #{company_id}
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND ifd.hierarchy like concat(#{select_hierarchy},"%")
+		 </if>
+		<if test="operate_result != null and operate_result != ''">
+				AND ifd.operate_result = #{operate_result}
+		 </if>
+		
+		 <if test="ne_no != null and ne_no != ''">
+				AND ifd.sn_num LIKE '%${ne_no}%'
+		 </if>
+		 <if test="starttime!= null and  starttime!= ''">
+				AND ifd.create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+				AND ifd.create_date &lt;=#{endtime}
+		</if>
+	</select>
+</mapper> 
+

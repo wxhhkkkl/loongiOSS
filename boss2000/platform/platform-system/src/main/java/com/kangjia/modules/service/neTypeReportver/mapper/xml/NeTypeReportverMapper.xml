@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.neTypeReportver.mapper.NeTypeReportverMapper">
+
+    <select id="queryPageList" resultType="com.kangjia.modules.service.neTypeReportver.entity.NeTypeReportver">
+		SELECT
+		 	ntr.remark,nt.netype_id,nt.netype_name,nt.netype_group,nr.reportver_id,nr.report_name,nr.res_url,nr.print_url,nr.has_banner_video,nr.order_no
+		FROM ne_type_reportver ntr
+		join ne_reportver nr on ntr.reportver_id=nr.reportver_id
+		join ne_type nt on ntr.netype_id=nt.netype_id
+		WHERE 1=1
+		<if test=" netypeId != null  and  netypeId != ''">
+			and nt.netype_id = #{netypeId}
+		</if>
+		<if test=" reportverId != null  and  reportverId != ''">
+			and nr.reportver_id = #{reportverId}
+		</if>
+		<if test=" reportName != null  and  reportName != ''">
+			and nr.report_name like concat('%',#{reportName},'%')
+		</if>
+		order by nr.order_no
+	</select>
+    <select id="queryPageListTotal" resultType="int">
+		SELECT
+		count(ntr.reportver_id)
+		FROM ne_type_reportver ntr
+		join ne_reportver nr on ntr.reportver_id=nr.reportver_id
+		join ne_type nt on ntr.netype_id=nt.netype_id
+		WHERE 1=1
+		<if test=" netypeId != null  and  netypeId != ''">
+			and nt.netype_id = #{netypeId}
+		</if>
+		<if test=" reportName != null  and  reportName != ''">
+			and nr.report_name like concat('%',#{reportName},'%')
+		</if>
+		<if test=" reportverId != null  and  reportverId != ''">
+			and nr.reportver_id = #{reportverId}
+		</if>
+	</select>
+</mapper>

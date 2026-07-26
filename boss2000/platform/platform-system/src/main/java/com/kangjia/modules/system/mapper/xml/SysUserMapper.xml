@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.system.mapper.SysUserMapper">
+
+	<!-- 根据用户名查询 -->
+	<select id="getUserByName" resultType="com.kangjia.modules.system.entity.SysUser">
+		select * from  sys_user  where username = #{username} and del_flag = '0'
+	</select>
+
+	<!-- 根据部门Id查询 -->
+	<select id="getUserByDepId" resultType="com.kangjia.modules.system.entity.SysUser">
+		select * from sys_user where del_flag = '0' and id in (select user_id from sys_user_depart where dept_id=#{departId})
+		<if test="username!=null and username!=''">
+			and username = #{username}
+		</if>
+	</select>
+
+	<!-- 根据角色Id查询 -->
+	<select id="getUserByRoleId" resultType="com.kangjia.modules.system.entity.SysUser">
+		select * from sys_user where del_flag = '0' and id in (select user_id from sys_user_role where role_id=#{roleId})
+		<if test="username!=null and username!=''">
+			and username = #{username}
+		</if>
+	</select>
+	
+	<!--  修改用户所属机构 -->
+	<update id="updateUserDepart">
+		UPDATE sys_user SET dept_id = #{deptId} where username = #{username}
+	</update>
+
+	<!-- 根据手机号查询 -->
+	<select id="getUserByPhone"  resultType="com.kangjia.modules.system.entity.SysUser">
+		select * from  sys_user  where phone = #{phone} and del_flag = '0'
+	</select>
+	
+	<!-- 根据邮箱查询用户信息 -->
+	<select id="getUserByEmail" resultType="com.kangjia.modules.system.entity.SysUser">
+	select * from  sys_user  where email = #{email} and del_flag = '0'
+	</select>
+	
+	
+	 <resultMap type="java.util.Map" id="baseMap">
+		<id column="id" property="id" />
+        <result column="realname" property="realname" />
+        <result column="username" property="username" />
+        <result column="hierarchy" property="hierarchy" />
+        <result column="userplat_id" property="userplatId" />
+        <result column="depart_name" property="departName" /><!-- 跨表查询 -->
+        <result column="dept_id" property="deptId" />
+         <result column="role_name" property="roleName" /><!-- 跨表查询 -->
+        <result column="role_id" property="roleId" />
+        <result column="avatar" property="avatar" />
+        <result column="birthday" property="birthday" />
+        <result column="sex" property="sex" />
+        <result column="email" property="email" />
+        <result column="phone" property="phone" />
+        <result column="user_notice" property="userNotice" />
+         <result column="org_code" property="orgCode" /> 
+        <result column="status" property="status" />
+        <result column="del_flag" property="delFlag" />
+        <result column="create_by" property="createBy" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_time" property="updateTime" /> 
+	</resultMap>
+     <!--根据机构查询用户 -->
+    <select id="queryPageList" resultMap="baseMap">
+		SELECT
+		 	u.*,sd.depart_name,r.id role_id ,r.role_name
+		FROM sys_user u ,sys_depart sd,sys_role r,sys_user_role ur
+		WHERE u.dept_id=sd.id and u.id=ur.user_id and ur.role_id=r.id
+		<if test=" username != null  and  username != ''">
+			and u.username like CONCAT('%',#{username},'%')
+		</if>
+		<if test=" phone != null  and  phone != ''">
+			and u.phone like CONCAT('%',#{phone},'%')
+		</if>
+		<if test=" status != null  and  status != ''">
+			and u.status =#{status}
+		</if>
+		and u.del_flag=0
+		and u.hierarchy like CONCAT(#{hierarchy},'%')
+		order by u.dept_id,u.username asc
+		<if test="offset != null">LIMIT #{offset} , #{pageSize} </if>
+	</select>
+	 <!--根据机构查询用户总数 -->
+    <select id="queryPageListTotal" resultType="int">
+
+		SELECT
+		count(*)
+		FROM sys_user u ,sys_depart sd,sys_role r,sys_user_role ur
+		WHERE u.dept_id=sd.id and u.id=ur.user_id and ur.role_id=r.id
+		<if test=" username != null  and  username != ''">
+			and u.username like CONCAT('%',#{username},'%')
+		</if>
+		<if test=" phone != null  and  phone != ''">
+			and u.phone like CONCAT('%',#{phone},'%')
+		</if>
+		<if test=" status != null  and  status != ''">
+			and u.status =#{status}
+		</if>
+		and u.del_flag=0
+		and u.hierarchy like CONCAT(#{hierarchy},'%')
+	</select>
+	
+	
+	
+</mapper>

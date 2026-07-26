@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.suggest.mapper.TsIndexResSaasMapper">
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.suggest.entity.TsIndexResSaas">
+		select tirs.*,(case when tirs.res_type=1 then cc.company_name else nc.ne_no end) resName
+		from ts_index_res_saas tirs
+		left join company cc on cc.company_id=tirs.res_id
+		left join ne nc on nc.ne_id=tirs.res_id
+		where tirs.del_flag=1
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND tirs.hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+		 <if test="companyName != null and companyName != ''">
+				AND cc.company_name LIKE concat('%',#{companyName},'%')
+		 </if>
+		 <if test="snNum != null and snNum != ''">
+				AND nc.ne_no =#{snNum}
+		 </if>
+		order by tirs.hierarchy
+		<if test="start != null">
+			limit #{start},#{limit}
+		</if>
+	</select>
+	
+	
+	<select id="queryPageListTotal"  resultType="int">
+		select count(*)
+		from ts_index_res_saas tirs
+		left join company cc on cc.company_id=tirs.res_id
+		left join ne nc on nc.ne_id=tirs.res_id
+		where  tirs.del_flag=1
+		
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND tirs.hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+		<if test="companyName != null and companyName != ''">
+				AND cc.company_name LIKE concat('%',#{companyName},'%')
+		 </if>
+		 <if test="snNum != null and snNum != ''">
+				AND nc.ne_no =#{snNum}
+		 </if>
+		
+	</select>
+
+    <select id="queryMaxId"  resultType="java.lang.Integer">
+        SELECT
+          MAX(saas_res_id)
+        FROM
+        ts_index_res_saas
+    </select>
+
+    <select id="queryByResId"  resultType="com.kangjia.modules.service.suggest.entity.TsIndexResSaas">
+        SELECT
+        *
+        FROM
+        ts_index_res_saas
+        WHERE res_id = #{resId} AND del_flag =1
+    </select>
+</mapper>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.market.marketCustomer.mapper.MarketCustomerInfoMapper">
+
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.market.marketCustomer.entity.MarketCustomerInfo">
+		select mci.*
+		from market_customer_info mci
+		<where>
+			<if test="name != null and name != ''">
+					AND mci.name LIKE concat('%',#{name},'%')
+			 </if>
+			<if test="personName != null and personName != ''">
+					AND mci.person_name LIKE concat('%',#{personName},'%')
+			</if>
+			<if test="mobile != null and mobile != ''">
+					AND mci.mobile LIKE concat('%',#{mobile},'%')
+			</if>
+			<if test="ly != null">
+					AND mci.ly=#{ly}
+			</if>
+			<if test="start_date != null">
+				AND mci.create_date &gt;= #{start_date}
+			</if>
+			<if test="end_date != null">
+				AND mci.create_date &lt;= #{end_date}
+			</if>
+			
+		</where>
+		order by mci.create_date desc
+			 <if test="start != null">
+				limit #{start},#{limit}
+			</if>
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(*)
+			from market_customer_info mci
+		<where>
+   		
+		<if test="start_date != null ">
+			AND mci.create_date &gt;= #{start_date}
+		</if>
+		<if test="end_date != null ">
+			AND mci.create_date &lt;= #{end_date}
+		</if>
+		</where>
+	</select>
+</mapper>

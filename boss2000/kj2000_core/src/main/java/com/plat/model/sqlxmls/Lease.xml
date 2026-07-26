@@ -1,0 +1,902 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="lease">
+	<select id="findCompanyCodeByCompanyId" parameterType="String" resultType="map" >
+		SELECT
+			company_code,
+			hierarchy
+		FROM
+			company
+		WHERE
+			company_id = #{company_id}  LIMIT 1
+	</select>
+	
+	<select id="selectLeaseOrderBusinessAffairs" parameterType="map"  resultType="map">
+		SELECT
+			por.order_id,
+			por.order_num,
+			por.order_type,
+			por.order_time,
+			por.original_price,
+			por.favorable_price,
+			por.pay_num,
+			por.pay_time,
+			por.pay_count,
+			por.freight,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			co.company_name AS 'partner_company_name',
+			por.pay_price,
+			por.audit_status,
+			por.remark
+		FROM
+			pay_order_rent por
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON co.company_id = por.partner_company_id
+		WHERE
+			 por.audit_status = 10
+		 	<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+			<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+			<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+			GROUP BY por.order_id
+		ORDER BY
+			por.create_date DESC
+		LIMIT ${start},${limit}
+	</select>
+	
+	<select id="selectLeaseOrderBusinessAffairsCount"  parameterType="map"  resultType="int">
+		SELECT COUNT(*) FROM (
+			SELECT
+				por.order_id,
+				por.order_num,
+				por.order_type,
+				por.order_time,
+				por.original_price,
+				por.favorable_price,
+				por.pay_num,
+				por.pay_time,
+				por.pay_count,
+				por.freight,
+				por.contract_code,
+				por.tenant_company_id,
+				por.tenant_company_code,
+				por.tenant_company_hierarchy,
+				c.company_name AS 'tenant_company_name',
+				por.rent_days,
+				por.start_date,
+				por.end_date,
+				por.partner_company_id,
+				por.partner_company_code,
+				por.partner_company_hierarchy,
+				co.company_name AS 'partner_company_name',
+				por.pay_price,
+				por.audit_status,
+				por.remark
+			FROM
+				pay_order_rent por
+			LEFT JOIN company c ON por.tenant_company_id = c.company_id
+			LEFT JOIN company co ON co.company_id = por.partner_company_id
+			WHERE
+			 por.audit_status = 10
+		 	<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+			<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+			<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+			GROUP BY por.order_id
+			)a
+	</select>
+	
+	<select id="selectLeaseOrderFinance" parameterType="map"  resultType="map">
+		SELECT
+			por.order_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			co.company_name AS 'partner_company_name',
+			por.pay_price,
+			por.audit_status,
+			por.favorable_price,
+			por.remark
+		FROM
+			pay_order_rent por
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON co.company_id = por.partner_company_id
+		WHERE
+			 por.audit_status = 20
+			<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		 	<if test="order_type != null and order_type != '' ">AND por.order_type = #{order_type} </if>
+		 	<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+			<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+			<if test="partner_company != null and partner_company != '' ">AND co.company_name LIKE '%${partner_company}%'</if>
+			<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+			<if test="start_date != null and start_date != '' ">AND por.start_date <![CDATA[ >= ]]> DATE_FORMAT(#{start_date},'%Y-%m-%d %H:%i:%s')</if>
+			<if test="end_date != null and end_date != '' ">AND por.end_date <![CDATA[ <= ]]> DATE_FORMAT(#{end_date},'%Y-%m-%d %H:%i:%s')</if> 
+			GROUP BY por.order_id
+		ORDER BY
+			por.create_date DESC
+		LIMIT ${start},${limit}
+	</select>
+	<select id="selectLeaseOrderFinanceCount"  parameterType="map"  resultType="int">
+		SELECT COUNT(*) FROM (
+			SELECT
+			por.order_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			co.company_name AS 'partner_company_name',
+			por.pay_price,
+			por.audit_status,
+			por.favorable_price,
+			por.remark
+		FROM
+			pay_order_rent por
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON co.company_id = por.partner_company_id
+		WHERE
+			 por.audit_status = 20
+			<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		 	<if test="order_type != null and order_type != '' ">AND por.order_type = #{order_type} </if>
+		 	<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+			<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+			<if test="partner_company != null and partner_company != '' ">AND co.company_name LIKE '%${partner_company}%'</if>
+			<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+			<if test="start_date != null and start_date != '' ">AND por.start_date <![CDATA[ >= ]]> DATE_FORMAT(#{start_date},'%Y-%m-%d %H:%i:%s')</if>
+			<if test="end_date != null and end_date != '' ">AND por.end_date <![CDATA[ <= ]]> DATE_FORMAT(#{end_date},'%Y-%m-%d %H:%i:%s')</if> 
+			GROUP BY por.order_id
+			)a
+	</select>
+	
+	<insert id="addLeaseOrder" parameterType="map" useGeneratedKeys="true" keyProperty="order_id">
+		INSERT INTO pay_order_rent (
+			order_num,
+			contract_code,
+			order_time,
+			order_type,
+			start_date,
+			end_date,
+			rent_days,
+			<if test="original_price != null and original_price != '' ">original_price,</if>
+			<if test="favorable_price != null and favorable_price != '' ">favorable_price,</if>
+			pay_type,
+			pay_status,
+			freight,
+			audit_status,
+			tenant_company_id,
+			tenant_company_code,
+			tenant_company_hierarchy,
+			<if test="partner_company_id != null and partner_company_id != '' ">partner_company_id,</if>
+			<if test="partner_company_code != null and partner_company_code != '' ">partner_company_code,</if>
+			<if test="partner_company_hierarchy != null and partner_company_hierarchy != '' ">partner_company_hierarchy,</if>
+			<if test="supplier_company_id != null and supplier_company_id != '' ">supplier_company_id,</if>
+			<if test="supplier_company_code != null and supplier_company_code != '' ">supplier_company_code,</if>
+			<if test="supplier_company_hierarchy != null and supplier_company_hierarchy != '' ">supplier_company_hierarchy,</if>
+			<if test="create_by != null and create_by != '' ">create_by,</if>
+			del_flag,
+			<if test="remark != null and remark != '' ">remark,</if>
+			create_date
+		)
+		VALUES
+			(
+			#{order_num},
+			#{contract_code},
+			now(),
+			#{order_type},
+			#{start_date},
+			#{end_date},
+			#{rent_days},
+			<if test="original_price != null and original_price != '' ">#{original_price},</if>
+			<if test="favorable_price != null and favorable_price != '' ">#{favorable_price},</if>
+			#{pay_type},
+			#{pay_status},
+			<if test="freight != null and freight != '' ">#{freight},</if>
+			#{audit_status},
+			#{tenant_company_id},
+			#{tenant_company_code},
+			#{tenant_company_hierarchy},
+			<if test="partner_company_id != null and partner_company_id != '' ">#{partner_company_id},</if>
+			<if test="partner_company_code != null and partner_company_code != '' ">#{partner_company_code},</if>
+			<if test="partner_company_hierarchy != null and partner_company_hierarchy != '' ">#{partner_company_hierarchy},</if>
+			<if test="supplier_company_id != null and supplier_company_id != '' ">#{supplier_company_id},</if>
+			<if test="supplier_company_code != null and supplier_company_code != '' ">#{supplier_company_code},</if>
+			<if test="supplier_company_hierarchy != null and supplier_company_hierarchy != '' ">#{supplier_company_hierarchy},</if>
+			<if test="create_by != null and create_by != '' ">#{create_by},</if>
+			#{del_flag},
+			<if test="remark != null and remark != '' ">#{remark},</if>
+			now()
+			)
+	</insert>
+	
+	<update id="leaseOrderToexamine" parameterType="map" >
+		UPDATE
+			pay_order_rent
+		SET audit_status = #{audit_status},
+			update_by = #{update_by},
+			update_date = #{update_date}
+		WHERE
+			order_id = #{order_id}
+	</update>
+	
+	<update id="updOrderRentDetail" parameterType="map" >
+		UPDATE
+			pay_order_rent_detail
+		SET start_date = #{start_date},
+			rent_days = #{rent_days},
+			true_end_date = #{end_date},
+			update_by = #{update_by},
+			update_date = #{update_date}
+		WHERE
+			order_detail_id = #{order_detail_id}
+	</update>
+	
+	<update id="updDeviceExpiryDate" parameterType="map" >
+		UPDATE
+			ne
+		SET expiry_date = #{end_date},
+			update_by = #{update_by},
+			update_date = #{update_date}
+		WHERE
+			ne_no = #{sn_num}
+	</update>
+	<update id="updPayOrderRentPayCut" parameterType="map" >
+		UPDATE
+			pay_order_rent
+		SET pay_count = pay_count -1
+		WHERE
+			order_id = #{order_id}
+	</update>
+	
+	<update id="leaseOrderDeliver" parameterType="map" >
+		UPDATE
+			pay_order_rent_detail
+		SET send_status = #{send_status},
+			rent_status = 1,
+			receiving_time = NOW(),
+			true_end_date = NOW(),
+			update_by = #{update_by},
+			update_date = #{update_date}
+		WHERE
+			order_detail_id = #{order_detail_id}
+	</update>
+	
+	<insert id="addLeaseOrderDetail" parameterType="map" >
+		INSERT INTO pay_order_rent_detail (
+			order_id,
+			supplier_company_id,
+			supplier_company_code,
+			supplier_company_hierarchy,
+			sn_num,
+			start_date,
+			end_date,
+			true_end_date,
+			rent_status,
+			rent_days,
+			order_price,
+			supplier_pay_price,
+			partner_pay_price,
+			send_status,
+			receipt_address,
+			receipt_username,
+			receipt_mobile,
+			tenant_username,
+			tenant_mobile,
+			create_by,
+			remark,
+			create_date
+		)
+		VALUES
+		<foreach collection="list" item="emp" separator=",">
+            (
+			#{emp.order_id},
+			#{emp.supplier_company_id},
+			#{emp.supplier_company_code},
+			#{emp.supplier_company_hierarchy},
+			#{emp.sn_num},
+			#{emp.start_date},
+			#{emp.end_date},
+			#{emp.end_date},
+			#{emp.rent_status},
+			#{emp.rent_days},
+			#{emp.order_price},
+			#{emp.supplier_pay_price},
+			#{emp.partner_pay_price},
+			#{emp.send_status},
+			#{emp.receipt_address},
+			#{emp.receipt_username},
+			#{emp.receipt_mobile},
+			#{emp.tenant_username},
+			#{emp.tenant_mobile},
+			#{emp.create_by},
+			#{emp.remark},
+			now()
+			)
+        </foreach>
+	</insert>
+	
+	<select id="selectLeaseMonthReportFrom"  parameterType="map"  resultType="map" >
+		SELECT
+			porc.order_charge_id,
+			porc.order_detail_id,
+			porc.supplier_company_id,
+			porc.supplier_company_code,
+			c.company_name AS 'supplier_company_name',
+			porc.supplier_company_hierarchy,
+			porc.tenant_company_id,
+			porc.tenant_company_code,
+			co.company_name AS 'tenant_company_name',
+			porc.tenant_company_hierarchy,
+			porc.partner_company_id,
+			porc.partner_company_code,
+			com.company_name AS 'partner_company_name',
+			porc.partner_company_hierarchy,
+			porc.charge_num,
+			porc.debt_receive,
+			porc.debt_true_receive,
+			porc.partner_debt_pay,
+			porc.depreciation_price,
+			porc.supplier_debt_pay,
+			porc.sn_num,
+			porc.rent_status,
+			porc.remark
+		FROM
+			pay_order_rent_charge porc
+		LEFT JOIN company c ON c.company_id = porc.supplier_company_id
+		LEFT JOIN company co ON co.company_id = porc.tenant_company_id
+		LEFT JOIN company com ON com.company_id = porc.partner_company_id
+		WHERE 1=1 
+		<if test="sn_num != null and sn_num != '' ">AND porc.sn_num LIKE '%${sn_num}%' </if>
+		<if test="charge_num != null and charge_num != '' ">AND porc.charge_num LIKE '${charge_num}' </if>
+		<if test="partner_company != null and partner_company != '' ">AND com.company_name LIKE '%${partner_company}%' </if>
+		<if test="supplier_company != null and supplier_company != '' ">AND c.company_name LIKE '%${supplier_company}%' </if>
+		<if test="tenant_company != null and tenant_company != '' ">AND co.company_name LIKE '%${tenant_company}%' </if>
+		<if test="rent_status != null and rent_status != '' ">AND porc.rent_status = #{rent_status} </if>
+		LIMIT ${start},${limit}
+	</select>
+	
+	<select id="selectLeaseMonthReportFromCount"  parameterType="map"  resultType="int">
+		SELECT
+	COUNT(*)
+	FROM
+		(
+		SELECT
+			porc.order_charge_id,
+			porc.order_detail_id,
+			porc.supplier_company_id,
+			porc.supplier_company_code,
+			c.company_name AS 'supplier_company_name',
+			porc.supplier_company_hierarchy,
+			porc.tenant_company_id,
+			porc.tenant_company_code,
+			co.company_name AS 'tenant_company_name',
+			porc.tenant_company_hierarchy,
+			porc.partner_company_id,
+			porc.partner_company_code,
+			com.company_name AS 'partner_company_name',
+			porc.partner_company_hierarchy,
+			porc.charge_num,
+			porc.debt_receive,
+			porc.debt_true_receive,
+			porc.partner_debt_pay,
+			porc.depreciation_price,
+			porc.supplier_debt_pay,
+			porc.sn_num,
+			porc.rent_status,
+			porc.remark
+		FROM
+			pay_order_rent_charge porc
+		LEFT JOIN company c ON c.company_id = porc.supplier_company_id
+		LEFT JOIN company co ON co.company_id = porc.tenant_company_id
+		LEFT JOIN company com ON com.company_id = porc.partner_company_id
+		WHERE 1=1 
+		<if test="sn_num != null and sn_num != '' ">AND porc.sn_num LIKE '%${sn_num}%' </if>
+		<if test="charge_num != null and charge_num != '' ">AND porc.charge_num LIKE '${charge_num}' </if>
+		<if test="partner_company != null and partner_company != '' ">AND com.company_name LIKE '%${partner_company}%' </if>
+		<if test="supplier_company != null and supplier_company != '' ">AND c.company_name LIKE '%${supplier_company}%' </if>
+		<if test="tenant_company != null and tenant_company != '' ">AND co.company_name LIKE '%${tenant_company}%' </if>
+		<if test="rent_status != null and rent_status != '' ">AND porc.rent_status = #{rent_status} </if>
+		) a
+	</select>
+	
+	<update id="leaseOrderToexamineTrue"  parameterType="map">
+		UPDATE
+			pay_order_rent
+		SET audit_status = #{audit_status},
+			depreciation_price = #{depreciation_price},
+			collection_time = #{collection_time},
+			pay_time = #{collection_time},
+			collection_amount = #{collection_amount},
+			remittance_number = #{remittance_number},
+			pay_num = #{remittance_number},
+			remark = #{remark},
+			update_by = #{update_by},
+			update_date = #{update_date}
+		WHERE
+			order_id = #{order_id}
+	</update>
+	
+	<insert id="addLeaseOrderMonth"  parameterType="map">
+		INSERT INTO pay_order_rent_charge (
+			order_detail_id,
+			supplier_company_id,
+			supplier_company_code,
+			supplier_company_hierarchy,
+			tenant_company_id,
+			tenant_company_code,
+			tenant_company_hierarchy,
+			partner_company_id,
+			partner_company_code,
+			partner_company_hierarchy,
+			charge_num,
+			debt_receive,
+			depreciation_price,
+			debt_true_receive,
+			partner_debt_pay,
+			supplier_debt_pay,
+			sn_num,
+			rent_status,
+			create_date,
+			remark
+		)
+		VALUES
+		<foreach collection="list" item="emp" separator=",">
+			(
+			#{emp.order_detail_id},
+			#{emp.supplier_company_id},
+			#{emp.supplier_company_code},
+			#{emp.supplier_company_hierarchy},
+			#{emp.tenant_company_id},
+			#{emp.tenant_company_code},
+			#{emp.tenant_company_hierarchy},
+			#{emp.partner_company_id},
+			#{emp.partner_company_code},
+			#{emp.partner_company_hierarchy},
+			#{emp.charge_num},
+			#{emp.debt_receive},
+			#{emp.depreciation_price},
+			#{emp.debt_true_receive},
+			#{emp.partner_debt_pay},
+			#{emp.supplier_debt_pay},
+			#{emp.sn_num},
+			#{emp.rent_status},
+			now(),
+			#{emp.remark}
+			)
+		</foreach>
+	</insert>
+	
+	<select id="selectLeaseOrderDetail" parameterType="map" resultType="map">
+		SELECT
+			pord.order_id,
+			pord.order_detail_id,
+			pord.sn_num,
+			pord.supplier_company_id,
+			pord.supplier_company_code,
+			pord.supplier_company_hierarchy,
+			c.company_name AS 'supplier_company_name',
+			DATE_FORMAT(start_date, '%Y-%m-%d') AS 'start_date',
+			DATE_FORMAT(end_date, '%Y-%m-%d') AS 'end_date',
+			DATE_FORMAT(true_end_date, '%Y-%m-%d') AS 'true_end_date',
+			pord.supplier_pay_price,
+			pord.partner_pay_price,
+			pord.send_status,
+			pord.receiving_time,
+			pord.receipt_address,
+			pord.receipt_username,
+			pord.receipt_mobile,
+			pord.tenant_username,
+			pord.tenant_mobile,
+			pord.rent_days,
+			pord.rent_status,
+			pord.order_price,
+			pord.remark
+		FROM
+			pay_order_rent_detail pord
+		LEFT JOIN company c ON c.company_id = pord.supplier_company_id
+		WHERE
+			pord.order_id = #{order_id}
+			<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		LIMIT ${start},${limit}
+	</select>
+	
+	<select id="selectLeaseOrderDetailCount" parameterType="map" resultType="int">
+		SELECT
+			COUNT(*)
+		FROM
+			pay_order_rent_detail pord
+		LEFT JOIN company c ON c.company_id = pord.supplier_company_id
+		WHERE
+			pord.order_id = #{order_id}
+	</select>
+	
+	<delete id="delLeaseOrderNeById" parameterType="map" >
+		DELETE
+		FROM
+			pay_order_rent_detail
+		WHERE
+			order_detail_id = #{order_detail_id}
+	</delete>
+	
+	<delete id="delLeaseOrderNe" parameterType="map" >
+		DELETE
+		FROM
+			pay_order_rent_detail
+		WHERE
+			order_id = #{order_id}
+	</delete>
+	
+	<delete id="delLeaseOrder" parameterType="map" >
+		DELETE
+		FROM
+			pay_order_rent
+		WHERE
+			order_id = #{order_id}
+	</delete>
+	
+	<select id="selectDetailCountById" parameterType="map" resultType="int" >
+		SELECT
+			COUNT(*)
+		FROM
+			pay_order_rent_detail
+		WHERE
+			order_id = #{order_id}
+	</select>
+	
+	<select id="selectBeOverdueLeaseOrder" >
+		SELECT order_detail_id,order_id,sn_num FROM pay_order_rent_detail WHERE end_date <![CDATA[ < ]]> NOW() AND rent_status = 1 
+	</select>
+	
+	<update id="leaseOrderDetailBeOverdue" parameterType="String">
+		UPDATE pay_order_rent_detail SET rent_status = 3  WHERE order_detail_id = #{order_detail_id}
+	</update>
+	
+	<update id="updateLeaseOrderDetail" parameterType="map" >
+		UPDATE pay_order_rent_detail
+		<set>
+			<if test="start_date != null">`start_date` = #{start_date}, </if>
+			<if test="rent_days != null">`rent_days` = #{rent_days}, </if>
+			<if test="end_date != null">`end_date` = #{end_date}, </if>
+			<if test="order_price != null">`order_price` = #{order_price}, </if>
+			<if test="tenant_mobile != null">`tenant_mobile` = #{tenant_mobile}, </if>
+			<if test="tenant_username != null">`tenant_mobile` = #{tenant_mobile}, </if>
+			<if test="receipt_address != null">`tenant_mobile` = #{tenant_mobile}, </if>
+			<if test="receipt_username != null">`tenant_mobile` = #{tenant_mobile}, </if>
+			<if test="receipt_mobile != null">`tenant_mobile` = #{tenant_mobile}, </if>
+			<if test="remark != null">`remark` = #{remark}, </if>
+		</set>
+		WHERE order_detail_id = #{order_detail_id}
+	</update>
+	
+	<update id="updateLeaseOrderStatus" parameterType="map">
+		UPDATE pay_order_rent
+		SET audit_status = 40,
+		 update_by = #{update_by},
+		 update_date = #{update_date}
+		WHERE
+			order_id = #{order_id}
+	</update>
+	
+	<select id="selectLeaseOrderDeliver" parameterType="map"  resultType="map">
+		SELECT
+			por.order_id,
+			pord.order_detail_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			pord.tenant_mobile,
+			pord.tenant_username,
+			pord.sn_num,
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			co.company_name AS 'supplier_company_name',
+			pord.supplier_company_hierarchy,
+			pord.supplier_company_code,
+			pord.supplier_company_id,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			com.company_name AS 'partner_company_name',
+			por.pay_price,
+			pord.receipt_address,
+			pord.receipt_username,
+			pord.receipt_mobile,
+			por.audit_status,
+			pord.send_status,
+			por.remark
+		FROM
+			pay_order_rent_detail pord
+		LEFT JOIN pay_order_rent por ON pord.order_id = por.order_id
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON pord.supplier_company_id = co.company_id
+		LEFT JOIN company com ON com.company_id = por.partner_company_id
+		WHERE
+			1=1 
+		AND pord.send_status IN (0,1)
+	 	<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+		 GROUP BY pord.order_detail_id
+		 ORDER BY
+			por.create_date DESC
+		LIMIT ${start},${limit}
+	</select>
+	
+	<select id="selectLeaseOrderDeliverCount"  parameterType="map"  resultType="int">
+		SELECT COUNT(*) FROM (
+			SELECT
+			por.order_id,
+			pord.order_detail_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			pord.tenant_mobile,
+			pord.tenant_username,
+			pord.sn_num,
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			co.company_name AS 'supplier_company_name',
+			pord.supplier_company_hierarchy,
+			pord.supplier_company_code,
+			pord.supplier_company_id,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			com.company_name AS 'partner_company_name',
+			por.pay_price,
+			pord.receipt_address,
+			pord.receipt_username,
+			pord.receipt_mobile,
+			por.audit_status,
+			pord.send_status,
+			por.remark
+		FROM
+			pay_order_rent_detail pord
+		LEFT JOIN pay_order_rent por ON pord.order_id = por.order_id
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON pord.supplier_company_id = co.company_id
+		LEFT JOIN company com ON com.company_id = por.partner_company_id
+		WHERE
+			1=1 
+		AND pord.send_status IN (0,1)
+	 	<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+		 GROUP BY pord.order_detail_id
+		)a
+	</select>
+	
+	<select id="selectLeaseOrderAll" parameterType="map"  resultType="map" >
+		SELECT
+			por.order_id,
+			pord.order_detail_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			pord.tenant_mobile,
+			pord.tenant_username,
+			pord.sn_num,
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			co.company_name AS 'supplier_company_name',
+			pord.supplier_company_hierarchy,
+			pord.supplier_company_code,
+			pord.supplier_company_id,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			com.company_name AS 'partner_company_name',
+			por.pay_price,
+			por.pay_count,
+			pord.receipt_address,
+			pord.receipt_username,
+			pord.receipt_mobile,
+			por.audit_status,
+			pord.send_status,
+			por.remark
+		FROM
+			pay_order_rent por
+		LEFT JOIN pay_order_rent_detail pord ON pord.order_id = por.order_id
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON pord.supplier_company_id = co.company_id
+		LEFT JOIN company com ON com.company_id = por.partner_company_id
+		WHERE
+			1=1 
+	 	<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+		<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+		<if test="supplier_company != null and supplier_company != '' ">AND co.company_name LIKE '%${supplier_company}%'</if>
+		<if test="partner_company != null and partner_company != '' ">AND com.company_name LIKE '%${partner_company}%'</if>
+		<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+		<if test="audit_status != null and audit_status != '' ">AND por.audit_status = #{audit_status}</if>
+		<if test="group != null and group != '' ">GROUP BY ${group}</if>
+		 ORDER BY
+			por.create_date DESC
+		LIMIT ${start},${limit}
+	</select>
+	
+	<select id="selectLeaseOrderAllCount"  parameterType="map"  resultType="int">
+		SELECT COUNT(*) FROM (
+			SELECT
+			por.order_id,
+			pord.order_detail_id,
+			por.order_num,
+			por.order_type,
+			por.contract_code,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			c.company_name AS 'tenant_company_name',
+			pord.tenant_mobile,
+			pord.tenant_username,
+			pord.sn_num,
+			por.rent_days,
+			por.start_date,
+			por.end_date,
+			co.company_name AS 'supplier_company_name',
+			pord.supplier_company_hierarchy,
+			pord.supplier_company_code,
+			pord.supplier_company_id,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			com.company_name AS 'partner_company_name',
+			por.pay_price,
+			por.pay_count,
+			pord.receipt_address,
+			pord.receipt_username,
+			pord.receipt_mobile,
+			por.audit_status,
+			pord.send_status,
+			por.remark
+		FROM
+			pay_order_rent por
+		LEFT JOIN pay_order_rent_detail pord ON pord.order_id = por.order_id
+		LEFT JOIN company c ON por.tenant_company_id = c.company_id
+		LEFT JOIN company co ON pord.supplier_company_id = co.company_id
+		LEFT JOIN company com ON com.company_id = por.partner_company_id
+		WHERE
+			1=1 
+	 	<if test="sn_num != null and sn_num != '' ">AND pord.sn_num LIKE '%${sn_num}%' </if>
+		<if test="order_num != null and order_num != '' ">AND por.order_num LIKE '%${order_num}%'</if>
+		<if test="contract_code != null and contract_code != '' ">AND por.contract_code LIKE '%${contract_code}%' </if>
+		<if test="supplier_company != null and supplier_company != '' ">AND co.company_name LIKE '%${supplier_company}%'</if>
+		<if test="partner_company != null and partner_company != '' ">AND com.company_name LIKE '%${partner_company}%'</if>
+		<if test="tenant_company != null and tenant_company != '' ">AND c.company_name LIKE '%${tenant_company}%'</if>
+		<if test="audit_status != null and audit_status != '' ">AND por.audit_status = #{audit_status}</if>
+		<if test="group != null and group != '' ">GROUP BY ${group}</if>
+		)a
+	</select>
+	
+	<update id="LeaseOrderRentWithdrawal"  parameterType="map">
+		UPDATE pay_order_rent_detail
+		SET rent_status = 3,
+		send_status = 0,
+		 true_end_date = NOW(),
+		 update_by = #{update_by},
+		 update_date = NOW()
+		WHERE
+			order_detail_id = #{order_detail_id}
+	</update>
+	
+	<update id="updateLeaseOrder"  parameterType="map" >
+		UPDATE pay_order_rent
+		<set>
+			<if test="contract_code != null and contract_code != '' ">`contract_code` = #{contract_code}, </if>
+			<if test="order_time != null and order_time != '' ">`order_time` = #{order_time}, </if>
+			<if test="order_type != null and order_type != '' ">`order_type` = #{order_type}, </if>
+			<if test="start_date != null and start_date != '' ">`start_date` = #{start_date}, </if>
+			<if test="end_date != null  and end_date != '' ">`end_date` = #{end_date}, </if>
+			<if test="rent_days != null  and rent_days != '' ">`rent_days` = #{rent_days}, </if>
+			<if test="original_price != null   and original_price != '' ">`original_price` = #{original_price}, </if>
+			<if test="favorable_price != null  and favorable_price != '' ">`favorable_price` = #{favorable_price}, </if>
+			<if test="pay_type != null   and pay_type != ''">`pay_type` = #{pay_type}, </if>
+			<if test="pay_count != null  and pay_count != '' ">`pay_count` = #{pay_count}, </if>
+			<if test="pay_price != null  and pay_price != '' ">`pay_price` = #{pay_price}, </if>
+			<if test="remark != null  and remark != '' ">`remark` = #{remark}, </if>
+			<if test="pay_status != null and pay_status != '' ">`pay_status` = #{pay_status}, </if>
+			<if test="freight != null and freight != ''  ">`freight` = #{freight}, </if>
+			<if test="audit_status != null and audit_status != ''  ">`audit_status` = #{audit_status}, </if>
+			<if test="tenant_company_id != null and tenant_company_id != ''  ">`tenant_company_id` = #{tenant_company_id}, </if>
+			<if test="tenant_company_code != null and tenant_company_code != ''  ">`tenant_company_code` = #{tenant_company_code}, </if>
+			<if test="tenant_company_hierarchy != null and tenant_company_hierarchy != ''  ">`tenant_company_hierarchy` = #{tenant_company_hierarchy}, </if>
+			<if test="partner_company_id != null and partner_company_id != ''  ">`partner_company_id` = #{partner_company_id}, </if>
+			<if test="partner_company_code != null and partner_company_code != ''  ">`partner_company_code` = #{partner_company_code}, </if>
+			<if test="partner_company_hierarchy != null and partner_company_hierarchy != ''  ">`partner_company_hierarchy` = #{partner_company_hierarchy}, </if>
+			<if test="supplier_company_id != null and supplier_company_id != ''  ">`supplier_company_id` = #{supplier_company_id}, </if>
+			<if test="supplier_company_code != null and supplier_company_code != ''  ">`supplier_company_code` = #{supplier_company_code}, </if>
+			<if test="supplier_company_hierarchy != null and supplier_company_hierarchy != ''  ">`supplier_company_hierarchy` = #{supplier_company_hierarchy}, </if>
+			<if test="create_by != null and create_by != ''  ">`update_by` = #{create_by}, </if>
+			update_date = now()
+		</set>
+		WHERE order_id = #{order_id}
+	</update>
+	
+	<select id="selectMonthLeaseOrder" parameterType="map" resultType="map">
+		SELECT
+			pord.sn_num,
+			pord.order_detail_id,
+			pord.supplier_company_id,
+			pord.supplier_company_code,
+			pord.supplier_company_hierarchy,
+			por.tenant_company_id,
+			por.tenant_company_code,
+			por.tenant_company_hierarchy,
+			por.partner_company_id,
+			por.partner_company_code,
+			por.partner_company_hierarchy,
+			(
+				pord.supplier_pay_price / por.pay_count
+			) AS 'supplier_pay_price',
+			(
+				pord.partner_pay_price / por.pay_count
+			) AS 'partner_pay_price',
+			(
+				por.pay_price / por.pay_count
+			) AS 'debt_receive',
+			(
+				por.pay_price / por.pay_count
+			) AS 'debt_true_receive',
+			(
+				por.depreciation_price / por.pay_count
+			) AS 'depreciation_price',
+			pord.rent_status,
+			pord.remark
+		FROM
+			pay_order_rent_detail pord
+		LEFT JOIN pay_order_rent por ON por.order_id = pord.order_id
+		WHERE 
+			pord.end_date <![CDATA[ >= ]]> DATE_FORMAT(#{month},'%Y-%m-%d 23:59:59')
+	</select>
+	
+	<select id="selectLeaseNeRenewal" parameterType="map" resultType="map">
+ 		SELECT sn_num FROM pay_order_rent_detail WHERE order_id = #{order_id}
+ 	</select>
+ 	
+ 	<select id="selectorderDetailIdByOrderId" parameterType="String" resultType="map" >
+ 		SELECT order_detail_id FROM pay_order_rent_detail WHERE order_id = #{order_id} LIMIT 1
+ 	</select>
+ 	<select id="selectLeaseOrderDetailCutByOrderId" parameterType="String" resultType="int" >
+ 		SELECT pay_count FROM pay_order_rent WHERE order_id = #{order_id}
+ 	</select>
+	
+</mapper>

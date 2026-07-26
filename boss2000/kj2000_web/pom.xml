@@ -1,0 +1,200 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.kj</groupId>
+  <artifactId>kj2000_web</artifactId>
+  <packaging>war</packaging>
+  <version>2.0.1-SNAPSHOT</version>
+  <name>kj2000_web Maven Webapp</name>
+  <url>http://maven.apache.org</url>
+  <dependencies>
+    <dependency>
+      <groupId>junit</groupId>
+      <artifactId>junit</artifactId>
+      <version>3.8.1</version>
+      <scope>test</scope>
+    </dependency>
+    
+    <dependency>
+      <groupId>com.kj</groupId>
+      <artifactId>kj2000_core</artifactId>
+      <version>1.0</version>
+    </dependency> 
+   
+
+    <!-- struts 2 -->
+	<dependency>
+		<groupId>org.apache.struts</groupId>
+		<artifactId>struts2-config-browser-plugin</artifactId>
+		<version>2.2.1</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.struts</groupId>
+		<artifactId>struts2-convention-plugin</artifactId>
+		<version>2.2.1</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.struts</groupId>
+		<artifactId>struts2-core</artifactId>
+		<version>2.2.1</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.struts</groupId>
+		<artifactId>struts2-json-plugin</artifactId>
+		<version>2.2.1</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.struts</groupId>
+		<artifactId>struts2-spring-plugin</artifactId>
+		<version>2.2.1</version>
+	</dependency>
+
+    <!-- 加入POI核心依赖 -->
+	<dependency>
+	    <groupId>org.apache.poi</groupId>
+	    <artifactId>poi</artifactId>
+	    <version>3.11</version>
+	</dependency>
+	<!-- 为POI支持Office Open XML -->
+	<dependency>
+		<groupId>org.apache.poi</groupId>
+		<artifactId>poi-ooxml</artifactId>
+		<version>3.11</version>
+	</dependency>
+<!-- AutoPoi Excel工具类-->
+		<dependency>
+			<groupId>org.jeecgframework</groupId>
+			<artifactId>autopoi-web</artifactId>
+			<version>1.0.3</version>
+			<exclusions>
+				<exclusion>
+					<groupId>commons-codec</groupId>
+					<artifactId>commons-codec</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+    <!-- wx pay -->
+    <dependency>
+	    <groupId>com.github.binarywang</groupId>
+	    <artifactId>weixin-java-pay</artifactId>
+	    <version>3.0.0</version>
+	</dependency>
+
+    <!-- spring web -->
+	<dependency>
+		<groupId>org.springframework</groupId>
+		<artifactId>spring-web</artifactId>
+		<version>3.2.0.RELEASE</version>
+	</dependency>
+	<dependency>
+		<groupId>org.springframework</groupId>
+		<artifactId>spring-webmvc</artifactId>
+		<version>3.2.0.RELEASE</version>
+	</dependency>
+	<dependency>
+		<groupId>org.springframework</groupId>
+		<artifactId>spring-webmvc-portlet</artifactId>
+		<version>3.2.0.RELEASE</version>
+	</dependency>
+	
+    <!-- alibaba druid -->
+   	<dependency>
+		<groupId>com.alibaba</groupId>
+		<artifactId>druid</artifactId>
+		<version>0.2.26</version>
+	</dependency>
+
+    <!-- aliyun oss -->
+	<dependency>
+	    <groupId>com.aliyun.oss</groupId>
+	    <artifactId>aliyun-sdk-oss</artifactId>
+	    <version>2.1.0</version>
+	</dependency>
+	
+	<!-- dom4j -->
+	<dependency>
+		<groupId>org.lucee</groupId>
+		<artifactId>dom4j</artifactId>
+		<version>1.6.1</version>
+	</dependency>
+	
+	<!-- jstl -->
+	<dependency>
+		<groupId>javax.servlet</groupId>
+		<artifactId>jstl</artifactId>
+		<version>1.2</version>
+	</dependency>
+	
+	<!-- Java字节码的类库 -->
+	<dependency>
+	    <groupId>javassist</groupId>
+	    <artifactId>javassist</artifactId>
+	    <version>3.12.1.GA</version>
+	</dependency>
+	<!-- quartz -->
+	<dependency>
+			<groupId>org.quartz-scheduler</groupId>
+			<artifactId>quartz</artifactId>
+			<version>1.8.5</version>
+  </dependency>
+  <!-- https://mvnrepository.com/artifact/org.jodd/jodd-core -->
+	<dependency>
+	    <groupId>org.jodd</groupId>
+	    <artifactId>jodd-core</artifactId>
+	    <version>3.7.1</version>
+	</dependency>
+	<!-- pdf -->
+	<dependency>
+    <groupId>com.github.jhonnymertz</groupId>
+    	<artifactId>java-wkhtmltopdf-wrapper</artifactId>
+    	<version>1.1.11-RELEASE</version>
+	</dependency>
+	<dependency>
+		<groupId>org.apache.pdfbox</groupId>
+		<artifactId>pdfbox</artifactId>
+		<version>2.0.16</version>
+		<scope>test</scope>
+	</dependency>
+ <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-core</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-annotations</artifactId>
+            <version>2.1.0</version>
+        </dependency>
+  </dependencies>
+  <build>
+  	<resources>
+     <resource>
+       <directory>src/main/config</directory>
+     </resource>
+     <resource>
+       <directory>src/main/resources</directory>
+     </resource>
+   	</resources>
+    <finalName>kj2000_web</finalName>
+    <plugins>
+      <plugin>  
+		<groupId>org.apache.maven.plugins</groupId>  
+		<artifactId>maven-compiler-plugin</artifactId>  
+		<version>2.1</version>  
+		<configuration>
+		  <source>1.7</source>  
+		  <target>1.7</target>
+		  <encoding>utf-8</encoding>
+		  <compilerArguments>
+            <extdirs>D:\apache-tomcat-7.0.88\lib</extdirs>  <!--指定外部lib-->
+          </compilerArguments>
+		</configuration>
+	  </plugin> 
+    </plugins>
+  </build>
+</project>

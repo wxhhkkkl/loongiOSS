@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="tariffPackage">
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findTariffPackages" parameterType="TariffPackage"  resultType="TariffPackage">
+		select t.* from tariff_package_info t
+		<where>
+			<if test="tariff_package_id != null and tariff_package_id != ''">
+			    	AND t.tariff_package_id = #{tariff_package_id}
+		    </if>
+		</where>
+	</select>
+		<!-- 查询套餐表 2000 -->
+	<select id="findPackagesList" parameterType="map"  resultType="map">
+		select t.*
+		from tariff_package_info t
+		<where>
+		1=1
+			<if test="pname != null and pname != ''">
+			    	AND t.name like '%${pname}%'
+		    </if>
+			<if test="price != null and price != ''">
+			    	AND t.price = #{price}
+		    </if>
+		</where>
+		order by t.price
+	</select>
+	<select id="findTariffPackageById" parameterType="String" resultType="TariffPackage">
+	   	select t.* from tariff_package_info t WHERE t.tariff_package_id = #{tariff_package_id}
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findNeTariffPackageInfo" parameterType="map"  resultType="map">
+		select dpr.package_id ,d.device_id  from `kj-dtcenter`.device d left join `kj-dtcenter`.device_package_relation dpr on dpr.device_id=d.device_id where d.sn_num = #{ne_no}
+	</select>
+	<!-- 设备修改  device_status=#{device_status}, -->
+	 <update id="updateNeTariffPackageInfo"  parameterType="map">
+	 		update `kj-dtcenter`.device_package_relation set package_id = #{tariff_package_id},update_date=#{update_date}
+ 					where device_id=#{device_id}
+	</update> 
+	<!-- 设备添加 -->
+	 <insert id="addNeTariffPackageInfo"  parameterType="map">
+	 		INSERT INTO `kj-dtcenter`.device_package_relation (device_id,mac_address,sn_num,package_id,create_date)
+ 					VALUE(#{device_id},#{mac_address},#{ne_no},#{tariff_package_id},#{create_date}
+ 			)
+	</insert> 		
+	<!-- 套餐添加 -->
+	 <insert id="addNeTariffPackages"  parameterType="map">
+	 		INSERT INTO tariff_package_info (name,device_type_id,price,original_price,create_time,description) VALUE 
+	 		( 	#{name},#{device_type_id},#{price},#{original_price},#{create_time},#{description}
+	 		)
+	</insert> 
+	<!-- 1000套餐添加 -->
+	 <insert id="adddtcenterPackages"  parameterType="map">
+	 		INSERT INTO `kj-dtcenter`.package_info (name,device_type_id,price,original_price,create_time,description) VALUE 
+	 		( 	#{name},#{device_type_id},#{price},#{original_price},#{create_time},#{description}
+	 		)
+	</insert> 
+	<!-- 套餐修改   -->
+	 <update id="updatePackages"  parameterType="map">
+	 		UPDATE tariff_package_info SET name = #{name},price=#{price},original_price=#{original_price},
+	 		description=#{description} where tariff_package_id = #{tariff_package_id}
+	</update> 
+	<!-- 套餐1000修改   -->
+	 <update id="updatedtcenterPackages"  parameterType="map">
+	 		UPDATE `kj-dtcenter`.package_info SET name = #{name},price=#{price},original_price=#{original_price},
+	 		description=#{description} where package_id = #{tariff_package_id}
+	</update> 
+	<!-- 删除设备套餐关联 -->
+	<delete id="deletepackage" parameterType="map">
+		delete from `kj-dtcenter`.device_package_relation where device_id=#{device_id}
+	</delete>
+		<!-- 查询是否被使用套餐 -->
+	<select id="nePackageUseList" parameterType="map"  resultType="int">
+	SELECT count(1) FROM ne WHERE tariff_package_id  = #{tariff_package_id}
+	</select>
+		<!-- 删除套餐 -->
+	<delete id="deletePackages" parameterType="map">
+		DELETE FROM tariff_package_info WHERE tariff_package_id = #{tariff_package_id}
+	</delete>
+	<!-- 删除1000套餐 -->
+	<delete id="deletedtcenterPackages" parameterType="map">
+		DELETE FROM `kj-dtcenter`.package_info WHERE package_id = #{tariff_package_id}
+	</delete>
+</mapper> 

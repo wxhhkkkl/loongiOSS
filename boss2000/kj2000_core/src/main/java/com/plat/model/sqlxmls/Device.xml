@@ -1,0 +1,2383 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="device">
+	<!-- 查询设备sql -->
+	
+	<sql id='queryfileds'>
+	   v.company_name,v.ne_id,v.company_id,v.ne_no,v.ne_simcard_no,v.device_iccid,v.ne_imei,v.alarm_time,v.ack_status,v.ack_user,
+	   v.ack_time,v.ack_remark,v.is_visible,v.online_time,v.online_status,v.active_time,v.last_service_time,v.hierarchy,
+	   v.remark,v.device_status,v.locate_way,v.gps_lat,v.gps_lon,v.create_user,v.create_time,
+	   v.device_name,v.country_id,v.province_id,v.city_id,v.region_id,v.scene1_id,v.scene2_id,
+	   v.device_type_id,v.tariff_package_id,v.device_type,v.kj_device_type,v.mac_address,v.address,v.manager,v.manager_phone,
+	   v.scene_main_img_url,v.scene_front_img_url,v.scene_side_img_url,v.is_blacklist,
+	   v.is_vip,v.is_age,v.device_report,v.payment_type,v.del_flag,v.first_pay_time,v.offline_time,v.is_user_dimension,v.guide_type,v.update_by,v.update_date,
+	   v.on_time, v.off_time,v.expiry_date,v.rent_status,v.belong_company_id,v.belong_hierarchy,v.recharge_insepect_count,v.inspected_count, v.system_ver,v.software_ver,v.hardware_ver,v.firmware_ver,v.keepalive_ver,
+      	v.resource_ver,	v.memory_info,v.is_report_visible,v.send_report_type,v.report_delaysecond,v.daily_each_check_count,v.report_source,v.geographical_address,
+      	v.ne_lte_supplier,v.ne_lte_isp,v.handle_mode,v.rent_start_date,v.user_register_ver
+    </sql>
+    
+    <sql id='queryfileds2'>
+       v.company_name,v.ne_id,v.company_id,v.ne_no,v.ne_simcard_no,v.device_iccid,v.ne_imei,v.alarm_time,v.ack_status,v.ack_user,
+	   v.ack_time,v.ack_remark,v.is_visible,v.online_time,v.online_status,v.active_time,v.last_service_time,v.hierarchy,
+	   v.remark,v.device_status,v.locate_way,v.gps_lat,v.gps_lon,v.create_user,v.create_time,
+	   v.device_name,v.country_id,v.province_id,v.city_id,v.region_id,v.scene1_id,v.scene2_id,
+	   v.device_type_id,v.tariff_package_id,v.device_type,v.kj_device_type,v.mac_address,v.address,v.manager,v.manager_phone,
+	   v.scene_main_img_url,v.scene_front_img_url,v.scene_side_img_url,v.is_blacklist,
+	   v.is_vip,v.is_age,v.device_report,v.payment_type,v.del_flag,v.first_pay_time,v.offline_time,v.is_user_dimension,v.guide_type,v.update_by,v.update_date,
+	   v.on_time, v.off_time,v.expiry_date,v.rent_status,v.belong_company_id,v.belong_hierarchy,v.recharge_insepect_count,v.inspected_count, v.system_ver,v.software_ver,v.hardware_ver,v.firmware_ver,v.keepalive_ver,
+      	v.resource_ver,	v.memory_info,v.is_report_visible,v.send_report_type,v.report_delaysecond,v.daily_each_check_count,v.report_source,v.handle_mode,v.rent_start_date,v.user_register_ver
+    </sql>
+   
+    <sql id='sqlWhere'>
+    				where 1=1 
+    				<if test=" hierarchy!= null  and hierarchy!= ''">
+							AND v.`hierarchy` REGEXP '${hierarchy}'
+					</if>
+    				<if test="device_type_id!=null and device_type_id!=''">
+    					AND v.device_type_id =#{device_type_id}
+    				</if>
+ 					<if test=" company_name!= null  and company_name!= ''">
+							AND v.company_name LIKE '%${company_name}%'
+					</if>
+				    <if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+					<if test="ne_id != null  and  ne_id != '' ">
+							AND v.ne_id=#{ne_id}
+					</if>
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					<if test="is_used != null  and  is_used != '' ">
+							AND v.is_used=#{is_used}
+					</if>
+					<if test="mac_address != null  and  mac_address != '' ">
+							AND v.mac_address like '%${mac_address}%'
+					</if>
+					<if test="ne_nos != null  and  ne_nos != '' ">
+						    AND v.ne_no in (${ne_nos})
+					</if>
+				    <if test="owner_company!= null and  owner_company!= ''">
+							AND v.owner_company LIKE '%${owner_company}%'
+				    </if>
+				    <if test="owner!= null and  owner!= ''">
+							AND v.owner LIKE '%${owner}%'
+				    </if>
+				    <if test="mount_user!= null and  mount_user!= ''">
+							AND v.mount_user LIKE '%${mount_user}%'
+				    </if>
+				    <if test="create_user!= null and  create_user!= ''">
+							AND v.create_user LIKE '%${create_user}%'
+				    </if>
+				    <if test="starttime!= null and  starttime!= ''">
+							AND v.create_time &gt;=#{starttime}
+				    </if>
+				    <if test="endtime!= null and  endtime!= ''">
+							AND v.create_time &lt;=#{endtime}
+				    </if>
+					<if test="device_status != null  and device_status != '' ">
+						    AND v.device_status = #{device_status}
+					</if>
+				    <if test="offlinetime!= null and  offlinetime!= ''">
+							AND v.offline_time &gt;=#{offlinetime}
+				    </if>
+				    <!-- add by nz -->
+				    <if test=" device_name!= null  and device_name!= ''">
+							AND v.device_name LIKE '%${device_name}%'
+					</if>
+					<if test="scene1_id != null  and scene1_id != '' ">
+						    AND v.scene1_id = #{scene1_id}
+					</if>
+					<if test="scene2_id != null  and scene2_id != '' ">
+						    AND v.scene2_id = #{scene2_id}
+					</if>
+					<if test="tariff_package_id != null  and tariff_package_id != '' ">
+						    AND v.tariff_package_id = #{tariff_package_id}
+					</if>
+					<if test="online_status != null  and online_status != '' ">
+						    AND v.online_status = #{online_status}
+					</if>
+					<if test="ne_imei != null  and ne_imei != '' ">
+						    AND (v.ne_imei like '%${ne_imei}%' or ne_simcard_no  like '%${ne_imei}%' or device_iccid like '%${ne_imei}%')
+					</if>
+					<if test="startDate != null and startDate != ''">and v.active_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d') and device_status=2</if>
+					<if test="endDate != null and endDate != ''">and v.active_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d') and device_status=2</if>
+    </sql>
+    
+    
+	<!-- 查询公司下的所有设备 -->
+	<select id="findCarByCompanyId" parameterType="string" resultType="map">
+      		SELECT  
+      		<include refid="queryfileds2"/>
+             FROM `v_car` v  WHERE v.company_id = #{company_id}
+	</select>
+	
+	<!-- 查询公司下的所有设备带下发命令信息Cnt -->
+	<select id="findCarCmdByCompanyIdCnt" parameterType="map" resultType="int">
+				 SELECT count(1)	FROM v_car v LEFT JOIN ne_command c ON v.ne_id = c.ne_id
+ 			<include refid="sqlWhere"/>
+	</select>
+	
+	<!-- 查询shebeiCnt -->
+	<select id="selectSnDevice" parameterType="map" resultType="map">
+			SELECT ne_id,company_id,hierarchy FROM ne WHERE ne_no = #{sn_num}
+	</select>
+	<!-- 查询dailishang -->
+	<select id="selectCompanyId" parameterType="map" resultType="map">
+			SELECT company_id,hierarchy FROM company WHERE company_code =#{company_code}
+	</select>
+	<!-- 新增dailishang -->
+	<insert id="insertCompany" parameterType="map">
+		INSERT INTO company (company_id,company_name,company_code,p_company_id,create_time)  VALUES (
+		#{company_id},#{company_name},#{company_code},#{p_company_id},#{create_date}
+		)
+	</insert>
+	<!-- 新增shebei -->
+	<insert id="insertNe" parameterType="map">
+		INSERT INTO ne (ne_id,company_id,ne_no,device_status,create_time)  VALUES (
+		#{ne_id},#{company_id},#{sn_num},"1",#{create_date}
+		)
+	</insert>
+	<!-- 新增明细 -->
+	<insert id="insertRecord" parameterType="map">
+	INSERT INTO erp_stock_record 
+		( order_num, order_id, ne_id, sn_num, ne_type, company_id, hierarchy, htTypes, is_return_goods, o_company_id, o_hierarchy, operate_user, erp_time, operate_result, operate_desc, remark, create_by, create_date, ack_order_no, address, express_no, express_name, record_info, company_code, company_name, belong_company_id) 
+	VALUES 
+		(#{order_num},#{order_id},#{ne_id},#{sn_num},#{ne_type},#{company_id},#{hierarchy},#{htTypes},#{is_return_goods},#{o_company_id},#{o_hierarchy},#{operate_user},#{erp_time},#{operate_result},#{operate_desc},#{remark},#{create_by},#{create_date},#{ack_order_no},#{address},#{express_no},#{express_name},#{record_info},#{company_code},#{company_name},#{belong_company_id});
+	</insert>
+	
+	<!-- 查询公司下的所有设备带下发命令信息 -->
+	<select id="findCarCmdByCompanyId" parameterType="map" resultType="map">
+      		 <!--  SELECT ne.ne_id,ne.company_id,ne.ne_no,ne.car_number,ne.ne_simcard_no,ne.is_used,ne.ack_user,ne.`device_status`,c.`command_info`  nocommand,ne.max_locat_count
+				FROM ne LEFT JOIN  ne_command c  ON ne.`ne_id` = c.`ne_id`
+				 WHERE company_id = #{company_id} -->
+				 SELECT <include refid="queryfileds2"/>,
+				 	c.command_info nocommand,tp.name as package_name
+				FROM v_car v LEFT JOIN ne_command c ON v.ne_id = c.ne_id
+				LEFT JOIN tariff_package_info tp ON v.tariff_package_id = tp.tariff_package_id group by v.ne_id
+				having 
+					<if test="hierarchy!=null and hierarchy!=''">
+						v.`hierarchy` REGEXP '${hierarchy}'  
+					</if>
+ 					<if test=" company_name!= null  and company_name!= ''">
+							AND v.company_name LIKE '%${company_name}%'
+					</if>
+				    <if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+					<if test="ne_id != null  and  ne_id != '' ">
+							AND v.ne_id=#{ne_id}
+					</if>
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					<if test="is_used != null  and  is_used != '' ">
+							AND v.is_used=#{is_used}
+					</if>
+					<if test="ne_nos != null  and  ne_nos != '' ">
+						    AND v.ne_no in (${ne_nos})
+					</if>
+				    <if test="owner_company!= null and  owner_company!= ''">
+							AND v.owner_company LIKE '%${owner_company}%'
+				    </if>
+				    <if test="owner!= null and  owner!= ''">
+							AND v.owner LIKE '%${owner}%'
+				    </if>
+				    <if test="mount_user!= null and  mount_user!= ''">
+							AND v.mount_user LIKE '%${mount_user}%'
+				    </if>
+				    <if test="create_user!= null and  create_user!= ''">
+							AND v.create_user LIKE '%${create_user}%'
+				    </if>
+				    <if test="starttime!= null and  starttime!= ''">
+							AND v.create_time &gt;=#{starttime}
+				    </if>
+				    <if test="endtime!= null and  endtime!= ''">
+							AND v.create_time &lt;=#{endtime}
+				    </if>
+					<if test="device_status != null  and device_status != '' ">
+						    AND v.device_status = #{device_status}
+					</if>
+				    <if test="offlinetime!= null and  offlinetime!= ''">
+							AND v.offline_time &gt;=#{offlinetime}
+				    </if>
+				    <!-- add by nz -->
+				    <if test=" device_name!= null  and device_name!= ''">
+							AND v.device_name LIKE '%${device_name}%'
+					</if>
+					<if test="scene1_id != null  and scene1_id != '' ">
+						    AND v.scene1_id = #{scene1_id}
+					</if>
+					<if test="scene2_id != null  and scene2_id != '' ">
+						    AND v.scene2_id = #{scene2_id}
+					</if>
+					<if test="tariff_package_id != null  and tariff_package_id != '' ">
+						    AND v.tariff_package_id = #{tariff_package_id}
+					</if>
+					<if test="online_status != null  and online_status != '' ">
+						    AND v.online_status = #{online_status}
+					</if>
+				 order by v.ne_id desc limit ${start},${limit}
+	</select>
+	<!-- 查询设备 -->
+	<select id="findCarByNeId" parameterType="string" resultType="map">
+				 SELECT <include refid="queryfileds"/>
+				FROM v_car v WHERE v.ne_no IN 
+				  <foreach collection="list" item="ne_no"  open="(" separator="," close=")">   
+			     	   #{ne_no} 
+			     </foreach>  
+				  ORDER BY v.ne_no
+	</select>
+	<!-- 根据设备ID查询设备-->
+	<select id="findNeByNeId" parameterType="string" resultType="map">
+			SELECT <include refid="queryfileds"/>
+			FROM v_car v 
+			WHERE  v.ne_id=#{ne_id}
+	</select>
+	<!-- 根据设备ID查询设备-->
+	<select id="findNeByNeIds" parameterType="string" resultType="map">
+			SELECT <include refid="queryfileds"/>
+			FROM v_car v 
+			WHERE  v.ne_id in
+			<foreach collection="list" item="ne_id"  open="(" separator="," close=")">   
+			     	   #{ne_id} 
+			</foreach>  
+	</select>
+	<!-- 终端（树）数量 -->
+	<select id="findCarNeInfoCnt" parameterType="map" resultType="int">
+		SELECT COUNT(1) cnt FROM v_car v 
+		 <if test="netype_group != null  and  netype_group != '' ">
+				JOIN ne_type nt on v.kj_device_type=nt.netype_name
+		</if>
+		<include refid="sqlWhere"/>
+		 <if test="netype_group != null  and  netype_group != '' ">
+					and nt.netype_group =#{netype_group}
+		</if>
+	</select>
+	<!-- 查询设备信息 -->
+	<select id="findCarNeInfo" parameterType="map" resultType="map">
+      		SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name,cm.company_code as province_company_code
+            ,nr.report_name,nt.netype_group
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+               LEFT JOIN ne_reportver nr on v.device_report=nr.reportver_id
+               <if test="netype_group == null  or  netype_group == '' ">
+               LEFT
+               </if>
+               JOIN ne_type nt on v.kj_device_type=nt.netype_name
+			  <include refid="sqlWhere"/>
+			   <if test="netype_group != null  and  netype_group != '' ">
+					and nt.netype_group =#{netype_group}
+				</if>
+			 order by v.company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<!-- 查询设备信息 -->
+	<select id="findManagementNeInfo" parameterType="map" resultType="map">
+      		SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name,cm.company_code as province_company_code,q.qr_url
+             ,nr.report_name
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+               LEFT JOIN kj_fastplus.tb_device_qr q on q.device_id=v.ne_id and q.qr_dept_id=v.company_id
+               left join ne_reportver nr on v.device_report=nr.reportver_id
+			  <include refid="sqlWhere"/>
+			 order by v.company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	
+	
+	<!-- 查询租赁设备信息 -->
+	<select id="findTenantryNeInfo" parameterType="map" resultType="map">
+      		SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name,cm.company_code as province_company_code
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			  <include refid="sqlWhere"/>
+			  and v.rent_status!=0
+			 order by v.company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	
+	<!-- 查询租赁设备信息 -->
+	<select id="findRentBusNeInfo" parameterType="map" resultType="map">
+			select
+				<include refid="queryfileds2"/>
+				,c.company_name belong_company_name
+			FROM
+				v_car v
+				left join company c on c.company_id=v.belong_company_id
+			WHERE v.rent_status !=0
+			<if test="rent_status != null  and  rent_status != '' ">
+					and v.rent_status = #{rent_status}
+					</if>
+					<if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					 <if test="expiry_date != null  and  expiry_date != '' ">
+						and v.expiry_date<![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{expiry_date},INTERVAL -1 DAY),'%Y-%m-%d')
+					</if>
+				    <if test="neIds != null  and  neIds != '' ">
+					and v.ne_id in (${neIds})
+					</if>
+					<if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<!-- 查询设备信息 -->
+	<select id="findRentBusNeInfoCnt" parameterType="map" resultType="int">
+					SELECT
+			count(1)
+			FROM
+				v_car v
+			
+			LEFT JOIN company c ON c.company_id = v.belong_company_id
+			
+			WHERE v.rent_status !=0
+			<if test="rent_status != null  and  rent_status != '' ">
+					and v.rent_status = #{rent_status}
+					</if>
+					<if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+				    <if test="expiry_date != null  and  expiry_date != '' ">
+						and v.expiry_date<![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{expiry_date},INTERVAL -1 DAY),'%Y-%m-%d')
+					</if>
+				    <if test="neIds != null  and  neIds != '' ">
+					and v.ne_id in (${neIds})
+					</if>
+					<if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+	</select>
+	
+	<!-- 查询设备信息 -->
+	<select id="findRentVosNeInfo" parameterType="map" resultType="map">
+					SELECT
+					n.belong_company_id,
+					n.belong_hierarchy,
+					n.ne_no,
+					n.device_name,
+					n.rent_status,
+					pord.rent_days,
+					DATE_FORMAT(pord.start_date,'%Y-%m-%d') start_date,
+					DATE_FORMAT(pord.end_date,'%Y-%m-%d') end_date,
+					n.ne_id,
+					c.company_name
+				FROM
+					v_car n
+				LEFT JOIN pay_order_rent_detail pord ON n.ne_no = pord.sn_num
+				LEFT JOIN company c ON c.company_id = n.belong_company_id
+				WHERE
+					n.rent_status != 0
+					<if test="rent_status != null  and  rent_status != '' ">
+					and n.rent_status = #{rent_status}
+					</if>
+					<if test="ne_no != null and ne_no != ''">
+					    	AND (n.ne_no like '%${ne_no}%' or n.device_name like '%${ne_no}%')
+				    </if>
+					<if test="ids != null  and  ids != '' ">
+					and n.ne_id in (#{ids})
+					</if>
+					<if test="company_id != null and company_id != ''">
+					    	AND n.belong_company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND n.belong_hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+				ORDER BY n.belong_company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<!-- 查询设备信息 -->
+	<select id="findRentVosNeInfoCnt" parameterType="map" resultType="int">
+						SELECT
+					count(*)
+				FROM
+					v_car n
+				LEFT JOIN pay_order_rent_detail pord ON n.ne_no = pord.sn_num
+				LEFT JOIN company c ON c.company_id = n.belong_company_id
+				WHERE
+					n.rent_status != 0
+					<if test="rent_status != null  and  rent_status != '' ">
+					and n.rent_status = #{rent_status}
+					</if>
+					<if test="ne_no != null and ne_no != ''">
+					    	AND (n.ne_no like '%${ne_no}%' or n.device_name like '%${ne_no}%')
+				    </if>
+					<if test="ids != null  and  ids != '' ">
+					and n.ne_id in (#{ids})
+					</if>
+					<if test="company_id != null and company_id != ''">
+					    	AND n.belong_company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND n.belong_hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+				ORDER BY n.belong_company_id
+	</select>
+	<!-- 查询设备gps信息 -->
+	<select id="findGpsNeInfo"  resultType="map">
+		SELECT  gps_lat,gps_lon,ne_id FROM ne
+	</select>
+	
+	
+	
+	<!-- 查询设备ID -->
+	<select id="findComNeInfo" parameterType="map" resultType="map">
+      		SELECT  
+      		v.ne_id,v.ne_no
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			 <where>
+			 	1=1
+			 	<if test="company_id !='' and company_id != null">
+			 		AND v.hierarchy LIKE '%${company_id}%' 
+			 	</if>
+			 </where>
+			 order by v.company_id
+	</select>
+	<!-- 查询将要删除的设备信息 -->
+	<select id="selectRentById" parameterType="map" resultType="list">
+      		SELECT * from ne_rent where ne_id = #{ne_id} and hierarchy LIKE '%${hierarchy}%' and company_id != #{company_id}
+	</select>
+	<!-- 删除rent表租赁设备信息 -->
+	<delete id="deleteRentById" parameterType="list">
+		DELETE FROM ne_rent WHERE ne_rent_id in
+		 <foreach collection="list" item="ne_rent_id"  open="(" separator="," close=")">   
+			 #{ne_rent_id} 
+		</foreach>    
+	</delete>
+	<!-- 删除rent表租赁设备信息 -->
+	<delete id="deleteRentInfo" parameterType="map">
+		DELETE FROM ne_rent WHERE ne_id in (${ne_id_batch})  and hierarchy LIKE '%${hierarchy}%' 
+		
+		 <if test="is_hq=='false'">
+             <if test="company_id!=null and company_id!=''">
+                 and company_id != #{company_id}
+             </if>
+        </if>
+		
+	</delete>
+	<!-- 添加租赁设备 -->
+	<insert id="insertRentSn" parameterType="map">
+		INSERT INTO ne_rent (
+		ne_id,sn_num,device_name,company1_id,company_id,hierarchy,start_time,end_time,rent_price,deposit_price,remark,create_by,create_date,rent_month_price,rent_days
+		) VALUES (
+		#{ne_id},#{sn_num},#{device_name},#{company1_id},#{company_id},#{hierarchy},#{start_time},#{end_time},#{rent_price},#{deposit_price},#{remark},#{create_by},#{create_date},#{rent_month_price},#{rent_days}
+		)
+	</insert>
+	<!-- 添加租赁设备的历史 -->
+	<insert id="insertRentHis" parameterType="map">
+		INSERT INTO ne_rent_his (
+		ne_id,sn_num,device_name,company1_id,company_id,hierarchy,start_time,end_time,rent_price,deposit_price,remark,create_by,create_date,update_by,update_date,rent_status
+		) VALUES (
+		#{ne_id},#{sn_num},#{device_name},#{company1_id},#{company_id},#{hierarchy},#{start_time},#{end_time},#{rent_price},#{deposit_price},#{remark},#{create_by},#{create_date},#{update_by},#{update_date},#{rent_status}
+		)
+	</insert>
+	
+	<!-- 修改租赁设备 -->
+	<update id="updateRentSn" parameterType="map">
+	update set ne_rent 
+					<if test=" sn_num != null  and  sn_num != ''">
+							sn_num=#{sn_num},
+				    </if> 
+				    <if test=" device_name != null  and  device_name != ''">
+							device_name=#{device_name},
+				    </if>
+				     <if test=" company1_id != null  and  company1_id != ''">
+							company1_id=#{company1_id},
+				    </if>
+				     <if test=" hierarchy != null  and  hierarchy != ''">
+							hierarchy=#{hierarchy},
+				    </if>
+				     <if test=" start_time != null  and  start_time != ''">
+							start_time=#{start_time},
+				    </if>
+				     <if test=" end_time != null  and  end_time != ''">
+							end_time=#{end_time},
+				    </if>
+				     <if test=" rent_price != null  and  rent_price != ''">
+							rent_price=#{rent_price},
+				    </if>
+				     <if test=" deposit_price != null  and  deposit_price != ''">
+							deposit_price=#{deposit_price},
+				    </if>
+				     <if test=" remark != null  and  remark != ''">
+							remark=#{remark},
+				    </if>
+				     <if test=" update_by != null  and  update_by != ''">
+							update_by=#{update_by},
+				    </if>
+				     <if test=" rent_month_price != null  and  rent_month_price != ''">
+							rent_month_price=#{rent_month_price},
+				    </if>
+				     <if test=" rent_days != null  and  rent_days != ''">
+							rent_days=#{rent_days},
+				    </if>
+				     <if test=" update_date != null  and  update_date != ''">
+							update_date=#{update_date}
+				    </if>
+				    where ne_id = #{ne_id} and company_id = #{company_id}
+	</update>
+	<!-- 查询租赁设备信息 -->
+	<select id="findRentNeInfo" parameterType="map" resultType="map">
+	SELECT cm.company_id as company1_id,n.hierarchy,n.device_name,n.company_name,n.ne_id,n.company_id,
+	n.ne_no,cm.company_name AS province_company_name
+	,DATE_FORMAT(nr.start_time,'%Y-%m-%d') start_time ,DATE_FORMAT(nr.end_time,'%Y-%m-%d') end_time,nr.rent_price,
+	nr.deposit_price,nr.rent_status,DATE_FORMAT(nr.stop_date,'%Y-%m-%d') stop_date,nr.remark,nr.rent_days,nr.rent_month_price,cm.company_code as province_company_code
+
+			FROM v_car n 
+      		left JOIN ne_rent nr ON n.ne_id = nr.ne_id
+      		LEFT JOIN company cm ON cm.company_id = SUBSTRING(n.hierarchy,6,6) 
+      		where 1=1
+      		<if test="hierarchy!=null and hierarchy!=''">
+						AND n.`hierarchy` REGEXP '${hierarchy}'  
+					</if>
+ 				
+				    <if test="company_id != null and company_id != ''">
+					    	AND n.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND n.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+		   <if test="startDate != null and startDate != ''">and nr.start_time >= DATE_FORMAT(#{startDate} ,'%Y-%m-%d') </if>
+		   <if test="endDate != null and endDate != ''">and nr.end_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+      		order by n.company_id
+      		 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<!-- 查询租赁设备状态 -->
+	<select id="selectSncreate" parameterType="map" resultType="list">
+		SELECT create_date FROM ne_rent WHERE ne_id = #{ne_id}
+	</select>
+	<!-- 查询租赁设备组织上级 -->
+	<select id="findcomList" parameterType="map" resultType="map">
+		SELECT p_company_id FROM company  WHERE company_id = #{source_company_id}
+	</select>
+	<!-- 查询租赁设备组织id -->
+	<select id="findComHirById" parameterType="map" resultType="map">
+		SELECT company_id FROM company  WHERE hierarchy = #{hirearchy}
+	</select>
+	<!-- 查询是否是租赁设备的组织 -->
+	<select id="findRentNe" parameterType="map" resultType="int">
+		SELECT count(1) FROM company WHERE hierarchy LIKE ',0,6%' AND company_id = #{source_company_id}
+	</select>
+	<!-- 查询租赁设备在不在租 -->
+	<select id="findRentByNeId" parameterType="map" resultType="int">
+		SELECT count(1) FROM ne_rent where ne_id = #{ne_id} and company_id = #{company_id}
+	</select>
+	<!-- 租赁设备数量 -->
+	<select id="findRentNeInfoCnt" parameterType="map" resultType="int">
+			SELECT count(1) FROM ne n 
+      		left JOIN ne_rent nr ON n.ne_id = nr.ne_id
+      		LEFT JOIN company cm ON cm.company_id = SUBSTRING(n.hierarchy,6,6) 
+      		where 1=1
+      		 <if test="company_id != null  and  company_id != '' ">
+			and  	n.company_id = #{company_id}
+			 </if>
+      		 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<!-- 终端（树）数量 -->
+	<select id="findNeInfoByAreaCnt" parameterType="map" resultType="int">
+		SELECT COUNT(1) cnt FROM (
+			
+      	SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name
+             FROM `v_car` v,company cm 
+			 where 1=1 
+			 and cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			   <if test="lv1_company!=null and lv1_company!=''">
+             	and cm.company_name LIKE '%${lv1_company}%'
+             </if>
+              <if test="device_type_id!=null and device_type_id!=''">
+             		v.device_type_id=#{device_type_id}
+             </if>
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					<if test="device_status != null  and device_status != '' ">
+						    AND v.device_status = #{device_status}
+					</if>
+				    <!-- add by nz -->
+					<if test="scene1_id != null  and scene1_id != '' ">
+						    AND v.scene1_id = #{scene1_id}
+					</if>
+					<if test="scene2_id != null  and scene2_id != '' ">
+						    AND v.scene2_id = #{scene2_id}
+					</if>
+					<if test="tariff_package_id != null  and tariff_package_id != '' ">
+						    AND v.tariff_package_id = #{tariff_package_id}
+					</if>
+					<if test="online_status != null  and online_status != '' ">
+						    AND v.online_status = #{online_status}
+					</if>
+			  <if test="province_id != null  and  province_id != '' ">
+				    AND v.province_id = #{province_id}
+			 </if>
+			 <if test="city_id != null  and  city_id != '' ">
+				    AND v.city_id  = #{city_id}
+			 </if>
+			 <if test="region_id != null  and  region_id != '' ">
+				    AND v.region_id=#{region_id}
+			 </if>
+			  AND v.city_id IN (
+						select DISTINCT v.cityId
+						from v_areas v
+						join company_area c on v.cityId=c.area_id and c.area_type=2 
+						join company y on c.company_id= y.company_id
+						 AND y.hierarchy REGEXP '${hierarchy}'
+			)
+			<if test="u_company_id != null  and  u_company_id != '0' and  u_company_id != 0 ">
+				 <if test="isHaveSelf != null  and  isHaveSelf != '1' and  isHaveSelf != 1 ">
+				 	AND v.hierarchy not LIKE '${hierarchy}%'
+				 </if>
+			 </if>
+			<if test="startDate != null and startDate != ''">and v.active_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d') and device_status=2</if>
+			<if test="endDate != null and endDate != ''">and v.active_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d') and device_status=2</if>
+			  <!--add by nz end-->
+			 order by v.company_id
+		) as t
+		
+	</select>
+	<!-- 查询设备信息 -->
+	<select id="findNeInfoByArea" parameterType="map" resultType="map">
+
+      		SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name
+             FROM `v_car` v,company cm 
+			 where 1=1 
+			 and cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			   <if test="lv1_company!=null and lv1_company!=''">
+             	and cm.company_name LIKE '%${lv1_company}%'
+             </if>
+             <if test="device_type_id!=null and device_type_id!=''">
+             		v.device_type_id=#{device_type_id}
+             </if>
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					<if test="device_status != null  and device_status != '' ">
+						    AND v.device_status = #{device_status}
+					</if>
+				    <!-- add by nz -->
+					<if test="scene1_id != null  and scene1_id != '' ">
+						    AND v.scene1_id = #{scene1_id}
+					</if>
+					<if test="scene2_id != null  and scene2_id != '' ">
+						    AND v.scene2_id = #{scene2_id}
+					</if>
+					<if test="tariff_package_id != null  and tariff_package_id != '' ">
+						    AND v.tariff_package_id = #{tariff_package_id}
+					</if>
+					<if test="online_status != null  and online_status != '' ">
+						    AND v.online_status = #{online_status}
+					</if>
+			  <if test="province_id != null  and  province_id != '' ">
+				    AND v.province_id = #{province_id}
+			 </if>
+			 <if test="city_id != null  and  city_id != '' ">
+				    AND v.city_id  = #{city_id}
+			 </if>
+			 <if test="region_id != null  and  region_id != '' ">
+				    AND v.region_id=#{region_id}
+			 </if>
+			  AND v.city_id IN (
+						select DISTINCT v.cityId
+						from v_areas v
+						join company_area c on v.cityId=c.area_id and c.area_type=2 
+						join company y on c.company_id= y.company_id
+						 AND y.hierarchy REGEXP '${hierarchy}'
+			)
+			<if test="u_company_id != null  and  u_company_id != '0' and  u_company_id != 0 ">
+				 <if test="isHaveSelf != null  and  isHaveSelf != '1' and  isHaveSelf != 1 ">
+				 	AND v.hierarchy not LIKE '${hierarchy}%'
+				 </if>
+			 </if>
+			 <if test="startDate != null and startDate != ''">and v.active_time >= DATE_FORMAT(#{startDate},'%Y-%m-%d') and device_status=2</if>
+			<if test="endDate != null and endDate != ''">and v.active_time <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d') and device_status=2</if>
+			  <!--add by nz end-->
+			 order by v.company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+			
+	</select>
+	<!-- 搜索终端信息数量 -->
+	<select id="findCarNeInfoBySearchCnt" parameterType="map" resultType="int">
+				SELECT  count(1)	FROM `v_car` v 
+			<include refid="sqlWhere"/>
+	</select>
+	<!-- 搜索终端信息 -->
+	<select id="findCarNeInfoBySearch" parameterType="map" resultType="map">
+
+      		SELECT  
+      		 <include refid="queryfileds"/>
+            FROM `v_car` v 
+ 				<include refid="sqlWhere"/>
+					order by v.ne_id limit ${start}, ${limit}
+	</select>
+	<!-- 组织设备id查询总数-->
+	<select id="findNeByCompanyIdCnt" parameterType="map" resultType="int">
+				SELECT count(1) cnt  FROM ne,company	c WHERE ne.company_id = c.company_id  AND ne.company_id= #{company_id}
+	</select>
+	<!-- 组织设备id查询 -->
+	<select id="findNeByCompanyId" parameterType="map" resultType="map">
+      		SELECT  
+      		 <include refid="queryfileds"/>
+            FROM `v_car` v 
+		 WHERE   v.company_id= #{company_id}
+		 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+
+	<select id="findNeByUserIdCnt" parameterType="map" resultType="int">
+		select count(1) from user_ne un where un.user_id =#{userid}
+	</select>
+
+	<select id="findNeByUserId" parameterType="map"  resultType="map">
+		select <include refid="queryfileds2"/>
+		from user_ne un,v_car v where v.ne_id = un.ne_id  and un.user_id=#{userid}
+		limit ${start},${limit}	
+	</select>
+
+	<!-- 登录用户的公司以及子公司下的设备 -->
+	<select id="findNeByCmpId"  parameterType="string"  resultType="map">
+				SELECT ne.ne_id, ne.ne_no FROM ne   WHERE ne.`hierarchy` LIKE '%${_parameter}%' 
+	</select>
+	<!-- 搜索设备的总条数 -->
+	<select id="searchNeInfoCnt" parameterType="map" resultType="int">
+				SELECT count(1) 	FROM v_car v
+				<include refid="sqlWhere"/>
+	</select>
+	
+	<!-- 搜索设备 -->
+	<select id="searchNeInfo" parameterType="map" resultType="map">
+      		SELECT  
+      		 <include refid="queryfileds"/>
+            FROM `v_car` v 
+                <include refid="sqlWhere"/>
+					    order by v.company_id   limit ${start},${limit}
+	</select>
+
+	<select id="searchNeByUserId" parameterType="map" resultType="map">
+	select
+		<include refid="queryfileds2"/>
+		from user_ne un,v_car v where v.ne_id = un.ne_id 
+		and un.user_id=#{userid}
+			<if test=" company_name!= null  and company_name!= ''">
+				and v.company_name like '%${company_name}%'
+			</if>
+			
+			<if test="ne_no != null and ne_no != ''">
+					AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+			</if>
+			<if test="device_status != null  and device_status != '' ">
+					AND v.device_status = #{device_status}
+			</if>
+			<if test="online_status != null  and online_status != '' ">
+					AND v.online_status = #{online_status}
+			</if>
+		limit ${start},${limit}	
+
+	</select>
+	<select id ="searchNeByUserIdCnt" parameterType="map" resultType="int">
+		select count(1) 
+		from user_ne un,ne,company c
+		where
+		ne.ne_id = un.ne_id and c.company_id=ne.company_id and un.user_id=#{userid}
+			<if test=" company_name!= null  and company_name!= ''">
+							and c.company_name like '%${company_name}%'
+			</if>
+			<if test="ne_no != null and ne_no != ''">
+					AND (ne.ne_no like '%${ne_no}%' or ne.device_name like '%${ne_no}%')
+			</if>
+			<if test="is_used != null  and  is_used != '' ">
+					AND ne.is_used=#{is_used}
+			</if>
+			
+			
+			<if test="device_status != null  and device_status != '' ">
+					AND ne.device_status = #{device_status}
+			</if>
+	</select>
+
+
+
+	<!-- 设备添加 -->
+	 <insert id="addNeInfo"  parameterType="map">
+	 		INSERT INTO ne (ne_id,company_id,ne_no,ne_simcard_no,ne_imei,device_status,device_iccid,device_name,device_type_id,device_type,kj_device_type,mac_address,
+ 					create_user,create_by ,create_date,on_time,off_time)
+ 					VALUE(#{ne_id},#{company_id},#{ne_no},#{ne_simcard_no},#{ne_imei},#{device_status},#{device_iccid},#{device_name},#{device_type_id},#{device_type},
+ 					#{kj_device_type},#{mac_address},#{create_user},#{create_by},#{create_date},#{on_time},#{off_time}
+ 			)
+	</insert> 
+	<!-- 设备修改  device_status=#{device_status}, -->
+	 <update id="updateNeInfo"  parameterType="map">
+	 		update ne set 
+				    <if test=" device_name!= null  and  device_name!= ''">
+							device_name=#{device_name},
+				    </if> 	
+					<if test=" device_status!= null  and  device_status!= ''">
+							device_status=#{device_status},
+				    </if> 					
+					<if test=" device_type!= null  and  device_type!= ''">
+							device_type=#{device_type},
+				    </if>
+				    <if test=" device_type_id!= null  and  device_type_id!= ''">
+							device_type_id=#{device_type_id},
+				    </if>
+				    <if test=" manager!= null  and  manager!= ''">
+							manager=#{manager},
+				    </if>
+				    <if test=" manager_phone!= null  and manager_phone!= ''">
+							manager_phone=#{manager_phone},
+				    </if>
+				    <if test=" remark!= null">
+							remark=#{remark},
+				    </if>
+				    <if test=" scene1_id!= null  and  scene1_id!= ''">
+							scene1_id=#{scene1_id},
+				    </if>
+				    <if test=" scene2_id!= null  and  scene2_id!= ''">
+							scene2_id=#{scene2_id},
+				    </if>
+				    <if test=" province_id!= null  and  province_id!= ''">
+							province_id=#{province_id},
+				    </if>
+				    <if test=" city_id!= null  and  city_id!= ''">
+							city_id=#{city_id},
+				    </if>
+				    <if test=" region_id!= null  and  region_id!= ''">
+							region_id=#{region_id},
+				    </if>
+				    <if test=" payment_type!= null  and payment_type!= ''">
+							payment_type=#{payment_type},
+				    </if>
+				    <if test=" tariff_package_id!= null">
+				    	<choose>
+				    		<when test="tariff_package_id!=''">
+				    		tariff_package_id=#{tariff_package_id},
+				    		</when>
+				    		<otherwise>
+				    		tariff_package_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    <if test=" is_vip!= null">
+							is_vip=#{is_vip},
+				    </if>
+				    <if test=" is_blacklist!= null">
+							is_blacklist=#{is_blacklist},
+				    </if>
+				    <if test=" is_age!= null">
+							is_age=#{is_age},
+				    </if>
+				    <if test=" is_user_dimension!= null">
+							is_user_dimension=#{is_user_dimension},
+				    </if>
+				    <if test=" guide_type!= null  and  guide_type!= ''">
+							guide_type=#{guide_type},
+				    </if>
+				    <if test=" address!= null  and  address!= ''">
+							address=#{address},
+				    </if>
+				    <if test=" report_delaysecond != null  and  report_delaysecond != ''">
+							report_delaysecond=#{report_delaysecond},
+				    </if>
+				    <if test=" send_report_type != null  and  send_report_type!= ''">
+							send_report_type=#{send_report_type},
+				    </if>
+				    <if test=" is_report_visible != null  and  is_report_visible!= ''">
+							is_report_visible=#{is_report_visible},
+				    </if>
+				    <if test=" device_report!= null  and  device_report!= ''">
+							device_report=#{device_report},
+				    </if>
+				    <if test=" gps_lon!= null">
+							gps_lon=#{gps_lon},
+				    </if>
+				    <if test=" gps_lat!= null">
+							gps_lat=#{gps_lat},
+				    </if>
+				    <if test=" on_time!= null">
+							on_time=#{on_time},
+				    </if>
+				    <if test=" off_time!= null">
+							off_time=#{off_time},
+				    </if>
+				    <if test=" off_time!= null">
+							off_time=#{off_time},
+				    </if>
+				    <if test=" off_time!= null">
+							off_time=#{off_time},
+				    </if>
+					<if test=" ne_no!= null  and  ne_no!= ''">
+								ne_no=#{ne_no},
+					</if>
+					<if test=" mac_address!= null  and  mac_address!= ''">
+								mac_address=#{mac_address},
+					</if>
+					<if test=" ne_simcard_no!= null">
+								ne_simcard_no=#{ne_simcard_no},
+					</if>
+				    <if test=" device_iccid!= null">
+								device_iccid=#{device_iccid},
+					</if>
+					<if test=" ne_imei!= null">
+								ne_imei=#{ne_imei},device_imei=#{device_imei},
+					</if>
+					<if test=" kj_device_type != null">
+								kj_device_type=#{kj_device_type},
+					</if>
+					<if test=" del_flag!= null  and  del_flag !=''">
+								del_flag=#{del_flag},
+					</if>
+					<if test=" scene_main_img_url!= null  and  scene_main_img_url !=''">
+								scene_main_img_url=#{scene_main_img_url},
+					</if>
+					<if test=" scene_front_img_url!= null  and  scene_front_img_url !=''">
+								scene_front_img_url=#{scene_front_img_url},
+					</if>
+					<if test=" scene_side_img_url!= null  and  scene_side_img_url !=''">
+								scene_side_img_url=#{scene_side_img_url},
+					</if>
+					
+					<if test=" delUrl1!= null  and  delUrl1 !=''">
+								scene_main_img_url="",
+					</if>
+					<if test=" delUrl2!= null  and  delUrl2 !=''">
+								scene_front_img_url="",
+					</if>
+					<if test=" delUrl3 != null  and  delUrl3 !=''">
+								scene_side_img_url="",
+					</if>
+					<if test="active_time!=null and active_time!=''">
+						active_time = #{active_time},
+					</if>
+					
+					<if test=" recharge_insepect_count!= null">
+				    	<choose>
+				    		<when test="recharge_insepect_count!=''">
+				    		recharge_insepect_count=#{recharge_insepect_count},
+				    		</when>
+				    		<otherwise>
+				    		recharge_insepect_count=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+					<if test=" inspected_count!= null">
+				    	<choose>
+				    		<when test="inspected_count!=''">
+				    		inspected_count=#{inspected_count},
+				    		</when>
+				    		<otherwise>
+				    		inspected_count=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+					
+					<if test=" rent_status != null  and  rent_status !=''">
+								rent_status= #{rent_status},
+					</if>
+					<if test=" report_source != null  and  report_source !=''">
+								report_source= #{report_source},
+					</if>
+					<if test=" daily_each_check_count != null  and  daily_each_check_count !=''">
+								daily_each_check_count= #{daily_each_check_count},
+					</if>
+					<if test=" handle_mode != null  and  handle_mode !=''">
+								handle_mode= #{handle_mode},
+					</if>
+					<if test="expiry_date!=null">
+						<choose>
+				    		<when test="expiry_date!=''">
+				    		expiry_date = #{expiry_date},
+				    		</when>
+				    		<otherwise>
+				    		expiry_date=null,
+				    		</otherwise>
+				    	</choose>
+					</if>
+					<if test="rent_start_date!=null">
+						<choose>
+				    		<when test="rent_start_date!=''">
+				    		rent_start_date = #{rent_start_date},
+				    		</when>
+				    		<otherwise>
+				    		rent_start_date=null,
+				    		</otherwise>
+				    	</choose>
+					</if>
+					<if test=" user_register_ver != null  and  user_register_ver !=''">
+								user_register_ver= #{user_register_ver},
+					</if>
+				    update_date=#{update_date} ,update_by=#{update_by}
+ 					where ne_id=#{ne_id}
+	</update> 
+	<!-- 发货 -->
+	 <update id="sendNe"  parameterType="map">
+	 		update ne set 
+					<if test=" device_status!= null  and  device_status!= ''">
+							device_status=#{device_status},
+				    </if> 					
+					<if test=" device_type!= null  and  device_type!= ''">
+							device_type=#{device_type},
+				    </if>
+				    <if test=" device_type_id!= null  and  device_type_id!= ''">
+							device_type_id=#{device_type_id},
+				    </if>
+				    
+				    <if test=" tariff_package_id!= null">
+				    	<choose>
+				    		<when test="tariff_package_id!=''">
+				    		tariff_package_id=#{tariff_package_id},
+				    		</when>
+				    		<otherwise>
+				    		tariff_package_id=null,
+				    		</otherwise>
+				    	</choose>
+				    </if>
+				    <if test=" is_vip!= null">
+							is_vip=#{is_vip},
+				    </if>
+				    <if test=" is_blacklist!= null">
+							is_blacklist=#{is_blacklist},
+				    </if>
+				    <if test=" is_age!= null">
+							is_age=#{is_age},
+				    </if>
+				    <if test=" is_user_dimension!= null">
+							is_user_dimension=#{is_user_dimension},
+				    </if>
+				    <if test=" guide_type!= null  and  guide_type!= ''">
+							guide_type=#{guide_type},
+				    </if>
+				    <if test=" address!= null  and  address!= ''">
+							address=#{address},
+				    </if>
+				   
+					<if test=" ne_no!= null  and  ne_no!= ''">
+								ne_no=#{ne_no},
+					</if>
+					
+					<if test=" kj_device_type != null">
+								kj_device_type=#{kj_device_type},
+					</if>
+					<if test=" company_id != null and  company_id!= ''">
+								company_id=#{company_id},
+					</if>
+				    update_date=#{update_date} ,update_by=#{update_by}
+ 					where ne_id=#{ne_id}
+	</update> 
+	
+	
+	<!-- 退货，分销 -->
+	<update id="updateNeReverse" parameterType="map">
+		update ne set
+		<if test="target_company_id!=null and target_company_id!=''">company_id=#{target_company_id},</if>
+		<if test="device_status!=null and device_status!=''">device_status=#{device_status},</if>
+		<if test=" user_id != null  and  user_id != ''">
+			update_by=#{user_id},
+		</if>
+		<if test=" recharge_insepect_count!= null">
+			<choose>
+				<when test="recharge_insepect_count!=''">
+					recharge_insepect_count=#{recharge_insepect_count},
+				</when>
+				<otherwise>
+					recharge_insepect_count=null,
+				</otherwise>
+			</choose>
+		</if>
+			<if test=" inspected_count!= null">
+				<choose>
+					<when test="inspected_count!=''">
+						inspected_count=#{inspected_count},
+					</when>
+					<otherwise>
+						inspected_count=null,
+					</otherwise>
+				</choose>
+			</if>
+		<if test=" expiry_date != null">
+			<choose>
+				<when test="expiry_date!=''">
+					expiry_date=#{expiry_date},
+				</when>
+				<otherwise>
+					expiry_date=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" rent_start_date!= null">
+			<choose>
+				<when test="rent_start_date!=''">
+					rent_start_date=#{rent_start_date},
+				</when>
+				<otherwise>
+					rent_start_date=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" rent_status != null  and  user_id != ''">
+			rent_status=#{rent_status},
+		</if>
+		<if test=" device_name != null">
+			device_name=#{device_name},
+		</if>
+		<if test=" manager != null">
+			manager=#{manager},
+		</if>
+		<if test=" manager_phone != null">
+			manager_phone=#{manager_phone},
+		</if>
+		<if test=" tariff_package_id != null">
+			<choose>
+				<when test="tariff_package_id!=''">
+					tariff_package_id=#{tariff_package_id},
+				</when>
+				<otherwise>
+					tariff_package_id=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" report_delaysecond != null  and  report_delaysecond != ''">
+			report_delaysecond=#{report_delaysecond},
+		</if>
+		<if test=" send_report_type != null  and  send_report_type != ''">
+			send_report_type=#{send_report_type},
+		</if>
+		<if test=" is_report_visible != null  and  is_report_visible != ''">
+			is_report_visible=#{is_report_visible},
+		</if>
+		<if test=" on_time != null">
+			on_time=#{on_time},
+		</if>
+		<if test=" off_time != null">
+			off_time=#{off_time},
+		</if>
+		<if test=" remark != null">
+			remark=#{remark},
+		</if>
+		<if test=" device_type_id != null  and  device_type_id != ''">
+			device_type_id=#{device_type_id},
+		</if>
+		<if test=" province_id != null">
+			province_id=#{province_id},
+		</if>
+		<if test=" city_id != null">
+			city_id=#{city_id},
+		</if>
+		<if test=" region_id != null">
+			region_id=#{region_id},
+		</if>
+		<if test=" address != null">
+			address=#{address},
+		</if>
+		<if test=" scene1_id != null">
+			<choose>
+				<when test="scene1_id!=''">
+					scene1_id=#{scene1_id},
+				</when>
+				<otherwise>
+					scene1_id=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" scene2_id != null">
+			<choose>
+				<when test="scene2_id!=''">
+					scene2_id=#{scene2_id},
+				</when>
+				<otherwise>
+					scene2_id=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" scene_main_img_url != null">
+			scene_main_img_url=#{scene_main_img_url},
+		</if>
+		<if test=" scene_front_img_url != null">
+			scene_front_img_url=#{scene_front_img_url},
+		</if>
+		<if test=" scene_side_img_url != null">
+			scene_side_img_url=#{scene_side_img_url},
+		</if>
+		<if test=" handle_mode != null">
+			handle_mode=#{handle_mode},
+		</if>
+		<if test=" belong_hierarchy != null">
+			<choose>
+				<when test="belong_hierarchy!=''">
+					belong_hierarchy=#{belong_hierarchy},
+				</when>
+				<otherwise>
+					belong_hierarchy=null,
+				</otherwise>
+			</choose>
+		</if>
+		<if test=" belong_company_id != null">
+			<choose>
+				<when test="belong_company_id!=''">
+					belong_company_id=#{belong_company_id},
+				</when>
+				<otherwise>
+					belong_company_id=null,
+				</otherwise>
+			</choose>
+		</if>
+		update_date=#{update_date},
+		update_by=#{update_by}
+		where ne_id=#{ne_id}
+	</update>
+	
+	<!-- 退货，分销 -->
+	<update id="updateNeCompany" parameterType="map">
+		update ne set
+		<if test="company_id!=null and company_id!=''">company_id=#{company_id},</if>
+		device_status="1",
+		update_date=#{update_date}
+		where ne_id=#{ne_id}
+	</update>
+	<!-- 添加信息 -->
+	<insert id="addCarInfo"  parameterType="map">
+			INSERT INTO car
+            ( ne_id,
+             car_model,
+             car_number,
+             motor_type,
+             motor_number,
+             owner_company,
+             owner,
+             owner_tel,
+             owner_address,
+             mount_time,
+             mount_user,
+             mount_address,
+             mount_location,
+             remark,
+             create_user,
+             create_time)
+		VALUES ( #{ne_id}, #{car_model}, #{car_number},#{motor_type},#{motor_number},#{owner_company},
+        			#{owner},#{owner_tel},#{owner_address},#{mount_time},#{mount_user},#{mount_address},
+        			#{mount_location},#{remark},#{create_user},#{create_time})
+	</insert>
+	<!-- 更新信息 -->
+	<update id="updateCarInfo" parameterType="map">
+		UPDATE car
+				SET car_id =#{car_id},
+				  ne_id =#{ne_id},
+				  car_model =#{car_model},
+				  car_number =#{car_number},
+				  motor_type =#{motor_type},
+				  motor_number =#{motor_number},
+				  owner_company =#{owner_company},
+				  owner =#{owner},
+				  owner_tel =#{owner_tel},
+				  owner_address =#{owner_address},
+				  mount_time =#{mount_time},
+				  mount_user =#{mount_user},
+				  mount_address =#{mount_address},
+				  mount_location =#{mount_location},
+				  remark =#{remark},
+				  create_user =#{create_user},
+				  create_time =#{create_time}
+				WHERE car_id =#{car_id}
+	</update>
+	<!-- 更新信息 -->
+	<update id="delSceneMainImgUrl" parameterType="map">
+		UPDATE ne
+				SET scene_main_img_url = #{scene_main_img_url}
+				WHERE ne_id =#{ne_id}
+	</update>
+	<!-- 更新信息 -->
+	<update id="delSceneFrontImgUrl" parameterType="map">
+		UPDATE ne
+				SET scene_front_img_url = #{scene_front_img_url}
+				WHERE ne_id =#{ne_id}
+	</update>
+	<!-- 更新信息 -->
+	<update id="delSceneSideImgUrl" parameterType="map">
+		UPDATE ne
+				SET scene_side_img_url = #{scene_side_img_url}
+				WHERE ne_id =#{ne_id}
+	</update>
+	
+	<!-- 查询报警设备 -->
+	<select id="findAlarmNeCnt"  resultType="int"  parameterType="map">
+			SELECT count(1) cnt
+			FROM v_car n WHERE (device_status=5 or device_status=6 or device_status=7) AND ack_status=0 
+			AND hierarchy LIKE CONCAT('${hierarchy}','%')	
+			<if test=" ne_no != null and ne_no != '' " >
+				 	AND ne_no LIKE '%${ne_no}%' 	
+			</if>
+			<if test=" car_number != null and car_number != '' " >
+				    AND car_number LIKE '%${car_number}%'
+			</if>
+	</select>
+	<!-- 查询报警设备 -->
+	<select id="findAlarmNe"  resultType="map"  parameterType="map">
+			<!-- SELECT ne_id,ne_no,car_number,active_time,alarm_time FROM ne  WHERE      is_used = 1 AND  device_status=2  -->
+			SELECT n.ne_id,n.ne_no,n.car_number,n.active_time,n.`alarm_time` as reply_time,n.device_status,n.`company_id`,n.`company_name` 
+			FROM v_car n WHERE (device_status=5 or device_status=6 or device_status=7) AND ack_status=0 
+			AND hierarchy LIKE CONCAT('${hierarchy}','%')	
+			<if test=" ne_no != null and ne_no != '' " >
+				 	AND ne_no LIKE '%${ne_no}%' 	
+			</if>
+			<if test=" car_number != null and car_number != '' " >
+				    AND car_number LIKE '%${car_number}%'
+			</if>
+			order by alarm_time desc limit ${start},${limit}
+	</select>
+	<!-- 确认报警 -->
+	<update id="confirmAlarm"  parameterType="list">
+			  UPDATE ne SET ack_status=1, ack_user=#{username}  WHERE ne_no in 
+			  	 <foreach collection="list" item="ne_no"  open="(" separator="," close=")">   
+			     	   #{ne_no} 
+			     </foreach>    
+	</update>
+	<!-- 删除终端 -->
+	<delete id="deleteNeByNeId" parameterType="string">
+				DELETE FROM ne WHERE ne_id =#{ne_id}
+	</delete>
+	<!-- 设备状态图表 -->
+	<select id="findNeStatusChart" resultType="map">
+				SELECT COUNT(1) cnt,online_status  FROM ne GROUP BY ne.`online_status`
+	</select>
+	
+	
+			<!-- 清除历史数据 -->
+	<select id="clearHistoryData" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			CALL prcClearHistoryData(#{neIDs,mode=IN,jdbcType=VARCHAR}, 
+           							 	#{errorcode ,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+	
+		<!-- 设置nepassword -->
+	<select id="setNePassword" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			CALL prcSetNePassword(#{platUserID,mode=IN,jdbcType=VARCHAR}, 
+           								#{neID,mode=IN,jdbcType=VARCHAR},
+           								#{NEPassword,mode=IN,jdbcType=VARCHAR},
+           								#{isDefaultPassword,mode=IN,jdbcType=VARCHAR},
+           							 	#{errorcode,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+	
+	
+		<!-- 设备状态图表 -->
+	<select id="prcGetCompanyNeAlarmCount" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			CALL prcGetCompanyNeAlarmCount(#{company_id,mode=IN,jdbcType=VARCHAR}, 
+           								#{neTotalCount,mode=OUT,jdbcType=VARCHAR},
+           							 	#{neAlarmCount,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+    
+
+	<!-- 修改终端公司 -->
+	<update id="updateNeCompanyId" parameterType="map">
+				UPDATE ne SET ne.`company_id`= #{target_company_id} 
+				<if test=" max_locat_count != null and  max_locat_count != '' " >
+				 	, ne.`max_locat_count`= #{max_locat_count}	
+			    </if>
+				where ne.`ne_id` in (${ne_id}) 
+				and ne.`hierarchy` like '%${source_company_hierarchy}%'  
+	</update>
+	<!-- 批量导入 -->
+	<insert id="insertBatchNe" parameterType="list">
+		insert into ne_import(company_name,ne_no,ne_simcard_no,ne_imei,ne_model,service_time,online_time,
+			create_user,company_id) values
+		<foreach collection="list" item="ne"  open="" separator="," close="">
+	     	   (#{ne.company_name},#{ne.ne_no},#{ne.ne_simcard_no},#{ne.ne_imei},#{ne.ne_model},
+	     	   #{ne.service_time},#{ne.online_time},#{ne.create_user},#{ne.company_id}) 
+	     </foreach> 
+	     
+	</insert>
+	<!-- 清空表 -->
+	<delete id="delImportNe">
+		DELETE FROM ne_import
+	</delete>
+	<!-- 调用存储过程 -->
+	<select id="prcImportNe" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           		CALL prcImportNe(#{errorcode,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+    
+        <!-- 查询终端详细信息 -->
+    <select id="findNeDetailByNeNo"  parameterType="string" resultType="map">
+      		SELECT  
+      		 <include refid="queryfileds"/>
+		 FROM  v_car v where v.ne_no=#{ne_no}
+    </select>
+
+
+        <!-- 查询终端详细信息 -->
+    <select id="findNeByNeNo"  parameterType="map" resultType="map">
+      		SELECT  
+      		 <include refid="queryfileds"/>
+            FROM `v_car` v 
+		 where  v.ne_no=#{ne_no}
+		 <if test="hierarchy != null and hierarchy != '' " >
+				   and v.hierarchy REGEXP '${hierarchy}'
+			</if>
+				
+    </select>
+    <!-- 更新信息 -->
+	<update id="insertDeviceAfterSaleLog" parameterType="map">
+		insert into device_after_sale_log
+		( ne_id,
+             company_id,
+             hierarchy,
+             oper_type,
+             new_company_id,
+             reason,
+             remark,
+             create_user,
+             create_by,
+             create_date)
+		VALUES ( #{ne_id}, #{company_id}, #{hierarchy},#{oper_type},#{new_company_id},#{reason},
+        			#{remark},#{create_user},#{create_by},#{create_date})
+	</update>
+	 <select id="findNeDetailByNeId"  parameterType="string" resultType="map">
+      		SELECT * FROM ne n where  n.ne_id=#{ne_id} 
+    </select>
+
+    <!-- 根据company_id查询设备 -->
+	<select id="findDevicesByOrgid" parameterType="map" resultType="map">
+		select ne_id,ne_no from ne where company_id=#{companyId}
+	</select>
+
+	<!-- 新增设备和资源方关联 -->
+	<insert id="addRelationNeAndUser" parameterType="map" >
+		insert into user_ne(user_id,ne_id,create_user,create_time) values(#{user_id},#{ne_id},#{create_user},#{create_time})
+	</insert>
+	<select id="findNeidByNeNo" parameterType="map" resultType="string">
+		select ne_id from ne where ne_no=#{ne_no}
+	</select>
+
+	<select id="selectSnId" parameterType="map" resultType="int">
+		SELECT MAX(ne_id) AS next_id FROM ne;
+	</select>
+	<select id="selectComId" parameterType="map" resultType="int">
+		SELECT MAX(company_id) AS next_id FROM ne;
+	</select>
+	<select id="selectOrderNumCut" parameterType="string" resultType="int">
+		SELECT COUNT(*) FROM erp_stock_record WHERE order_num = #{orderNum}
+	</select>
+	
+	<delete id="delRelationNeAndUser" parameterType="map">
+		delete from user_ne where user_id=#{user_id} and ne_id=#{ne_id}
+	</delete>
+
+	<delete id="delRelationNeAndUserByUserId" parameterType="int">
+		delete from user_ne where user_id=#{userId}
+	</delete>
+
+	<select id="findPaySumByNeId" parameterType="string" resultType="map">
+		select report_id,company_id,ne_id,pay_day,pay_type,device_name,sn_num,pay_count,pay_sum
+		from report_device_pay_day_1
+		where ne_id =#{ne_id}
+	</select>
+
+	<select id="findCarByCompanyIdOffline" parameterType="map" resultType="map">
+		SELECT  
+      		 <include refid="queryfileds2"/>,tp.name as package_name
+				FROM v_car v 
+				LEFT JOIN tariff_package_info tp ON v.device_type_id = tp.device_type_id group by v.ne_id 
+		having 
+					<if test=" hierarchy!= null  and hierarchy!= ''">
+						v.hierarchy REGEXP '${hierarchy}'
+					</if>
+    				
+ 					<if test=" company_name!= null  and company_name!= ''">
+							AND v.company_name LIKE '%${company_name}%'
+					</if>
+				    <if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+					<if test="ne_id != null  and  ne_id != '' ">
+							AND v.ne_id=#{ne_id}
+					</if>
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND (v.ne_no like '%${ne_no}%' or v.device_name like '%${ne_no}%')
+				    </if>
+					<if test="is_used != null  and  is_used != '' ">
+							AND v.is_used=#{is_used}
+					</if>
+					<if test="ne_nos != null  and  ne_nos != '' ">
+						    AND v.ne_no in (${ne_nos})
+					</if>
+				    <if test="owner_company!= null and  owner_company!= ''">
+							AND v.owner_company LIKE '%${owner_company}%'
+				    </if>
+				    <if test="owner!= null and  owner!= ''">
+							AND v.owner LIKE '%${owner}%'
+				    </if>
+				    <if test="mount_user!= null and  mount_user!= ''">
+							AND v.mount_user LIKE '%${mount_user}%'
+				    </if>
+				    <if test="create_user!= null and  create_user!= ''">
+							AND v.create_user LIKE '%${create_user}%'
+				    </if>
+				    <if test="starttime!= null and  starttime!= ''">
+							AND v.create_time &gt;=#{starttime}
+				    </if>
+				    <if test="endtime!= null and  endtime!= ''">
+							AND v.create_time &lt;=#{endtime}
+				    </if>
+					<if test="device_status != null  and device_status != '' ">
+						    AND v.device_status = #{device_status}
+					</if>
+				    <if test="offlinetime!= null and  offlinetime!= ''">
+							AND v.offline_time &gt;=#{offlinetime}
+				    </if>
+				    <!-- add by nz -->
+				    <if test=" device_name!= null  and device_name!= ''">
+							AND v.device_name LIKE '%${device_name}%'
+					</if>
+					<if test="scene1_id != null  and scene1_id != '' ">
+						    AND v.scene1_id = #{scene1_id}
+					</if>
+					<if test="scene2_id != null  and scene2_id != '' ">
+						    AND v.scene2_id = #{scene2_id}
+					</if>
+					<if test="tariff_package_id != null  and tariff_package_id != '' ">
+						    AND v.tariff_package_id = #{tariff_package_id}
+					</if>
+						    AND v.online_status = 0
+
+	</select>
+
+    
+    <!-- 登录日志查询-->
+	<select id="findLogInfoSelect" parameterType="map" resultType="map">
+         SELECT * FROM v_user_login_record  where 1=1
+         <if test="orgId!=null and orgId!=''">
+         			AND orgId=#{orgId}
+         </if>
+         <if test="username != null and username != '' " >
+				 	AND username LIKE '%${username}%' 	
+		</if>
+		 <if test="telephone != null and telephone != '' " >
+				 	AND userTel LIKE '%${telephone}%' 	
+		</if>
+		<if test="realName != null and realName != '' " >
+				 	AND realName LIKE '%${realName}%' 	
+		</if>
+		 <if test="starttime!= null and  starttime!= ''">
+			        AND logintime &gt;=DATE_FORMAT(#{starttime} ,'%Y-%m-%d')
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+					AND logintime &lt;=DATE_FORMAT(#{endtime} ,'%Y-%m-%d')
+	    </if>
+	    <if test="select_hierarchy != null and select_hierarchy != ''">
+					AND hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+         order by logintime DESC 
+         
+         <if test="start != null and start != ''">
+					 limit ${start},${limit}
+		</if>
+         
+         
+	</select>
+	
+<!-- 登录日志 总条数-->
+	<select id="findLogInfoSelectCnt" parameterType="map" resultType="int">
+         SELECT COUNT(1) FROM v_user_login_record  where 1=1
+         <if test="orgId!=null and orgId!=''">
+         			AND orgId=#{orgId}
+         </if>
+         <if test="username != null and username != '' " >
+				 	AND username LIKE '%${username}%' 	
+		</if>
+		 <if test="telephone != null and telephone != '' " >
+				 	AND userTel LIKE '%${telephone}%' 	
+		</if>
+		<if test="realName != null and realName != '' " >
+				 	AND realName LIKE '%${realName}%' 	
+		</if>
+		 <if test="starttime!= null and  starttime!= ''">
+			        AND logintime &gt;=DATE_FORMAT(#{starttime} ,'%Y-%m-%d')
+		</if>
+		<if test="endtime!= null and  endtime!= ''">
+					AND logintime &lt;=DATE_FORMAT(#{endtime} ,'%Y-%m-%d')
+	    </if>
+	    <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+	</select>
+	
+	
+	
+	
+	<!-- 查询历史套餐设备日志 -->
+	<select id="findLoggingHistory" parameterType="map" resultType="map">
+			SELECT 
+				 vdtp.company_name,
+		     	 vdtp.ne_no,
+				 vdtp.device_name,
+				 vdtp.hierarchy,
+				 vdtp.log_id,
+				 vdtp.device_id,
+				 vdtp.company_id,
+				 vdtp.tariff_package_id,
+				 vdtp.tariff_package_name,
+				 vdtp.o_tariff_package_id,
+				 vdtp.o_tariff_package_name,
+				 vdtp.o_create_date,
+				 vdtp.create_date,
+				 vdtp.create_by,
+				 vdtp.create_user,
+				 vdtp.remark,
+				 vdtp.oper_type AS operType,
+				 
+			IF ( vdtp.oper_type = 1, '增加',
+			IF ( vdtp.oper_type = 2, '删除',
+			IF ( vdtp.oper_type = 3, '修改','')
+				) ) as oper_type 
+				
+			FROM v_device_tariff_package_log vdtp where 1=1
+			
+			 
+			<if test="device_name != null and device_name != '' " >
+					 	AND (device_name LIKE '%${device_name}%' OR ne_no LIKE '%${device_name}%')
+			</if>
+			<if test="orgId!=null and orgId!=''">
+				AND company_id=#{orgId}
+			</if>
+			<if test="starttime!= null and  starttime!= ''">
+				        AND create_date &gt;=#{starttime}
+			</if>
+			<if test="endtime!= null and  endtime!= ''">
+						AND create_date &lt;=#{endtime}
+		    </if>
+		      <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+			 ORDER BY create_date DESC 
+		    <if test="start != null and start != ''">
+					 limit ${start},${limit}
+		    </if>
+		  
+	</select>
+	<!-- 根据neid查询sn详细信息 -->
+	<select id="selectSnMessage" parameterType="map" resultType="map">
+			SELECT 
+			<include refid="queryfileds"/>
+			from v_car v WHERE ne_id = #{neid} 
+			 <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy REGEXP '${hierarchy}'
+			</if>
+		  
+	</select>
+	
+	<!-- 查询历史套餐设备日志  总条数-->
+	<select id="findLoggingHistoryCount" parameterType="map" resultType="int">
+         SELECT 
+         	COUNT(1) 
+         FROM 
+         	v_device_tariff_package_log vdtp where 1=1
+        	
+			<if test="device_name != null and device_name != '' " >
+					 	AND (device_name LIKE '%${device_name}%' OR ne_no LIKE '%${device_name}%')
+			</if>
+			<if test="orgId!=null and orgId!=''">
+				AND company_id=#{orgId}
+			</if>
+			<if test="starttime!= null and  starttime!= ''">
+				        AND create_date &gt;=#{starttime}
+			</if>
+			<if test="endtime!= null and  endtime!= ''">
+						AND create_date &lt;=#{endtime}
+		    </if>
+		    <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND hierarchy LIKE '%${select_hierarchy}%'
+				    </if>
+	</select>
+	
+	<!-- 历史流转日志 -->
+	<select id="findLogCirculationInfo" parameterType="map" resultType="map">
+			SELECT * FROM v_device_change_company_log where 1=1
+		 <if test="ne_no != null and ne_no != '' " >
+				 	AND( ne_no LIKE '%${ne_no}%' OR device_name LIKE '%${ne_no}%') 	
+		</if>
+		<if test="company_id!=null and company_id!=''">
+					AND o_company_id=#{company_id}		
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND create_date &lt;=#{endtime}
+	    </if>
+	    
+		 <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+			ORDER BY create_date DESC 
+		<if test="start != null and start != ''">
+					 limit ${start},${limit}
+		</if>
+	</select>
+	
+	<!-- 历史流转日志  总条数-->
+	<select id="findLogCirculationInfoCnt" parameterType="map" resultType="int">
+				SELECT  COUNT(1) FROM v_device_change_company_log where 1=1
+		 <if test="ne_no != null and ne_no != '' " >
+				 	AND( ne_no LIKE '%${ne_no}%' OR device_name LIKE '%${ne_no}%') 	
+		</if>
+		<if test="company_id!=null and company_id!=''">
+					AND o_company_id=#{company_id}		
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND create_date &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND create_date &lt;=#{endtime}
+	    </if>
+	    <if test="select_hierarchy != null and select_hierarchy != ''">
+					AND hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+		<if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+		
+	</select>
+	
+	<!-- 历史在线状态日志 -->
+	<select id="findLogOnlineInfo" parameterType="map" resultType="map">
+			SELECT * FROM v_ne_online_his  where 1=1
+		 
+		 <if test="ne_no != null and ne_no != '' " >
+				 	AND (ne_no LIKE '%${ne_no}%' OR device_name LIKE '%${ne_no}%') 	
+		</if>
+		<if test="company_id!=null and company_id!=''">
+			 		AND company_id=#{company_id}
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND online_time &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND online_time &lt;=#{endtime}
+	    </if> 
+	    <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+			ORDER BY online_time DESC  
+			
+		<if test="start != null and start != ''">
+					 limit ${start},${limit}
+		</if>
+	</select>
+	<!-- 历史在线状态日志 总条数 -->
+	<select id="findLogOnlineInfoCnt" parameterType="map" resultType="int">
+			SELECT  COUNT(1) FROM v_ne_online_his  where 1=1
+			
+		 
+		 <if test="ne_no != null and ne_no != '' " >
+				 AND (ne_no LIKE '%${ne_no}%' OR device_name LIKE '%${ne_no}%') 	
+		</if>
+		<if test="company_id!=null and company_id!=''">
+			 		AND company_id=#{company_id}
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND online_time &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND online_time &lt;=#{endtime}
+	    </if>
+	     <if test="hierarchy != null and hierarchy != ''">
+					AND hierarchy LIKE '%${hierarchy}%'
+		</if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+	</select>
+	
+	<!-- 设备操作历史日志 -->
+	<select id="findLoggingOperation" parameterType="map" resultType="map">
+			SELECT 
+				v.company_name,
+				v.OPERLOG_ID,
+				v.SEC_USER_ID,
+				v.USER_NAME,
+				v.COMPANY_ID,
+				v.hierarchy,
+				v.FUN_ID,
+				v.FUN_NAME,
+				v.RES_TYPE_NAME,
+				v.RES_ID,
+				v.RES_NAME,
+				v.OPER_DESC,
+				v.OPER_TIME,
+				
+			IF ( v.IS_SUCCESS = 1, '成功',
+			IF ( v.IS_SUCCESS = 2, '失败','')
+				 ) as IS_SUCCESS
+			FROM 
+				v_user_operate_log v   
+		where 1=1	
+   		<if test="orgId!=null and orgId!=''">
+   					AND v.COMPANY_ID=#{orgId}
+   		</if>
+   		<if test="operlog_id!=null and operlog_id!=''">
+   					AND v.OPERLOG_ID=#{operlog_id}
+   		</if>
+		<if test="funName != null and funName != '' " >
+				 	AND v.FUN_NAME LIKE '%${funName}%' 	
+		</if>
+		<if test="resName != null and resName !='' " >
+				 	AND v.RES_NAME LIKE '%${resName}%' 	
+		</if>
+		<if test="resTypeName !=null and resTypeName !=''">
+					AND v.RES_TYPE_NAME LIKE '%${resTypeName}%'
+		</if>
+		<if test="starttime!= null and starttime!=''">
+			        AND v.OPER_TIME &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND v.OPER_TIME &lt;=#{endtime}
+	    </if>  
+	    <if test="select_hierarchy != null and select_hierarchy != ''">
+					AND v.hierarchy LIKE '%${select_hierarchy}%'
+		</if>
+		ORDER BY v.OPER_TIME DESC 
+		  <if test="start != null and start != ''">
+					 limit ${start},${limit}
+		</if>
+	</select>
+	<!-- 设备操作历史日志 总条数 -->
+	<select id="findLoggingOperationCount" parameterType="map" resultType="int">
+			SELECT  COUNT(1) FROM 	v_user_operate_log v join ne on v.RES_ID=ne.ne_id   
+		where 1=1	
+   		<if test="orgId!=null and orgId!=''">
+   					AND v.COMPANY_ID=#{orgId}
+   		</if>
+   		<if test="operlog_id!=null and operlog_id!=''">
+   					AND v.OPERLOG_ID=#{operlog_id}
+   		</if>
+		<if test="funName != null and funName != '' " >
+				 	AND v.FUN_NAME LIKE '%${funName}%' 	
+		</if>
+		<if test="resName != null and resName !='' " >
+				 	AND v.RES_NAME LIKE '%${resName}%' 		
+		</if>
+		<if test="resTypeName !=null and resTypeName !=''">
+					AND v.RES_TYPE_NAME LIKE '%${resTypeName}%'
+		</if>
+		<if test="starttime!= null and starttime!=''">
+			        AND v.OPER_TIME &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND v.OPER_TIME &lt;=#{endtime}
+	    </if>  
+	    <if test="select_hierarchy != null and select_hierarchy != ''">
+					AND v.hierarchy like '%${select_hierarchy}%'
+		</if>
+	</select>
+	
+	
+	<!-- indexPage（start） -->
+	
+	<!-- 首页左侧数据， payedNeCnt：支付网元数量(产出设备台数)，today_pay_sum：单日支付金额，today_pay_count：今日支付数，today_inspect_count：今日检测数-->
+	<select id="getCompanyStaticInfo" parameterType="String"
+		resultType="map"> 
+          select t.payedNeCnt, c.today_pay_sum,c.today_pay_count,c.today_inspect_count,c.total_pay_sum,c.total_pay_count,c.total_inspect_count
+         from company c,  (select count(distinct(r.ne_id)) as payedNeCnt from report_device_pay_day_1 r,company c
+          where r.pay_day=DATE_FORMAT(now(),'%Y-%m-%d')  and instr(r.hierarchy,c.hierarchy)>0 and c.company_id=#{company_id}) t where c.company_id = #{company_id}
+	</select>
+	<select id="getDeviceWeekExpire" parameterType="map" resultType="map"> 
+		SELECT  
+      		<include refid="queryfileds"/>,cm.company_name AS province_company_name,cm.company_code as province_company_code
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			  <include refid="sqlWhere"/>
+			<if test="start_expiry_date!= null and start_expiry_date != ''">and v.expiry_date >= DATE_FORMAT(#{start_expiry_date},'%Y-%m-%d')</if>
+			<if test="end_expiry_date != null and end_expiry_date != ''">and v.expiry_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{end_expiry_date},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="minCount!= null and minCount != ''">and (v.recharge_insepect_count-inspected_count) >= #{minCount}</if>
+			<if test="maxCount!= null and maxCount != ''">and (v.recharge_insepect_count-inspected_count) <![CDATA[ <= ]]> #{maxCount}</if>
+			and v.rent_status!=0
+			 order by v.company_id
+			 <if test="start != null  and  start != '' ">
+			  	limit ${start},${limit}
+			 </if>
+	</select>
+	<select id="getDeviceWeekExpireCount" parameterType="map" resultType="int">
+		SELECT  
+      		count(1)
+             FROM `v_car` v 
+               LEFT JOIN company cm ON cm.company_id = SUBSTRING(v.hierarchy,6,6) 
+			  <include refid="sqlWhere"/>
+			  <if test="start_expiry_date!= null and start_expiry_date != ''">and v.expiry_date >= DATE_FORMAT(#{start_expiry_date},'%Y-%m-%d')</if>
+			<if test="end_expiry_date != null and end_expiry_date != ''">and v.expiry_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{end_expiry_date},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="minCount!= null and minCount != ''">and (v.recharge_insepect_count-inspected_count) >= #{minCount}</if>
+			<if test="maxCount!= null and maxCount != ''">and (v.recharge_insepect_count-inspected_count) <![CDATA[ <= ]]> #{maxCount}</if>
+			and v.rent_status!=0
+			<!-- and v.company_id!=v.belong_company_id -->
+	</select>
+	<!-- 设备状态占比 hierarchy_uer：用户 ，device_type_id：运营非运营，  online_status ：在线状态，cnt:在线数量-->
+	<select id="getCompanyNeOfflineCount" parameterType="String" resultType="map">
+		SELECT  SUBSTRING(v.hierarchy,1,4) as hierarchy_uer,device_type_id,v.online_status,count(*) AS cnt 
+		FROM v_car v  
+		WHERE v.device_status=2 AND v.hierarchy not like ',0,4,%'
+		GROUP BY SUBSTRING(v.hierarchy,1,4)  ,device_type_id ,online_status
+   	</select>
+	<!-- 保险设备状态占比 hierarchy_uer：用户 ，device_type_id：运营非运营，  online_status ：在线状态，cnt:在线数量-->
+	<select id="getRentCompanyNeOfflineCount" parameterType="String" resultType="map">
+		SELECT  SUBSTRING(v.hierarchy,1,4) as hierarchy_uer,device_type_id,v.online_status,count(*) AS cnt 
+		FROM v_car v  
+		WHERE  v.hierarchy not like ',0,4,%'
+		GROUP BY SUBSTRING(v.hierarchy,1,4)  ,device_type_id ,online_status
+		
+   	</select>
+	<!-- 设备状态占比 hierarchy_uer：用户 ，device_type_id：运营非运营，  online_status ：在线状态，cnt:在线数量-->
+	<select id="getCompanyNeOfflineCountagent" parameterType="map" resultType="map">
+		select v.online_status, count(*) as cnt from v_car v where v.device_status=2 and v.hierarchy LIKE '${hierarchy}%' group by v.online_status 
+   	</select>
+	<!-- 保险设备状态占比 hierarchy_uer：用户 ，device_type_id：运营非运营，  online_status ：在线状态，cnt:在线数量-->
+	<select id="getRentCompanyNeOfflineCountagent" parameterType="map" resultType="map">
+		select v.online_status, count(*) as cnt from v_car v where  v.hierarchy LIKE '${hierarchy}%' group by v.online_status 
+   	</select>
+   	<!-- 今日top10 device_name:别名,scene1_id:场景id, pay_sum:支付金额,inspect_count：检测数 -->
+	<select id="getCompanyTodayTop10" parameterType="String" resultType="map"> 
+       select ifnull(r.device_name,r.sn_num) as device_name,r.scene1_id,xtbm.`name` as scene1_name,
+           r.pay_sum,r.inspect_count
+         from report_device_pay_day_2 r  LEFT JOIN xtbm on r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+          where r.hierarchy LIKE #{hierarchy} and pay_day= DATE_FORMAT(now() ,'%Y-%m-%d')
+           order by r.pay_sum desc,r.inspect_count desc limit 10
+	</select>
+   	<!-- 保险今日top10 device_name:别名,scene1_id:场景id, pay_sum:支付金额,inspect_count：检测数 -->
+	<select id="getRentCompanyTodayTop10" parameterType="String" resultType="map"> 
+      select ifnull(r.device_name,r.sn_num) as device_name,r.inspect_count
+         from report_device_pay_day_2 r 
+          where r.hierarchy LIKE #{hierarchy} and pay_day= DATE_FORMAT(now() ,'%Y-%m-%d')
+           order by r.inspect_count desc limit 10
+	</select>
+	
+	<!-- 本月top10 device_name:别名,scene1_id:场景id, pay_sum:支付金额,inspect_count：检测数 -->
+	<select id="getCompanyTomonthTop10" parameterType="String" resultType="map"> 
+       select ifnull(r.device_name,r.sn_num) as device_name,r.scene1_id,xtbm.`name` as scene1_name,
+           sum(r.pay_sum) as pay_sum, sum(r.inspect_count) as inspect_count
+         from report_device_pay_day_2 r  LEFT JOIN xtbm on r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+          where r.hierarchy LIKE #{hierarchy} and pay_day>= DATE_FORMAT(now() ,'%Y-%m-01')
+          group by r.ne_id
+           order by sum(r.pay_sum) desc,sum(r.inspect_count) desc 
+	</select>
+	
+	<!-- 获取每天检测数据  inspect_count:检测数量, pay_count:支付数量,trans：转换率 -->
+	<select id="getCompanyInspectDataByDay" parameterType="String" resultType="map"> 
+	   select pay_day,sum(r.inspect_count_p) as inspect_count,sum(r.pay_count) as pay_count,
+          format(sum(r.pay_count)/sum(r.inspect_count_p),3) as trans 
+       from report_company_pay_day_2 r 
+          where pay_day>DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d') and r.company_id=#{company_id}
+          group by r.company_id,r.pay_day
+          order by r.pay_day 
+	</select>
+	
+	<!-- 获取每月检测数据  inspect_count:检测数量, pay_count:支付数量,trans：转换率 -->
+	<select id="getCompanyInspectDataByMonth" parameterType="String" resultType="map"> 
+         select DATE_FORMAT(r.pay_day,'%Y-%m') as pay_month,sum(r.inspect_count_p) as inspect_count,sum(r.pay_count) as pay_count,
+          	format(sum(r.pay_count)/sum(r.inspect_count_p),3) as trans 
+         from report_company_pay_day_2 r 
+          where pay_day>=DATE_FORMAT(date_sub(now(),interval 12 month) ,'%Y-%m-01') and r.company_id=#{company_id}
+          group by r.company_id,DATE_FORMAT(r.pay_day,'%Y-%m')
+            order by r.pay_day 
+	</select>
+	
+	<!-- 单台日产出  pay_day:日期,   pay_sum1:单台日产出,  pay_sum2：运营设备单台日产出 -->
+	<select id="getDevicePayedByDay" parameterType="map" resultType="map"> 
+       select  
+          r.pay_day, 
+          format(sum(r.pay_sum)/count(DISTINCT r.ne_id),1) as pay_sum1,
+          format(sum(r.pay_sum)/t.operation_count,1) as pay_sum2,
+          count(DISTINCT r.ne_id) as true_count,
+          t.total_count,
+          t.operation_count
+         from report_device_pay_day_1 r ,
+           (select c.create_day,sum(c.total_count) as total_count,sum(c.operation_count) as operation_count from report_company_device_cnt_day c
+           where c.company_id= #{company_id}
+             group by c.company_id,c.create_day ) t
+           where  r.pay_day=t.create_day  and  r.hierarchy REGEXP '${hierarchy}'
+           and r.pay_day>DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+          group by r.pay_day
+           order by r.pay_day;
+    </select>
+    
+       <!-- 单台月产出  pay_month:月份,   pay_sum1:单台月产出,  pay_sum2：运营设备单台月产出 -->
+	<select id="getDevicePayedByMonth" parameterType="map" resultType="map"> 
+      select  
+          DATE_FORMAT(r.pay_day, '%Y-%m') as pay_month, sum(r.pay_sum) as pay_sum ,
+          format(sum(r.pay_sum)/count(DISTINCT r.ne_id),1) as pay_sum1,
+          format(sum(r.pay_sum)/t.operation_count,1) as pay_sum2,
+          count(DISTINCT r.ne_id) as true_count,t.total_count,t.operation_count
+         from report_device_pay_day_1 r  ,
+           (select DATE_FORMAT(c.create_day, '%Y-%m') as create_month,sum(c.total_count)/count(DISTINCT c.create_day) as total_count,sum(c.operation_count)/count(DISTINCT c.create_day) as operation_count from report_company_device_cnt_day c
+              where c.company_id=#{company_id}
+                   group by c.company_id,DATE_FORMAT(c.create_day, '%Y-%m') ) t
+           where  DATE_FORMAT(r.pay_day, '%Y-%m')=t.create_month  and  r.hierarchy REGEXP '${hierarchy}'
+           and r.pay_day>DATE_FORMAT(date_sub(now(),interval 12 month) ,'%Y-%m-01')
+          group by DATE_FORMAT(r.pay_day, '%Y-%m')
+           order by r.pay_day;
+    </select>
+    
+    <!-- 日主要场景走势对比  pay_day:月份,   scene1_id:场景,  pay_sum：单台日产出 -->
+    <select id="getScencePayedByDay" parameterType="String" resultType="map"> 
+     select r.pay_day,r.scene1_id,xtbm.name as scene1_name,format(sum(pay_sum)/sum(r.device_cnt)*count(*),2) as pay_sum
+     from report_company_pay_day_2 r,xtbm ,
+           (select scene1_id  from report_company_pay_day_2
+                  where company_id= #{company_id} and pay_day >DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+                group by scene1_id order by sum(pay_sum) desc limit 6) t
+       where r.company_id= #{company_id} and r.scene1_id=t.scene1_id and r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+         and r.pay_day >DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+        GROUP BY r.pay_day,r.scene1_id 
+         ORDER BY pay_day ,sum(pay_sum) desc;
+    </select>
+    
+    <!-- 月主要场景走势对比   pay_month:月份,   scene1_id:场景,  pay_sum：单台月产出 -->
+    <select id="getScencePayedByMonth" parameterType="String" resultType="map"> 
+		select DATE_FORMAT(r.pay_day ,'%Y-%m') as pay_month,r.scene1_id,xtbm.name as scene1_name,sum(pay_sum)/sum(r.device_cnt)*count(*) as pay_sum
+ from report_company_pay_day_2 r,xtbm,
+(select scene1_id  from report_company_pay_day_2
+    where company_id=#{company_id} and pay_day >=DATE_FORMAT(date_add(now(),INTERVAL - 365 day) ,'%Y-%m-01')
+  group by scene1_id order by sum(pay_sum) desc limit 6) t
+   where r.company_id=#{company_id} and r.scene1_id=t.scene1_id and r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+    and r.pay_day >=DATE_FORMAT(date_sub(now(),interval 12 month) ,'%Y-%m-01')
+  GROUP BY DATE_FORMAT(r.pay_day ,'%Y-%m'),r.scene1_id 
+  ORDER BY pay_day ,sum(pay_sum) desc;
+
+    </select>
+    
+    <!-- 热力图    province_id:省,   ne_cnt:设备数量,  pay_sum：收入 -->
+    <select id="getAreaStatic1" parameterType="String" resultType="map"> 
+    select province_id,areas.area_name as province_name,count(*) as ne_cnt,0 as pay_sum from ne,areas
+      where ne.hierarchy like #{hierarchy} and ne.province_id=areas.area_id
+       group by province_id ;
+    </select>
+    
+    <!-- 热力图     province_id:省, city_id:市  ,ne_cnt:设备数量,  pay_sum：收入 -->
+    <select id="getAreaStatic2" parameterType="String" resultType="map"> 
+    select province_id,city_id,p.area_name as province_name,c.area_name as city_name,count(*) as ne_cnt,0 as pay_sum 
+      from ne ,areas p,areas c
+      where ne.hierarchy like #{hierarchy} and ne.province_id=p.area_id and ne.city_id=c.area_id
+        group by province_id,city_id ;
+    </select>
+	
+	<!-- indexPage（end） -->
+	<select id="findRelationByUserId" parameterType="String" resultType="map">
+		select user_ne_id,user_id,ne_id from user_ne where user_id = #{user_id}
+	</select>
+	
+	<!-- 日检测 -->
+	<select id="getDeviceChart" parameterType="map" resultType="map"> 
+		    SELECT 
+	r.company_id, r.ne_id AS device_id, r.pay_day
+	, r.sn_num, r.device_name ,r.scene1_id,r.scene2_id
+	,r.wxpay_count pay_count
+	, r.pay_sum
+	,SUM(r.inspect_count)AS inspect_count
+	, c.company_name
+	,cm.company_name province_company_name
+	FROM report_device_pay_day_2 r 
+	LEFT JOIN company c ON r.company_id = c.company_id
+	LEFT JOIN company cm ON cm.company_id = SUBSTRING(r.hierarchy, 6,6)
+		<where>
+			1=1
+			AND r.pay_day > DATE_FORMAT(
+				date_add(now(), INTERVAL - 30 DAY),
+				'%Y-%m-%d'
+			)
+			<if test="hierarchy!= null and hierarchy!=''">
+					AND r.hierarchy REGEXP '${hierarchy}' 
+			</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND r.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		</where>
+		GROUP BY
+		r.pay_day
+		ORDER BY r.pay_day asc,  r.pay_sum desc
+    </select>
+	
+	
+	<!-- 日收入 -->
+	<select id="getCompanyIncomeByDay" parameterType="map" resultType="map"> 
+		      SELECT
+			r.company_id,
+			c.company_name,
+			r.pay_day,
+			sum(r.pay_sum) AS pay_sum
+		FROM
+			report_company_pay_day_2 r
+		JOIN company c ON r.company_id = c.company_id
+		WHERE
+			c.company_id = #{company_id}
+		AND r.pay_day > DATE_FORMAT(
+			date_add(now(), INTERVAL - 30 DAY),
+			'%Y-%m-%d'
+		)
+		GROUP BY
+			r.pay_day
+		ORDER BY
+			pay_day 
+
+    </select>
+    <!-- 月收入 -->
+	<select id="getCompanyIncomeByMonth" parameterType="map" resultType="map"> 
+        select DATE_FORMAT(r.pay_day,'%Y-%m') as pay_month,sum(r.pay_sum) pay_sum
+         from report_company_pay_day_2 r 
+          where pay_day>=DATE_FORMAT(date_sub(now(), interval 12 month),'%Y-%m-01') and r.company_id=#{company_id}
+          group by r.company_id,DATE_FORMAT(r.pay_day,'%Y-%m')
+            order by r.pay_day 
+    </select>
+	
+	<delete id="deleteRelationByNeId" parameterType="map">
+		delete from user_ne where ne_id in (${ne_ids})
+	</delete>
+	
+	<select id="findDevicesByhierachy" parameterType="map" resultType="map">
+		select ne_id,ne_no from ne where ne.hierarchy like '%${hierarchy}%'
+	</select>
+	<!-- 更新dtcenter信息 -->
+	<!-- 设备修改  device_status=#{device_status}, -->
+	 <update id="activeNeStatus"  parameterType="map">
+	 		update `kj-dtcenter`.device set status = #{device_status},wakeuptime=#{update_date}
+ 					where sn_num=#{ne_no}
+	</update> 
+	
+	<insert id="addDeviceOpreLog" parameterType="map">
+		insert into user_operate_log(USER_NAME,FUN_NAME,RES_TYPE_NAME,RES_ID,OPER_DESC,IS_SUCCESS,OPER_TIME,COMPANY_ID,RES_NAME,hierarchy)
+		 values(#{USER_NAME},#{FUN_NAME},#{RES_TYPE_NAME},#{RES_ID},#{OPER_DESC},#{IS_SUCCESS},#{OPER_TIME},#{COMPANY_ID},#{NE_NO},#{hierarchy})
+	</insert>
+	
+	<update id="reActive" parameterType="string">
+		update ne set device_status=1 where ne_id=#{ne_id}
+	</update>
+	
+	<delete id="delUserNeForReturn" parameterType="map">
+		DELETE from user_ne where user_ne_id in(
+		select t.user_ne_id from(
+		select un.user_ne_id FROM
+			user_ne un
+		LEFT JOIN plat_user pu ON un.user_id = pu.userId
+		JOIN company c ON c.company_id=pu.orgId
+		AND c.hierarchy LIKE '%${company_id}%'
+		AND c.company_id !=#{company_id}
+		WHERE
+			un.ne_id IN (${ne_ids}))as t)
+	</delete>
+<!-- 设备修改租赁状态 -->
+	 <update id="updateNeRentStatus"  parameterType="map">
+	 		update ne set rent_status=#{rent_status}
+	 		where
+	 		<if test="rent_status!=null and rent_status=='1'">
+	 		 rent_start_date <![CDATA[ > ]]> current_timestamp or expiry_date <![CDATA[ < ]]> current_timestamp
+	 		</if>
+	 		<if test="rent_status!=null and rent_status=='2'">
+	 		 rent_start_date <![CDATA[ <= ]]> current_timestamp or expiry_date <![CDATA[ > ]]> current_timestamp
+	 		</if>
+ 					
+	</update> 
+	<delete id="delUserNeForRevers" parameterType="map">
+		DELETE from user_ne where user_ne_id in(
+		select t.user_ne_id from(
+		select un.user_ne_id FROM
+			user_ne un
+		LEFT JOIN plat_user pu ON un.user_id = pu.userId
+		JOIN company c ON c.company_id=pu.orgId
+		AND c.hierarchy LIKE '%${company_id}%'
+		WHERE
+			un.ne_id=#{ne_id} )as t)
+	</delete>
+	
+	<select id="selectNeIdBySnNum"  parameterType="String" resultType="String">
+		SELECT ne_id FROM ne  WHERE ne_no = #{ne_no} LIMIT 1
+	</select>
+	<!-- 委托租赁 -->
+	<update id="entrustLease" parameterType="map">
+		update ne set
+		<if test="device_status!=null and device_status!=''">device_status=#{device_status},</if>
+		<if test="rent_status!=null and rent_status!=''">rent_status=#{rent_status},</if>
+		<if test="belong_company_id!=null and belong_company_id!=''">belong_company_id=#{belong_company_id},</if>
+		<if test="belong_hierarchy!=null and belong_hierarchy!=''">belong_hierarchy=#{belong_hierarchy},</if>
+		<if test="recharge_insepect_count!=null and recharge_insepect_count!=''">recharge_insepect_count=#{recharge_insepect_count},</if>
+		<if test="inspected_count!=null and inspected_count!=''">inspected_count=#{inspected_count},</if>
+		<if test=" user_id != null  and  user_id != ''">
+			update_by=#{user_id},
+		</if>
+		expiry_date=#{expiry_date},
+		update_date=#{update_date}
+		where ne_id=#{ne_id}
+	</update>
+	
+	<update id="updateNeLeaseStatus" parameterType="map">
+		UPDATE ne
+		SET rent_status = #{rent_status},
+		expiry_date=#{end_date}
+		WHERE
+			ne_id = #{ne_id}
+	</update>
+	
+	<!-- 取消委托租赁 -->
+	<update id="offRentDeviceById" parameterType="map">
+		update ne set
+		<if test="device_status!=null and device_status!=''">device_status=#{device_status},</if>
+		<if test="rent_status!=null and rent_status!=''">rent_status=#{rent_status},</if>
+		<if test="belong_company_id!=null and belong_company_id!=''">belong_company_id=#{belong_company_id},</if>
+		<if test="belong_hierarchy!=null and belong_hierarchy!=''">belong_hierarchy=#{belong_hierarchy},</if>
+		<if test="recharge_insepect_count!=null and recharge_insepect_count!=''">recharge_insepect_count=#{recharge_insepect_count},</if>
+		<if test="inspected_count!=null and inspected_count!=''">inspected_count=#{inspected_count},</if>
+		<if test=" user_id != null  and  user_id != ''">
+			update_by=#{user_id},
+		</if>
+		expiry_date=#{expiry_date},
+		update_date=#{update_date}
+		where ne_id=#{ne_id}
+	</update>
+	
+	<update id="updateLeaseNeRentWithdrawal" parameterType="String" >
+		UPDATE ne SET rent_status = 1 ,expiry_date = null WHERE ne_id = #{neid}
+	</update>
+	<!-- 月收入 -->
+	<select id="getNeQRCode" parameterType="map" resultType="map"> 
+       select * from
+		kj_fastplus.tb_device_qr where device_id = #{ne_id} and qr_dept_id=#{company_id}
+    </select>
+    
+    
+    <!-- 历史在线状态日志 -->
+	<select id="findLoggingSaasReportSendHistory" parameterType="map" resultType="map">
+			SELECT s.*,c.company_name FROM saas_send_report_log s
+			join company c on s.company_id=c.company_id
+			where 1=1
+		 
+		<!--  <if test="ne_no != null and ne_no != '' " >
+				 	AND (ne_no LIKE '%${ne_no}%' OR device_name LIKE '%${ne_no}%') 	
+		</if> -->
+		<if test="company_id!=null and company_id!=''">
+			 		AND s.company_id =#{company_id}
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND s.create_time &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND s.create_time &lt;=#{endtime}
+	    </if> 
+	    <if test="hierarchy != null and hierarchy != ''">
+					AND s.hierarchy LIKE '%${hierarchy}%'
+		</if>
+		 <if test="report_code != null and report_code != ''">
+					AND s.report_code LIKE '%${report_code}%'
+		</if>
+		 <if test="req_url != null and req_url != ''">
+					AND s.req_url LIKE '%${req_url}%'
+		</if>
+		 <if test="req_parameters != null and req_parameters != ''">
+					AND s.req_parameters LIKE '%${req_parameters}%'
+		</if>
+		<if test="send_status != null and send_status != ''">
+					AND s.send_status=#{send_status}
+		 </if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND s.hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+			ORDER BY s.create_time DESC  
+			
+		<if test="start != null and start != ''">
+					 limit ${start},${limit}
+		</if>
+	</select>
+	<!-- 历史在线状态日志 总条数 -->
+	<select id="findLoggingSaasReportSendHistoryCnt" parameterType="map" resultType="int">
+			SELECT count(s.id) FROM saas_send_report_log s
+			join company pc on s.company_id=pc.company_id
+			where 1=1
+		 
+		<if test="company_id!=null and company_id!=''">
+			 		AND s.company_id =#{company_id}
+		</if>
+		 <if test="starttime!= null and starttime!=''">
+			        AND s.create_time &gt;=#{starttime}
+		</if>
+		<if test="endtime!= null and endtime!=''">
+					AND s.create_time &lt;=#{endtime}
+	    </if> 
+	    <if test="hierarchy != null and hierarchy != ''">
+					AND s.hierarchy LIKE '%${hierarchy}%'
+		</if>
+		 <if test="report_code != null and report_code != ''">
+					AND s.report_code LIKE '%${report_code}%'
+		</if>
+		 <if test="req_url != null and req_url != ''">
+					AND s.req_url LIKE '%${req_url}%'
+		</if>
+		 <if test="req_parameters != null and req_parameters != ''">
+					AND s.req_parameters LIKE '%${req_parameters}%'
+		</if>
+		<if test="send_status != null and send_status != ''">
+					AND s.send_status=#{send_status}
+		 </if>
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+					AND s.hierarchy LIKE '%${select_hierarchy}%'
+		 </if>
+	</select>
+    
+    
+</mapper> 
+

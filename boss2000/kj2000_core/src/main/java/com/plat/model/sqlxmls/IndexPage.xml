@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="indexPage"> 
+
+    <!-- 首页左侧数据， payedNeCnt：支付网元数量，today_pay_sum：单日支付金额，today_pay_count：今日支付数，today_inspect_count：今日检测数-->
+	<select id="getCompanyStaticInfo" parameterType="String"
+		resultType="map"> 
+          select t.payedNeCnt, c.today_pay_sum,c.today_pay_count,c.today_inspect_count,c.total_pay_sum,c.total_pay_count,c.total_inspect_count
+         from company c,  (select count(distinct(r.ne_id)) as payedNeCnt from report_device_pay_day_1 r,company c
+where r.pay_day=DATE_FORMAT(now(),'%Y-%m-%d')  and instr(r.hierarchy,c.hierarchy)>0 and c.company_id=#{company_id}) t where c.company_id = #{company_id}
+	</select>
+	
+	<!-- 设备状态占比  ne_offline_count:离线数量, total_ne_online_count:在线数量-->
+	<select id="getCompanyNeOfflineCount" parameterType="String"
+	   resultType="map">
+	   select total_ne_count,total_ne_online_count,total_ne_count-total_ne_online_count as ne_offline_count,hierarchy 
+          from company where company_id = #{company_id}  
+   	</select>
+	
+	<!-- 获取每天检测数据  inspect_count:检测数量, pay_count:支付数量,trans：转换率 -->
+	<select id="getCompanyInspectDataByDay" parameterType="String"
+		resultType="map"> 
+	   select pay_day,sum(r.inspect_count) as inspect_count,sum(r.wxpay_count) as pay_count,
+          format(sum(r.wxpay_count)/sum(r.inspect_count),3) as trans 
+       from report_company_pay_day_2 r 
+          where pay_day>DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d') and r.company_id=#{company_id}
+          group by r.company_id,r.pay_day
+          order by r.pay_day 
+	</select>
+	
+	
+		<!-- 获取每月检测数据  inspect_count:检测数量, pay_count:支付数量,trans：转换率 -->
+	<select id="getCompanyInspectDataByMonth" parameterType="String"
+		resultType="map"> 
+         select DATE_FORMAT(r.pay_day,'%Y-%m') as pay_month,sum(r.inspect_count) as inspect_count,sum(r.wxpay_count) as pay_count,
+          format(sum(r.wxpay_count)/sum(r.inspect_count),3) as trans 
+         from report_company_pay_day_2 r 
+          where pay_day>=DATE_FORMAT(date_add(now(),INTERVAL - 365 day) ,'%Y-%m-01') and r.company_id=#{company_id}
+          group by r.company_id,DATE_FORMAT(r.pay_day,'%Y-%m')
+            order by r.pay_day 
+	</select>
+	
+ 
+ 		<!-- 今日top10 device_name:别名,scene1_id:场景id, pay_sum:支付金额,inspect_count：检测数 -->
+	<select id="getCompanyTodayTop10" parameterType="String"
+		resultType="map"> 
+       select ifnull(r.device_name,r.sn_num) as device_name,r.scene1_id,xtbm.`name` as scene1_name,
+           r.pay_sum,r.inspect_count
+         from report_device_pay_day_2 r  LEFT JOIN xtbm on r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+          where r.hierarchy LIKE '%${hierarchy}%' and pay_day= DATE_FORMAT(now() ,'%Y-%m-%d')
+           order by r.pay_sum desc limit 10
+	</select>
+
+  		<!-- 本月top10 device_name:别名,scene1_id:场景id, pay_sum:支付金额,inspect_count：检测数 -->
+	<select id="getCompanyTomonthTop10" parameterType="String"
+		resultType="map"> 
+       select ifnull(r.device_name,r.sn_num) as device_name,r.scene1_id,xtbm.`name` as scene1_name,
+           sum(r.pay_sum) as pay_sum, sum(r.inspect_count) as inspect_count
+         from report_device_pay_day_2 r  LEFT JOIN xtbm on r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+          where r.hierarchy LIKE '%${hierarchy}%' and pay_day>= DATE_FORMAT(now() ,'%Y-%m-01')
+          group by r.ne_id
+           order by r.pay_sum desc 
+	</select>
+ 
+  
+   		<!-- 单台日产出  pay_day:日期,   pay_sum1:单台日产出,  pay_sum2：运营设备单台日产出 -->
+	<select id="getDevicePayedByDay" parameterType="map" resultType="map"> 
+       select  
+          r.pay_day, 
+          format(sum(r.pay_sum)/count(DISTINCT r.ne_id),1) as pay_sum1,
+          format(sum(r.pay_sum)/t.operation_count,1) as pay_sum2,
+          count(DISTINCT r.ne_id) as true_count,
+          t.total_count,
+          t.operation_count
+         from report_device_pay_day_1 r ,
+           (select c.create_day,sum(c.total_count) as total_count,sum(c.operation_count) as operation_count from report_company_device_cnt_day c
+           where c.company_id= #{company_id}
+             group by c.company_id,c.create_day ) t
+           where  r.pay_day=t.create_day  and  r.hierarchy LIKE '%${hierarchy}%'
+           and r.pay_day>DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+          group by r.pay_day
+           order by r.pay_day;
+    </select>
+    
+   <!-- 单台月产出  pay_month:月份,   pay_sum1:单台月产出,  pay_sum2：运营设备单台月产出 -->
+	<select id="getDevicePayedByMonth" parameterType="map" resultType="map"> 
+      select  
+          DATE_FORMAT(r.pay_day, '%Y-%m') as pay_month, sum(r.pay_sum) as pay_sum ,
+          format(sum(r.pay_sum)/count(DISTINCT r.ne_id),1) as pay_sum1,
+          format(sum(r.pay_sum)/t.operation_count,1) as pay_sum2,
+          count(DISTINCT r.ne_id) as true_count,t.total_count,t.operation_count
+         from report_device_pay_day_1 r  ,
+           (select DATE_FORMAT(c.create_day, '%Y-%m') as create_month,sum(c.total_count)/count(DISTINCT c.create_day) as total_count,sum(c.operation_count)/count(DISTINCT c.create_day) as operation_count from report_company_device_cnt_day c
+              where c.company_id=#{company_id}
+                   group by c.company_id,DATE_FORMAT(c.create_day, '%Y-%m') ) t
+           where  DATE_FORMAT(r.pay_day, '%Y-%m')=t.create_month  and  r.hierarchy LIKE '%${hierarchy}%'
+           and r.pay_day>DATE_FORMAT(date_add(now(),INTERVAL - 365 day) ,'%Y-%m-01')
+          group by DATE_FORMAT(r.pay_day, '%Y-%m')
+           order by r.pay_day  ;
+    </select>
+    
+  <!-- 日主要场景走势对比  pay_day:月份,   scene1_id:场景,  pay_sum：单台日产出 -->
+    <select id="getScencePayedByDay" parameterType="String" resultType="map"> 
+     select r.pay_day,r.scene1_id,xtbm.name as scene1_name,sum(pay_sum)/sum(r.device_cnt)*count(*) as pay_sum
+     from report_company_pay_day_2 r,xtbm ,
+           (select scene1_id  from report_company_pay_day_2
+                  where company_id= #{company_id} and pay_day >DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+                group by scene1_id order by sum(pay_sum) desc limit 6) t
+       where r.company_id= #{company_id} and r.scene1_id=t.scene1_id and r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+         and r.pay_day >DATE_FORMAT(date_add(now(),INTERVAL - 30 day) ,'%Y-%m-%d')
+        GROUP BY r.pay_day,r.scene1_id 
+         ORDER BY pay_day ,sum(pay_sum) desc;
+    </select>
+ 
+ 
+   <!-- 月主要场景走势对比   pay_month:月份,   scene1_id:场景,  pay_sum：单台月产出 -->
+    <select id="getScencePayedByMonth" parameterType="String" resultType="map"> 
+ select DATE_FORMAT(r.pay_day ,'%Y-%m') as pay_month,r.scene1_id,xtbm.name as scene1_name,sum(pay_sum)/sum(r.device_cnt)*count(*) as pay_sum
+ from report_company_pay_day_2 r,xtbm,
+(select scene1_id  from report_company_pay_day_2
+    where company_id=#{company_id} and pay_day >=DATE_FORMAT(date_add(now(),INTERVAL - 365 day) ,'%Y-%m-01')
+  group by scene1_id order by sum(pay_sum) desc limit 6) t
+   where r.company_id=#{company_id} and r.scene1_id=t.scene1_id and r.scene1_id=xtbm.id and xtbm.group_id='SCENE1'
+    and r.pay_day >=DATE_FORMAT(date_add(now(),INTERVAL - 365 day) ,'%Y-%m-01')
+  GROUP BY DATE_FORMAT(r.pay_day ,'%Y-%m'),r.scene1_id 
+  ORDER BY pay_day ,sum(pay_sum) desc;
+    </select>
+    
+    
+   <!-- 热力图    province_id:省,   ne_cnt:设备数量,  pay_sum：收入 -->
+    <select id="getAreaStatic1" parameterType="String" resultType="map"> 
+    select province_id,areas.area_name as province_name,count(*) as ne_cnt,0 as pay_sum from ne,areas
+      where ne.hierarchy like '%${hierarchy}%'  and ne.province_id=areas.area_id
+       group by province_id ;
+    </select>
+    
+    <!-- 热力图     province_id:省, city_id:市  ,ne_cnt:设备数量,  pay_sum：收入 -->
+    <select id="getAreaStatic2" parameterType="String" resultType="map"> 
+    select province_id,city_id,p.area_name as province_name,c.area_name as city_name,count(*) as ne_cnt,0 as pay_sum 
+      from ne ,areas p,areas c
+      where ne.hierarchy like '%${hierarchy}%' and ne.province_id=p.area_id and ne.city_id=c.area_id
+        group by province_id,city_id ;
+    </select>
+ 
+    
+</mapper> 

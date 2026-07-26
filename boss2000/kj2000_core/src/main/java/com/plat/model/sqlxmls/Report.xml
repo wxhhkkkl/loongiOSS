@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="report">
+
+		<resultMap type="com.plat.model.plat.PlatInspectBase"
+			id="inspectBaseMap">
+			<result property="inspect_base_id" column="inspect_base_id" />
+			<result property="device_id" column="device_id" />
+			<result property="customer_id" column="customer_id" />
+			<result property="dept_id" column="dept_id" />
+			<result property="report_code" column="report_code" />
+			<result property="hierarchy" column="hierarchy" />
+			<result property="is_charge" column="is_charge" />
+			<result property="bill_amount" column="bill_amount" />
+			<result property="inspect_type" column="inspect_type" />
+			<result property="inspect_date" column="inspect_date" />
+			<result property="report_date" column="report_date" />
+			<result property="report_type" column="report_type" />
+			<result property="device_type" column="device_type" />
+			<result property="sn_num" column="sn_num" />
+			<result property="mac_address" column="mac_address" />
+			<result property="heart_rate" column="heart_rate" />
+			<result property="status" column="status" />
+			<result property="name" column="name" />
+			<result property="age" column="age" />
+			<result property="sex" column="sex" />
+			<result property="height" column="height" />
+			<result property="weight" column="weight" />
+			<result property="ranking" column="ranking" />
+			<result property="total_score" column="total_score" />
+		</resultMap>
+
+		<sql id="tabls_columns">
+			inspect_base_id,device_id,customer_id,dept_id,report_code,hierarchy,bill_amount,inspect_type,inspect_date,report_date,report_type,device_type,sn_num,mac_address,heart_rate,status,name,age,sex,height,weight,ranking,total_score
+		
+		</sql>
+
+	<select id="findInspectReport" parameterType="map" resultType="map">
+		select ins.inspect_base_id as report_id,ins.report_code as report_code,ins.customer_id as customer_id,ins.inspect_date as inspect_date,
+		ins.total_score as total_score,ne.ne_no as ne_no,ne.device_name as device_name,c.company_name as company_name,x1.name as scene1,x2.name as scene2,ct.mobile as mobile,ct.gender as gender,ct.nick_name as nick_name
+		from inspect_base ins,customer ct,ne,company c,xtbm x1,xtbm x2
+		where ins.device_id = ne.ne_id and ne.company_id = c.company_id and ne.scene1_id = x1.id and x1.group_id = 'SCENE1' and ins.customer_id = ct.customer_id and x2.id = ne.scene2_id and x2.group_id = 'SCENE2'
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="device_name != null and device_name != ''">and ne.device_name like '%${device_name}%'</if>
+			<if test="ne_no != null and ne_no != ''">and ne.ne_no like '%${ne_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ct.mobile like '%${mobile}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]> #{endInspectDate}</if>
+			<if test="hierarchy != null and hierarchy != ''">ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="limit != null">limit ${start},${limit}</if>
+	</select>
+
+	<select id="findInspectReportCnt" parameterType="map" resultType="int">
+		select count(1)
+		from
+		(select ins.inspect_base_id as report_id,ins.report_code as report_code,ins.customer_id as customer_id,ins.inspect_date as inspect_date,
+		ins.total_score as total_score,ne.ne_no as ne_no,ne.device_name as device_name,c.company_name as company_name,x1.name as scene1,x2.name as scene2,ct.mobile as mobile,ct.gender as gender,ct.nick_name as nick_name
+		from inspect_base ins,customer ct,ne,company c,xtbm x1,xtbm x2
+		where ins.device_id = ne.ne_id and ne.company_id = c.company_id and ne.scene1_id = x1.id and x1.group_id = 'SCENE1' and ins.customer_id = ct.customer_id and x2.id = ne.scene2_id and x2.group_id = 'SCENE2'
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="device_name != null and device_name != ''">and ne.device_name like '%${device_name}%'</if>
+			<if test="ne_no != null and ne_no != ''">and ne.ne_no like '%${ne_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ct.mobile like '%${mobile}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]> #{endInspectDate}</if>
+			<if test="hierarchy != null and hierarchy != ''">ins.`hierarchy` REGEXP '${hierarchy}'</if>
+		) as re
+	</select>
+
+
+	<!-- <select id="findInspectBaseById" parameterType="int" resultMap="inspectBaseMap">
+		select  <include refid="tabls_columns" />
+		from inspect_base where inspect_base_id =#{inspect_base_id}
+	</select> -->
+	
+	<select id="findInspectBaseById" parameterType="int" resultType="com.plat.model.plat.PlatInspectBase">
+		SELECT  i.report_code,i.report_type ,i.is_charge FROM inspect_base i  WHERE i.report_code =#{reportId}
+	</select>
+
+	<select id="find_Pay_statusByReport_code" resultType="int" parameterType="String">
+		SELECT po.pay_status FROM 
+		 inspect_base ins,pay_order po 
+		where ins.report_code = po.inspect_code	
+		AND  po.inspect_code =  #{report_code}
+	</select>
+	
+	<select id="findInspectBaseByCode" parameterType="string" resultMap="inspectBaseMap">
+		select  <include refid="tabls_columns" />
+		from inspect_base where report_code =#{id}
+	</select>	
+
+	<select id="findReportByCodeFull" parameterType="string" resultType="map">
+		SELECT 
+	      g.guide_content as guideContent,
+	      g.suggest_content as suggestContent,
+	      g.improvement_program as improvementProgram,
+	      g.`type` as `type`,
+	      i.user_id as userId,
+	      i.sex as sex,
+	      i.heart_rate as heartRate,
+	      i.total_score as totalScore,
+	      i.ranking as ranking,
+	      i.inspect_date as inspectDate,
+		  f.result_first_id AS firstId,
+		  f.target_first_id AS targetFirstId,
+		  f.target_first_name AS firstName,
+		  f.score AS firstScore,
+		  f.sort AS firstSort,
+		  s.result_second_id AS resultSecondId,
+		  s.result_first_id AS sfirstId,
+		  s.target_second_id AS targetSecondId,
+		  s.score AS secondScore,
+		  s.sort AS secondSort,
+		  s.target_second_name AS targetSecondName,
+		  t.result_third_id AS resultThirdId,
+		  t.result_second_id AS tsecondId,
+		  t.target_third_id AS targetThirdId,
+		  t.score AS thirdScore,
+		  t.sort AS thirdSort,
+		  t.target_third_name AS targetThirdName,
+		  t.inspect_standard AS inspectStandard,
+		  t.analysisResults as analysisResults,
+		  t.abnormal_level AS abnormalLevel
+		FROM
+			`kj-dtcenter`.inspect_result_third t
+		LEFT JOIN `kj-dtcenter`.inspect_result_second s ON t.result_second_id = s.result_second_id
+		LEFT JOIN `kj-dtcenter`.inspect_result_first f ON s.result_first_id = f.result_first_id 
+    	left join `kj-dtcenter`.inspect_guide g on g.target_id = t.target_third_id and t.inspect_standard = g.type
+    	left join `kj-dtcenter`.inspect_result_base_info i on i.inspect_id=t.inspect_id 
+		WHERE
+			t.inspect_id = #{inspectId}
+		<!-- AND t.result_second_id IS NOT NULL -->
+		AND t.`status` = 1
+	
+	</select>
+
+	<select id="findCustomerById" parameterType="string" resultType="com.plat.model.plat.Customer">
+		select 
+		user_id,
+        user_name,
+        mobile,
+        nick_name,
+        email,
+        password,
+        age,
+        open_id,
+        union_id,
+        sex,
+        status,
+        create_date,
+        last_login_date,
+        city,
+        country,
+        province,
+        headimgurl,
+        is_new,
+        coupon_status,
+        height,
+        weight,
+        birthday,
+        token,
+        client_type,
+        mac_address,
+		user_type,
+		company_name
+		from `kj-dtcenter`.user_info
+		where user_id =#{userId}
+	</select>
+
+	<select id="findReportInit" parameterType="string" resultType="com.plat.model.plat.InspectResultFirstView">
+		SELECT
+			f.result_first_id AS firstresult_first_id,
+			f.target_first_id AS firsttarget_first_id,
+			f.target_first_name AS firsttarget_first_name,
+			f.score AS firstscore,
+			f.sort AS firstsort,
+			s.result_second_id AS secondresult_second_id,
+			s.result_first_id AS secondresult_first_id,
+			s.target_second_id AS secondtarget_second_id,
+			s.score AS secondscore,
+			s.sort AS secondsort,
+			s.target_second_name AS secondtarget_second_name,
+			t.result_third_id AS secondthirdresult_third_id,
+			t.target_third_name AS secondthirdtarget_third_name,
+			t.result_second_id AS secondthirdresult_second_id,
+			t.target_third_id AS secondthirdtarget_third_id,
+			t.score AS secondthirdscore,
+			t.sort AS secondthirdsort,
+			t.inspect_standard AS secondthirdinspect_standard,
+			t.abnormal_level AS secondthirdabnormal_level
+		FROM
+			`kj-dtcenter`.inspect_result_third t
+		LEFT JOIN `kj-dtcenter`.inspect_result_second s ON t.result_second_id = s.result_second_id
+		LEFT JOIN `kj-dtcenter`.inspect_result_first f ON s.result_first_id = f.result_first_id
+		WHERE
+			t.inspect_id = #{inspectId}
+		AND t.result_second_id IS NOT NULL
+		AND t.`status` = 1
+		AND s.score > 0
+
+	</select>
+
+</mapper> 

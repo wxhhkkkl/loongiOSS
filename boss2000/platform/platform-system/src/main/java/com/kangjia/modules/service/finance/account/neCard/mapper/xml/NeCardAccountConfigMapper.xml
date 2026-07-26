@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.finance.account.neCard.mapper.NeCardAccountConfigMapper">
+	<select id="queryPageList"  resultType="map">
+			select j.*
+			,n.company_name,n.ne_no,n.ne_id,n.hierarchy,n.company_id,n.device_iccid,n.device_name
+			,jc.company_name account_company_name,nec.company_name ne_company_name
+			from v_car n
+			left join ne_card_account_config j on n.ne_id=j.ne_id and n.hierarchy like concat(j.account_hierarchy,'%')  
+ 			left join company jc on jc.company_id=j.account_company_id
+ 			left join company nec on nec.company_id=j.ne_company_id
+		where n.hierarchy LIKE concat(#{select_hierarchy},'%')
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND n.hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+   		<if test="sn_num!=null and sn_num!=''">
+   					AND n.sn_num LIKE  concat(#{sn_num},'%')
+   		</if>
+		<if test="device_iccid != null and device_iccid != '' " >
+				 	AND n.device_iccid =#{device_iccid}
+		</if>
+		order by j.account_company_id,n.company_id,n.ne_id
+		<if test="start != null">
+			limit #{start},#{limit}
+		</if>
+	</select>
+	
+	
+	
+	
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(n.ne_id)
+			from v_car n
+			left join ne_card_account_config j on n.ne_id=j.ne_id and n.hierarchy like concat(j.account_hierarchy,'%')  
+ 			left join company jc on jc.company_id=j.account_company_id
+ 			left join company nec on nec.company_id=j.ne_company_id
+		where n.hierarchy LIKE concat(#{select_hierarchy},'%')
+   		<if test="hierarchy != null and hierarchy != ''">
+				AND n.hierarchy LIKE concat(#{hierarchy},'%')
+		 </if>
+   		<if test="sn_num!=null and sn_num!=''">
+   					AND n.sn_num LIKE  concat(#{sn_num},'%')
+   		</if>
+		<if test="device_iccid != null and device_iccid != '' " >
+				 	AND n.device_iccid =#{device_iccid}
+		</if>
+		
+	</select>
+</mapper>

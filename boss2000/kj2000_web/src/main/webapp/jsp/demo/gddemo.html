@@ -1,0 +1,53 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+<meta name="viewport" content="initial-scale=1.0,user-scalable=no">
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+<title>Hello,world</title>
+<style type="text/css">
+html{height:100%}
+body{height:100%;margin:0px;padding:0px}
+#container{height:100%}
+</style>
+<script type="text/javascript"
+src="http://webapi.amap.com/maps?v=1.3&key=48ce446f3920058454987d475b06cbde">
+</script>
+<script type="text/javascript">
+function initialize(){
+  var position=new AMap.LngLat(116.397428,39.90923);
+  var mapObj=new AMap.Map("container",{
+  view: new AMap.View2D({//创建地图二维视口
+  center:position,//创建中心点坐标
+  zoom:14, //设置地图缩放级别
+  rotation:0 //设置地图旋转角度
+ }),
+ lang:"zh_cn"//设置地图语言类型，默认：中文简体
+});//创建地图实例
+
+//起、终点
+  var start_xy = new AMap.LngLat(116.379018,39.865026);//北京南站
+  var end_xy = new AMap.LngLat(116.321139, 39.896028);//北京西站
+  //加载驾车路线规划服务
+  var MDrive;
+  AMap.service(["AMap.Driving"], function() {
+      var DrivingOption = {
+          //驾车策略，包括 LEAST_TIME，LEAST_FEE, LEAST_DISTANCE,REAL_TRAFFIC
+          policy: AMap.DrivingPolicy.LEAST_TIME
+      };       
+      MDrive = new AMap.Driving(DrivingOption); //构造驾车导航类
+      //根据起终点坐标规划驾车路线
+      MDrive.search(start_xy, end_xy, function(status, result){
+          if(status === 'complete' && result.info === 'OK'){
+              driving_routeCallBack(result);
+          }else{
+              alert(result);
+          }
+      });
+  });
+}
+</script>
+</head>
+ 
+<body onload="initialize()">
+<div id="container"></div>
+</body>

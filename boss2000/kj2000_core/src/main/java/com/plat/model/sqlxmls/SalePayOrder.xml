@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="salePayOrder">
+	<select id="findSalePayOrderList" parameterType="map" resultType="map">
+		select 
+			s.* ,u.username,c.company_name
+		from sale_pay_order s
+		 LEFT JOIN company c on c.company_id=s.company_id
+		 LEFT JOIN plat_user u ON u.userid=s.create_by
+		where 1=1
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND s.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		<if test="company_id != null and company_id != ''">
+				AND s.company_id=#{company_id}
+			</if>
+		<if test="order_id != null and order_id != ''">
+				AND s.order_id=#{order_id}
+			</if>
+		<if test="hierarchy != null and hierarchy != ''">
+				AND s.hierarchy LIKE '${hierarchy}%'
+			</if>
+		<if test="order_num!=null and order_num!=''">
+			and s.order_num LIKE '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and s.pay_num LIKE '%${pay_num}%'
+		</if>
+		<if test="device_name!=null and device_name!=''">
+			and s.sn_num = '%${device_name}%'
+		</if>
+		<if test="startDate != null and startDate != ''">and s.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and s.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		 ORDER BY s.create_date DESC
+		 <if test="limit != null">LIMIT ${start},${limit}</if>
+	</select>
+	
+	<select id="findSalePayOrderListCnt" parameterType="map" resultType="int">
+		select 
+			count(s.order_id)
+		from sale_pay_order s
+		 LEFT JOIN company c on c.company_id=s.company_id
+		 LEFT JOIN plat_user u ON u.userid=s.create_by
+		where 1=1
+		<if test="select_hierarchy != null and select_hierarchy != ''">
+				AND s.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+		<if test="company_id != null and company_id != ''">
+				AND s.company_id=#{company_id}
+			</if>
+		<if test="order_id != null and order_id != ''">
+				AND s.order_id=#{order_id}
+			</if>
+		<if test="hierarchy != null and hierarchy != ''">
+				AND s.hierarchy LIKE '${hierarchy}%'
+			</if>
+		<if test="order_num!=null and order_num!=''">
+			and s.order_num LIKE '%${order_num}%'
+		</if>
+		<if test="pay_num!=null and pay_num!=''">
+			and s.pay_num LIKE '%${pay_num}%'
+		</if>
+		<if test="device_name!=null and device_name!=''">
+			and s.sn_num = '%${device_name}%'
+		</if>
+		<if test="startDate != null and startDate != ''">and s.create_date >= DATE_FORMAT(#{startDate},'%Y-%m-%d')</if>
+		<if test="endDate != null and endDate != ''">and s.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	</select>
+	<!-- 设备添加 -->
+	 <insert id="saveSalePayOrder"  parameterType="map">
+	 		INSERT INTO sale_pay_order (company_id,hierarchy,sn_num,o_expiry_date,o_rent_start_date,o_recharge_insepect_count,o_inspected_count,expiry_date,rent_start_date,recharge_insepect_count,inspected_count,recharge_count,recharge_day,create_by,create_date,remark)
+ 					VALUE(#{company_id},#{hierarchy},#{sn_num},#{o_expiry_date},#{o_rent_start_date},#{o_recharge_insepect_count},#{o_inspected_count},#{expiry_date},#{rent_start_date},#{recharge_insepect_count},#{inspected_count},#{recharge_count},#{recharge_day},#{create_by},#{create_date},#{remark}
+ 			)
+	</insert> 
+</mapper>

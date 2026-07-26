@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.erp.erpChangeNeOrder.mapper.ErpChangeNeOrderMapper">
+<sql id='queryPageList'>
+		<where>
+			ac.del_status=0
+	   		<if test="erpChangeNeOrder.newCompanyHierarchy != null and erpChangeNeOrder.newCompanyHierarchy != ''">
+					AND eao.new_company_hierarchy LIKE concat(#{erpChangeNeOrder.newCompanyHierarchy},'%')
+			 </if>
+	   		<if test="erpChangeNeOrder.shopName != null and erpChangeNeOrder.shopName != ''">
+	   					AND eao.new_shop_name LIKE  concat(#{erpChangeNeOrder.shopName},'%')
+	   		</if>
+	   		<if test="erpChangeNeOrder.newShopName != null and erpChangeNeOrder.newShopName != ''">
+	   					AND eao.new_shop_name LIKE  concat(#{erpChangeNeOrder.newShopName},'%')
+	   		</if>
+			<if test="erpChangeNeOrder.changeOrderNo != null and erpChangeNeOrder.changeOrderNo != ''">
+					 	AND eao.change_order_no  LIKE  concat ('%',#{erpChangeNeOrder.changeOrderNo},'%')
+			</if>
+			<if test="erpChangeNeOrder.reverseType != null and erpChangeNeOrder.reverseType != ''">
+					 	AND eao.reverse_type =#{erpChangeNeOrder.reverseType}
+			</if>
+			<if test="erpChangeNeOrder.snNum != null and erpChangeNeOrder.snNum != ''">
+					 	AND eao.sn_num =#{erpChangeNeOrder.snNum}
+			</if>
+			<if test="erpChangeNeOrder.manager != null and erpChangeNeOrder.manager != ''">
+					 	AND eao.manager like concat ('%',#{erpChangeNeOrder.manager},'%')
+			</if>
+			<if test="erpChangeNeOrder.address != null and erpChangeNeOrder.address != ''">
+					 	AND eao.address like concat ('%',#{erpChangeNeOrder.address},'%')
+			</if>
+			<if test="erpChangeNeOrder.managerPhone != null and erpChangeNeOrder.managerPhone != ''">
+					 	AND eao.manager_phone like concat ('%',#{erpChangeNeOrder.managerPhone},'%')
+			</if>
+			<if test="erpChangeNeOrder.ackStatus != null and erpChangeNeOrder.ackStatus != '' " >
+					 	AND eao.ack_status =#{erpChangeNeOrder.ackStatus}
+			</if>
+			<if test="erpChangeNeOrder.expressNo != null and erpChangeNeOrder.expressNo != ''">
+					 	AND eao.express_no = concat ('%',#{erpChangeNeOrder.expressNo},'%')
+			</if>
+		</where>
+	</sql>
+
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.erp.erpChangeNeOrder.entity.ErpChangeNeOrder">
+		select eao.*,ac.company_name belong_company_name,oc.company_name old_company_name
+		from erp_change_ne_order eao
+		join company ac on ac.company_id=eao.belong_company_id 
+		join company oc on oc.company_id=eao.old_company_id 
+		<include refid="queryPageList"/>
+		order by eao.belong_company_id asc,eao.order_time desc,eao.ack_status desc
+		<if test="start != null">
+			limit #{start},#{limit}
+		</if>
+		
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+		select count(eao.change_order_id)
+		from erp_change_ne_order eao
+		join company ac on ac.company_id=eao.belong_company_id 
+		join company oc on oc.company_id=eao.old_company_id 
+   		<include refid="queryPageList"/>
+	</select>
+</mapper>

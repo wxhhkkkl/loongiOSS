@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="car">
+	<!-- 修改 -->
+   <update id="dismount_update" parameterType="string">
+   			UPDATE car SET mount_time='', mount_user='',mount_address='',mount_location='' WHERE ne_id =#{ne_id} 
+   </update>
+	<!-- 拆卸设备 -->
+	<delete id="dismount" parameterType="string">
+			delete from car  WHERE ne_id =#{ne_id} 
+	</delete>
+   <!-- 修改终端状态 -->
+	<update id="updateDeviceStatus"  parameterType="string">
+			UPDATE ne SET device_status = 5 WHERE ne_id=#{ne_id}
+	</update>
+	
+	
+	<!-- 搜索的总条数 -->
+	<select id="findCarBySearchCnt" parameterType="map" resultType="int">
+					SELECT count(1) 
+					FROM v_car_new c WHERE c.`hierarchy` REGEXP '${hierarchy}'
+						<if test=" company_name!= null  and company_name!= ''">
+								AND c.company_name LIKE '%${company_name}%'
+					    </if>
+						<if test=" ne_no!= null  and  ne_no!= ''">
+								AND (c.ne_nos like '%${ne_no}%' or c.car_number like '%${ne_no}%')
+					    </if>
+					    <if test="car_id != null and car_id != '' and car_id!=0">
+						    	AND c.car_id = #{car_id}
+					    </if>
+					    <if test="company_id != null and company_id != ''">
+						    	AND c.company_id = #{company_id}
+					    </if>
+					    <if test="select_hierarchy != null and select_hierarchy != ''">
+						    	AND c.hierarchy LIKE '%${select_hierarchy}%'
+					    </if>		
+
+					    <if test="car_number!= null and  car_number!= ''">
+								AND c.car_number LIKE '%${car_number}%'
+					    </if>
+					    <if test="owner_company!= null and  owner_company!= ''">
+								AND c.owner_company LIKE '%${owner_company}%'
+					    </if>
+					    <if test="owner!= null and  owner!= ''">
+								AND c.owner LIKE '%${owner}%'
+					    </if>
+					    <if test="mount_user!= null and  mount_user!= ''">
+								AND c.mount_user LIKE '%${mount_user}%'
+					    </if>
+					    <if test="create_user!= null and  create_user!= ''">
+								AND c.create_user LIKE '%${create_user}%'
+					    </if>
+					    <if test="starttime!= null and  starttime!= ''">
+								AND c.create_time &gt;=#{starttime}
+					    </if>
+					    <if test="endtime!= null and  endtime!= ''">
+								AND c.create_time &lt;=#{endtime}
+					    </if>
+					    <if test="device_status!= null and  device_status!= ''">
+								AND c.device_status =#{device_status}
+					    </if>
+					    <if test="move_status!= null and  move_status!= ''">
+								AND c.move_status =#{move_status}
+					    </if>
+					    <if test="stop_time!= null and  stop_time!= ''">
+								AND c.stop_time &gt;=#{stop_time}
+					    </if>
+					    <if test="offlinetime!= null and  offlinetime!= ''">
+								AND c.offline_time &gt;=#{offlinetime}
+					    </if>
+	</select>
+	<!-- 搜索 -->
+	<select id="findCarBySearch" parameterType="map" resultType="map">
+					SELECT c.*,c.car_number as carnumber_neno
+					FROM v_car_new c WHERE c.`hierarchy` REGEXP '${hierarchy}'
+						<if test=" company_name!= null  and company_name!= ''">
+								AND c.company_name LIKE '%${company_name}%'
+					    </if>
+						<if test=" ne_no!= null  and  ne_no!= ''">
+								AND (c.ne_nos like '%${ne_no}%' or c.car_number like '%${ne_no}%')
+					    </if>
+					    <if test="car_id!= null and car_id!= '' and car_id!=0">
+						    	AND c.car_id = #{car_id}
+					    </if>
+					    <if test="company_id != null and company_id != ''">
+						    	AND c.company_id = #{company_id}
+					    </if>
+					    <if test="select_hierarchy != null and select_hierarchy != ''">
+						    	AND c.hierarchy LIKE '%${select_hierarchy}%'
+					    </if>
+					    <if test="car_number!= null and  car_number!= ''">
+								AND c.car_number LIKE '%${car_number}%'
+					    </if>
+					    <if test="owner_company!= null and  owner_company!= ''">
+								AND c.owner_company LIKE '%${owner_company}%'
+					    </if>
+					    <if test="owner!= null and  owner!= ''">
+								AND c.owner LIKE '%${owner}%'
+					    </if>
+					    <if test="mount_user!= null and  mount_user!= ''">
+								AND c.mount_user LIKE '%${mount_user}%'
+					    </if>
+					    <if test="create_user!= null and  create_user!= ''">
+								AND c.create_user LIKE '%${create_user}%'
+					    </if>
+					    <if test="starttime!= null and  starttime!= ''">
+								AND c.create_time &gt;=#{starttime}
+					    </if>
+					    <if test="endtime!= null and  endtime!= ''">
+								AND c.create_time &lt;=#{endtime}
+					    </if>
+					    <if test="device_status!= null and  device_status!= ''">
+								AND c.device_status =#{device_status}
+					    </if>
+					    <if test="move_status!= null and  move_status!= ''">
+								AND c.move_status =#{move_status}
+					    </if>
+					    <if test="stop_time!= null and  stop_time!= ''">
+								AND c.stop_time &gt;=#{stop_time}
+					    </if>
+					    <if test="offlinetime!= null and  offlinetime!= ''">
+								AND c.offline_time &gt;=#{offlinetime}
+					    </if>
+					    order by c.car_id desc  limit ${start},${limit}
+	</select>
+
+	<!-- 终端 -->
+	<select id="findNeBySearchCnt" parameterType="map" resultType="map">
+			SELECT count(1)
+			 FROM `v_car` c
+			WHERE  c.`hierarchy` REGEXP '${hierarchy}'
+				 <if test=" company_name!= null  and company_name!= ''">
+						AND c.company_name LIKE '%${company_name}%'
+			     </if>
+			     <if test="company_id != null and company_id != ''">
+				    	AND c.company_id = #{company_id}
+			     </if>
+			     <if test="select_hierarchy != null and select_hierarchy != ''">
+				    	AND c.hierarchy LIKE '%${select_hierarchy}%'
+			     </if>
+				 <if test="car_id != null  and  car_id != '' ">
+					    AND c.car_id=#{car_id}
+				 </if>
+			   	<if test="is_used != null  and  is_used != '' ">
+					    AND c.is_used=#{is_used}
+				</if>		
+				 <if test="ne_id != null  and  ne_id != '' ">
+					    AND c.ne_id=#{ne_id}
+				 </if>				 
+				 <if test="ne_nos != null  and  ne_nos != '' ">
+					    AND c.ne_no in (${ne_nos})
+				 </if>
+			 order by ne_no  limit ${start},${limit}
+	</select>
+
+	<!-- 终端 -->
+	<select id="findNeBySearch" parameterType="map" resultType="map">
+			SELECT c.ne_id,c.ne_no,c.ne_no as carnumber_neno,c.ne_simcard_no,c.company_id,c.device_status,c.deivce_mode,c.move_status,c.stop_time,
+				c.device_batterypower,c.device_interval_time,c.move_time,c.total_move_time,
+				c.car_id,c.car_model,c.car_number,c.motor_type,c.motor_number, c.company_name,
+				c.owner,c.owner_company,c.owner_tel,c.owner_address,c.remark,c.create_user,c.create_time,
+				c.geographical_address,c.gps_lat,c.gps_lon,c.locate_way,c.device_mode,c.reply_time,c.device_locate_time,c.offline_time,
+				'true' as leaf,'false' as checked,'car_number' as iconCls
+			 FROM `v_car` c
+			WHERE  c.`hierarchy` REGEXP '${hierarchy}'
+				 <if test=" company_name!= null  and company_name!= ''">
+						AND c.company_name LIKE '%${company_name}%'
+			     </if>
+			     <if test="company_id != null and company_id != ''">
+				    	AND c.company_id = #{company_id}
+			     </if>
+			     <if test="select_hierarchy != null and select_hierarchy != ''">
+				    	AND c.hierarchy LIKE '%${select_hierarchy}%'
+			     </if>
+			     <if test="car_hierarchy != null and car_hierarchy != ''">
+				    	AND c.hierarchy LIKE '%${car_hierarchy}%'
+			     </if>			     
+				 <if test="car_id != null  and  car_id != '' ">
+					    AND c.car_id=#{car_id}
+				 </if>
+			   	<if test="is_used != null  and  is_used != '' ">
+					    AND c.is_used=#{is_used}
+				</if>
+				 <if test="ne_id != null  and  ne_id != '' ">
+					    AND c.ne_id=#{ne_id}
+				 </if>				 
+				 <if test="ne_nos != null  and  ne_nos != '' ">
+					    AND c.ne_no in (${ne_nos})
+				 </if>
+			 order by ne_no  limit ${start},${limit}
+	</select>
+
+	<!-- 搜索终端信息 -->
+	<select id="exportExcelCar" parameterType="map" resultType="map">
+				 SELECT v.company_id,v.company_name,v.remark,v.create_user,v.create_time,
+				 	v.device_status,v.move_status,v.stop_time,
+				 	v.owner,v.car_number,v.car_id,
+				 	v.car_model,v.motor_type,v.motor_number,v.owner_company,v.owner_tel,v.owner_address,
+				 	v.geographical_address,v.gps_lat,v.gps_lon,v.locate_way,v.device_locate_time,v.reply_time,v.offline_time
+ 				FROM `v_car_new` v where  v.company_name LIKE '%${company_name}%' AND  v.`hierarchy` LIKE '%${hierarchy}%' 
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND  (v.ne_nos like '%${ne_no}%' or v.car_number like '%${ne_no}%')
+				    </if>
+				    <if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+					<if test="car_id != null  and  car_id != '' ">
+						    AND v.car_id=#{car_id}
+					</if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>		
+				    <if test="owner_company!= null and  owner_company!= ''">
+							AND v.owner_company LIKE '%${owner_company}%'
+				    </if>
+				    <if test="owner!= null and  owner!= ''">
+							AND v.owner LIKE '%${owner}%'
+				    </if>
+				    <if test="mount_user!= null and  mount_user!= ''">
+							AND v.mount_user LIKE '%${mount_user}%'
+				    </if>
+				    <if test="offlinetime!= null and  offlinetime!= ''">
+							AND v.offline_time &gt;=#{offlinetime}
+				    </if>
+				    <if test="create_user!= null and  create_user!= ''">
+							AND v.create_user LIKE '%${create_user}%'
+				    </if>
+				    <if test="starttime!= null and  starttime!= ''">
+							AND v.create_time &gt;=#{starttime}
+				    </if>
+				    <if test="endtime!= null and  endtime!= ''">
+							AND v.create_time &lt;=#{endtime}
+				    </if>
+					order by v.car_number limit ${start}, ${limit}
+	</select>
+
+
+	<!-- 搜索终端信息 -->
+	<select id="exportExcelNe" parameterType="map" resultType="map">
+				 SELECT v.ne_id,v.ne_no,v.ne_simcard_no,v.company_id,v.company_name,v.remark,v.create_user,v.create_time,
+				 	v.ack_user,v.ack_status,v.is_visible,
+				 	v.ne_model_id,v.max_locat_count,v.device_status,v.device_mode,v.move_status,v.stop_time,v.is_used,
+				 	v.device_batterypower,v.device_interval_time,v.move_time,v.total_move_time,
+				 	v.owner,v.car_number,v.car_id,
+				 	v.car_model,v.motor_type,v.motor_number,v.owner_company,v.owner_tel,v.owner_address,
+				 	v.geographical_address,v.gps_lat,v.gps_lon,v.locate_way,v.device_locate_time,v.reply_time,v.offline_time
+ 				FROM `v_car` v where  v.company_name LIKE '%${company_name}%' AND  v.`hierarchy` LIKE '%${hierarchy}%' 
+				    <if test="ne_no != null and ne_no != ''">
+					    	AND  (v.ne_no like '%${ne_no}%' or v.car_number like '%${ne_no}%')
+				    </if>
+					<if test="ne_nos != null  and  ne_nos != '' ">
+						    AND v.ne_no in (${ne_nos})
+					</if>
+				    <if test="company_id != null and company_id != ''">
+					    	AND v.company_id = #{company_id}
+				    </if>
+					<if test="car_id != null  and  car_id != '' ">
+						    AND v.car_id=#{car_id}
+					</if>
+					<if test="is_used != null  and  is_used != '' ">
+							AND v.is_used=#{is_used}
+					</if>
+				    <if test="select_hierarchy != null and select_hierarchy != ''">
+					    	AND v.hierarchy LIKE '%${select_hierarchy}%'
+				    </if>		
+				    <if test="owner_company!= null and  owner_company!= ''">
+							AND v.owner_company LIKE '%${owner_company}%'
+				    </if>
+				    <if test="owner!= null and  owner!= ''">
+							AND v.owner LIKE '%${owner}%'
+				    </if>
+				    <if test="mount_user!= null and  mount_user!= ''">
+							AND v.mount_user LIKE '%${mount_user}%'
+				    </if>
+				    <if test="offlinetime!= null and  offlinetime!= ''">
+							AND v.offline_time &gt;=#{offlinetime}
+				    </if>
+				    <if test="create_user!= null and  create_user!= ''">
+							AND v.create_user LIKE '%${create_user}%'
+				    </if>
+				    <if test="starttime!= null and  starttime!= ''">
+							AND v.create_time &gt;=#{starttime}
+				    </if>
+				    <if test="endtime!= null and  endtime!= ''">
+							AND v.create_time &lt;=#{endtime}
+				    </if>
+					order by v.car_id desc limit ${start}, ${limit}
+	</select>
+
+	<!-- 终端 命令-->
+	<select id="findNeCmdBySearch" parameterType="map" resultType="map">
+			SELECT c.ne_id,c.ne_no,c.ne_no as carnumber_neno,c.ne_simcard_no,c.company_id,c.device_status,c.move_status,c.stop_time,
+				c.car_id,c.car_model,c.car_number,c.motor_type,c.motor_number, c.company_name,c.ne_model_id,
+				c.device_batterypower,c.device_interval_time,c.move_time,c.total_move_time,
+				c.owner,c.owner_company,c.owner_tel,c.owner_address,c.remark,c.create_user,c.create_time,
+				c.geographical_address,c.gps_lat,c.gps_lon,c.locate_way,c.device_mode,c.reply_time,c.device_locate_time,c.offline_time,
+				'true' as leaf,'false' as checked,'car_number' as iconCls,
+				d.`command_info`  nocommand
+			 FROM `v_car` c left join ne_command d  ON c.`ne_id` = d.`ne_id`
+			WHERE  c.`hierarchy` REGEXP '${hierarchy}'
+				 <if test=" company_name!= null  and company_name!= ''">
+						AND c.company_name LIKE '%${company_name}%'
+			     </if>
+			     <if test="company_id != null and company_id != ''">
+				    	AND c.company_id = #{company_id}
+			     </if>
+			     <if test="select_hierarchy != null and select_hierarchy != ''">
+				    	AND c.hierarchy LIKE '%${select_hierarchy}%'
+			     </if>
+			     <if test="car_hierarchy != null and car_hierarchy != ''">
+				    	AND c.hierarchy LIKE '%${car_hierarchy}%'
+			     </if>			     
+				 <if test="car_id != null  and  car_id != '' ">
+					    AND c.car_id=#{car_id}
+				 </if>
+			   	<if test="is_used != null  and  is_used != '' ">
+					    AND c.is_used=#{is_used}
+				</if>
+				 <if test="ne_id != null  and  ne_id != '' ">
+					    AND c.ne_id=#{ne_id}
+				 </if>				 
+				 <if test="ne_nos != null  and  ne_nos != '' ">
+					    AND c.ne_no in (${ne_nos})
+				 </if>
+			 order by ne_no  limit ${start},${limit}
+	</select>
+
+	
+	<!-- 添加信息 -->
+	<select id="addCar" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			  CALL prcInsertCar(
+					           			#{company_id,mode=IN,jdbcType=VARCHAR},
+					           			#{car_model,mode=IN,jdbcType=VARCHAR},
+					           			#{car_number,mode=IN,jdbcType=VARCHAR},
+					           			#{motor_type,mode=IN,jdbcType=VARCHAR},
+					           			#{motor_number,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_company,mode=IN,jdbcType=VARCHAR},
+					           			#{owner,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_tel,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_address,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_user,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_time,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_address,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_location,mode=IN,jdbcType=VARCHAR},
+					           			#{remark,mode=IN,jdbcType=VARCHAR},
+					           			#{vcreate_user,mode=IN,jdbcType=VARCHAR},
+					           			#{neIDs,mode=IN,jdbcType=VARCHAR},
+           						        #{errorcode ,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+	
+	
+	<insert id="addCar2"  parameterType="map">
+			INSERT INTO car
+           ( company_id,
+             car_model,
+             car_number,
+             motor_type,
+             motor_number,
+             owner_company,
+             owner,
+             owner_tel,
+             owner_address,
+             mount_time,
+             mount_user,
+             mount_address,
+             mount_location,
+             remark,
+             create_user,
+             create_time)
+		VALUES ( #{company_id},#{car_model}, #{car_number},#{motor_type},#{motor_number},#{owner_company},
+        			#{owner},#{owner_tel},#{owner_address},#{mount_time},#{mount_user},#{mount_address},
+        			#{mount_location},#{remark},#{create_user},#{create_time})
+	</insert>
+	
+	<!-- 更新信息 -->
+	<select id="updateCar" statementType="CALLABLE" parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			  CALL prcUpdateCar(#{car_id,mode=IN,jdbcType=VARCHAR},
+					           			#{company_id,mode=IN,jdbcType=VARCHAR},
+					           			#{car_model,mode=IN,jdbcType=VARCHAR},
+					           			#{car_number,mode=IN,jdbcType=VARCHAR},
+					           			#{motor_type,mode=IN,jdbcType=VARCHAR},
+					           			#{motor_number,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_company,mode=IN,jdbcType=VARCHAR},
+					           			#{owner,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_tel,mode=IN,jdbcType=VARCHAR},
+					           			#{owner_address,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_user,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_time,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_address,mode=IN,jdbcType=VARCHAR},
+					           			#{mount_location,mode=IN,jdbcType=VARCHAR},
+					           			#{remark,mode=IN,jdbcType=VARCHAR},
+           			                    #{neIDs,mode=IN,jdbcType=VARCHAR}, 
+           						        #{errorcode ,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+    </select>
+	
+	
+	
+	<update id="updateCar2" parameterType="map">
+		UPDATE car
+				SET 
+				  company_id =#{company_id},
+				  car_model =#{car_model},
+				  car_number =#{car_number},
+				  motor_type =#{motor_type},
+				  motor_number =#{motor_number},
+				  owner_company =#{owner_company},
+				  owner =#{owner},
+				  owner_tel =#{owner_tel},
+				  owner_address =#{owner_address},
+				  mount_time =#{mount_time},
+				  mount_user =#{mount_user},
+				  mount_address =#{mount_address},
+				  mount_location =#{mount_location},
+				  remark =#{remark}
+				WHERE car_id =#{car_id}
+	</update>
+	
+		<!-- 删除终端 -->
+	<delete id="deleteCar" parameterType="string">
+				DELETE FROM car WHERE car_id =#{car_id}
+	</delete>
+	
+	<!-- 装车 -->
+	<update id="addNestoCar" parameterType="map">
+				UPDATE ne SET ne.`car_id`= #{car_id} ,ne.`company_id`= #{company_id}
+				where ne.`ne_id` in (${neIDs}) 
+				<if test=" hierarchy != null and  hierarchy != '' " >
+				 	and ne.`hierarchy` like '%${hierarchy}%'  	
+			    </if>
+	</update>
+	
+	<!-- 拆装  -->
+	<update id="deleteNesFromCar" parameterType="map">
+				UPDATE ne SET ne.`car_id`= null 
+				where ne.`ne_id` in (${neIDs}) 
+				<if test=" hierarchy != null and  hierarchy != '' " >
+				 	and ne.`hierarchy` like '%${hierarchy}%'  	
+			    </if>
+	</update>
+	
+</mapper> 

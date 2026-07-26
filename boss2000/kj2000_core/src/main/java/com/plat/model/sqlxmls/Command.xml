@@ -1,0 +1,850 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="command">
+	<!-- 历史命令查询cnt -->
+	<select id="findCommandHisCnt"  parameterType="map" resultType="int">
+	SELECT count(1)	 FROM v_ne_command v,company c WHERE v.`company_id`=c.`company_id` AND c.`hierarchy` REGEXP '${hierarchy}' 
+				 	<if test=" company_id!= null and  company_id != ''">
+								 and    v.company_id= #{company_id} 
+				    </if>
+				 	<if test=" ne_id!= null and  ne_id != ''">
+								 and    v.ne_id= #{ne_id} 
+				     </if>
+	                 <if test=" operator!= null and  operator != ''">
+						     AND v.create_user like '%${operator}%'
+				     </if>
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND v.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND v.create_time&lt;=#{endtime}
+				     </if>
+	</select>
+
+	<!-- 历史命令查询 -->
+	<select id="findCommandHis"  parameterType="map" resultType="map">
+		SELECT v.ne_id,v.command_info,v.execute_status,v.execute_time,v.remark, v.car_number,v.ne_simcard_no,v.ne_no,v.ne_model_id,v.company_id,v.`create_time`,v.`create_user`,
+			v.`company_name`,v.car_model,v.OWNER 
+		 FROM v_ne_command v ,company c WHERE v.`company_id`=c.`company_id` AND c.`hierarchy` REGEXP '${hierarchy}' 
+		 	<if test=" company_id!= null and  company_id != ''">
+						 and    v.company_id= #{company_id} 
+		    </if>
+		 	<if test=" ne_id!= null and  ne_id != ''">
+						 and    v.ne_id= #{ne_id} 
+		     </if>
+		 	<if test=" operator!= null and  operator != ''">
+						     AND v.create_user like '%${operator}%'
+		     </if>
+		     <if test="  starttime != null and  stattime!= ''">
+			     	AND v.create_time &gt;=#{starttime}
+		     </if>
+		     <if test=" endtime != null and  endtime!= ''">
+			     	AND v.create_time &lt;=#{endtime}
+		     </if>
+		 	ORDER BY v.create_time desc  limit ${start},${limit}
+			
+	</select>
+	<!-- 企业-->
+	<select id="findCarInfo" parameterType="map" resultType="map">
+				 SELECT ne_id,ne_no, car_number,ne_model_id,device_status,move_status,stop_time
+				    FROM v_car 	
+				 WHERE hierarchy LIKE '${hierarchy}%'
+				 <if test="company_id != null and company_id != ''">
+				 	and company_id = ${company_id}
+				 </if> 
+				 <if test="ne_no != null and ne_no != ''">
+				 	and ne_no like '%${ne_no}%'
+				 </if>
+	</select>
+	<!-- 轨迹 -->
+	<!-- <select id="findCarStrack" parameterType="map" resultType="map">
+				SELECT ne_id,ne_no, car_number,ne_simcard_no,reply_time,reply_number,geographical_address,gps_altitude,gps_speed,gps_direction,gps_lon,gps_lat FROM ne
+								 where car_number = #{car_number}
+	</select> -->
+	<select id="findCarStrackCnt" parameterType="map" resultType="int">
+			 SELECT  count(1) FROM ${trackTableName} r,ne WHERE 
+			    r.ne_no = ne.ne_no AND NOT isnull(`r`.`geographical_address`) AND r.ne_no = #{ne_no} and ne.hierarchy LIKE '${hierarchy}%' 
+		    <if test="starttime!= null and  starttime!= ''">
+					AND r.device_locate_time &gt;=#{starttime}
+		    </if>
+		    <if test="endtime!= null and  endtime!= ''">
+					AND r.device_locate_time &lt;=#{endtime}
+		    </if>
+	</select>
+	<!-- 轨迹 -->
+	<select id="findCarStrack" parameterType="map" resultType="map">
+		   SELECT r.ne_no,r.reply_time,r.reply_number,r.geographical_address,
+		     r.device_locate_time,r.locate_way,r.device_blind_mark,
+		     r.gps_altitude,r.gps_speed,r.gps_direction,r.gps_lon,r.gps_lat,
+			 r.device_mode,r.device_status,r.move_status,r.move_time,r.stop_time,r.total_move_time,r.device_batterypower,
+			 ne.car_number,c.company_id,c.company_name ${OtherFields}
+			FROM ${trackTableName} r,ne,company c WHERE r.ne_no = ne.ne_no AND ne.company_id = c.company_id 
+			   AND r.geographical_address is not null AND r.ne_no = #{ne_no} and c.hierarchy LIKE '${hierarchy}%' 
+		    <if test="starttime!= null and  starttime!= ''">
+					AND r.device_locate_time &gt;=#{starttime}
+		    </if>
+		    <if test="endtime!= null and  endtime!= ''">
+					AND r.device_locate_time &lt;=#{endtime}
+		    </if>
+			ORDER BY r.`device_locate_time` DESC LIMIT ${start},${limit}
+	</select>
+	<select id="findCarYXStrackCnt" parameterType="map" resultType="int">
+			 SELECT  count(1)		FROM `reply_detail_yx` r,ne,company c WHERE r.ne_no = ne.ne_no AND ne.`company_id` = c.`company_id` AND NOT isnull(`r`.`geographical_address`)  AND r.ne_no = #{ne_no} and c.hierarchy LIKE '${hierarchy}%' 
+		    <if test="starttime!= null and  starttime!= ''">
+					AND r.device_locate_time &gt;=#{starttime}
+		    </if>
+		    <if test="endtime!= null and  endtime!= ''">
+					AND r.device_locate_time &lt;=#{endtime}
+		    </if>
+	</select>
+	<!-- 轨迹 -->
+	<select id="findCarYXStrack" parameterType="map" resultType="map">
+<!-- 			SELECT ne.ne_id,r.ne_no,r.reply_time,r.locate_way,r.reply_number,r.geographical_address,r.gps_altitude,r.gps_speed,r.gps_direction,r.gps_lon,r.gps_lat,
+				ne.`car_number`,c.`company_id`,c.`company_name`
+			FROM `reply_detail_yx` r,ne,company c WHERE    r.ne_id = ne.ne_id AND ne.`company_id` = c.`company_id`
+			 AND  r.ne_no = #{ne_no}  ORDER BY r.reply_time DESC LIMIT 10  -->
+			 SELECT ne.ne_id,r.ne_no,r.reply_time,r.locate_way,r.reply_number,r.geographical_address,r.gps_altitude,r.gps_speed,r.gps_direction,r.gps_lon,r.gps_lat,r.stop_time,r.move_status,
+			 r.`device_mode`,r.`device_status`,r.`device_blind_mark`,r.`device_locate_time`,ne.`car_number`,c.`company_id`,c.`company_name` 
+			FROM `reply_detail_yx` r,ne,company c WHERE r.ne_no = ne.ne_no AND ne.`company_id` = c.`company_id` AND NOT isnull(`r`.`geographical_address`) AND r.ne_no = #{ne_no} and c.hierarchy LIKE '${hierarchy}%' 
+		    <if test="starttime!= null and  starttime!= ''">
+					AND r.device_locate_time &gt;=#{starttime}
+		    </if>
+		    <if test="endtime!= null and  endtime!= ''">
+					AND r.device_locate_time &lt;=#{endtime}
+		    </if>
+			ORDER BY r.`device_locate_time` DESC LIMIT ${start},${limit}
+	</select>
+	
+	
+	<!-- 下发命令 修改-->
+	<update id="updateCommand"  parameterType="CommandModel" >
+		UPDATE ne_command SET modetime_mode = #{modetime_mode} ,  modetime_agps = #{modetime_agps}   , timing_timing = #{timing_timing} , 
+					 modetime_work_time = #{modetime_work_time} , modetime_interval_time = #{modetime_interval_time} , gpstime = #{gpstime} ,
+					 serveradd_domain = #{serveradd_domain} , serveradd_port = #{serveradd_port} , sms_switch = #{sms_switch} , 
+					 sms_interval = #{sms_interval} , debug_work_hours = #{debug_work_hours} ,  debug_clock = #{debug_clock} ,
+					 debug_light = #{debug_light} , debug_wake = #{debug_wake}, debug_reset = #{debug_reset}  ,
+					 debug_wdt =#{debug_wdt} , debug_power = #{debug_power} , debug_res = #{debug_res} ,
+					 debug_external = #{debug_external} 
+			  WHERE ne_id=#{ne_id}
+	</update>
+	<!-- 批量下发命令修改 -->
+	<update id="updateBatchCommand"  parameterType="CommandModel" >
+			UPDATE ne_command SET modetime_mode = #{modetime_mode} ,  modetime_agps = #{modetime_agps}  ,  
+						  timing_timing = #{timing_timing} ,  modetime_work_time = #{modetime_work_time}, 
+						  modetime_interval_time = #{modetime_interval_time} , gpstime = #{gpstime} ,
+						  serveradd_domain = #{serveradd_domain} , serveradd_port = #{serveradd_port} , 
+						  sms_switch = #{sms_switch} , sms_interval = #{sms_interval}, debug_work_hours = #{debug_work_hours} ,  
+						  debug_clock = #{debug_clock}, debug_light = #{debug_light} , debug_wake = #{debug_wake},
+						  debug_reset = #{debug_reset}  , debug_wdt =#{debug_wdt}, debug_power = #{debug_power} , 
+						  debug_res = #{debug_res} ,  debug_external = #{debug_external} 
+			  WHERE ne_id in 
+			  <foreach collection="ne_id_list" item="id"  open="(" separator="," close=")">   
+			        #{id} 
+			     </foreach>    
+	</update>
+	<!-- 批量下发命令 insert -->
+	<insert id="insertCommand"   parameterType="list">
+				INSERT INTO ne_command (ne_id,modetime_mode ,  modetime_agps,  
+							  timing_timing,  modetime_work_time , 
+							  modetime_interval_time, gpstime ,
+							  serveradd_domain, serveradd_port, 
+							  agps_domain,agps_port,agps_user,agps_password,
+							  sms_switch, sms_interval, debug_work_hours,  
+							  debug_clock, debug_light , debug_wake,
+							  debug_reset, debug_wdt, debug_power, 
+							  debug_res ,  debug_external,state,create_user,create_time,
+							  work_interval,sleep_interval,trace_interval,relay_ctls_ctrl,relay_ctls,nearBtsCount,
+							  WIFICount,WIFINameLength,FTPFileID,downloadType)
+				 VALUES
+				 <foreach collection="list" item="cmd"  open="" separator="," close="">   
+						 (#{cmd.ne_id},#{cmd.modetime_mode},#{cmd.modetime_agps},
+						 #{cmd.timing_timing},#{cmd.modetime_work_time},
+						 #{cmd.modetime_interval_time},#{cmd.gpstime},
+						 #{cmd.serveradd_domain},#{cmd.serveradd_port},
+						 #{cmd.agps_domain},#{cmd.agps_port},#{cmd.agps_user},#{cmd.agps_password},
+						 #{cmd.sms_switch},#{cmd.sms_interval},#{cmd.debug_work_hours},
+						#{cmd.debug_clock},#{cmd.debug_light},#{cmd.debug_wake},#{cmd.debug_reset},#{cmd.debug_wdt},#{cmd.debug_power},#{cmd.debug_res},
+						#{cmd.debug_external},#{cmd.device_status},#{cmd.create_user},#{cmd.create_time},
+						#{cmd.work_interval},#{cmd.sleep_interval},#{cmd.trace_interval},#{cmd.relay_ctls_ctrl},#{cmd.relay_ctls},#{cmd.nearBtsCount},
+						#{cmd.WIFICount},#{cmd.WIFINameLength},#{cmd.FTPFileID},#{cmd.downloadType}
+						)
+			     </foreach>
+	</insert>
+		<!-- 搜索命令的count -->
+	<select id="searchCmdHisCnt" parameterType="map"  resultType="int">
+			 select count(1) cnt 	
+			     from v_ne_command h
+				WHERE h.hierarchy like '%${company_id}%'
+ 					 <if test=" company_name null and company_name != ''">
+						     AND h.company_name like '%${company_name}%'
+				     </if>
+ 					 <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+			  		 <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+	</select>
+			 
+		<!-- 搜索命令 -->
+	<select id="searchCmdHis" parameterType="map" resultType="map">
+			 select ne_id,command_info,execute_status,execute_time,remark, car_number,ne_simcard_no,ne_no,ne_model_id,company_id,`create_time`,`create_user`,`company_name`,car_model,owner
+			 	from v_ne_command h
+				WHERE h.hierarchy like '%${company_id}%'
+ 					 <if test=" company_name null and company_name != ''">
+						     AND h.company_name like '%${company_name}%'
+				     </if>
+ 					 <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+				  order by h.create_time desc limit ${start},${limit}
+	</select>
+	
+		<!-- 搜索命令的count -->
+	<select id="searchCmdHisCntBack" parameterType="map"  resultType="int">
+			 select count(1) cnt 	from (
+				 SELECT h.ne_id,h.command_info,h.execute_status,h.execute_time,h.remark,h.create_user,h.create_time,
+						n.car_number,n.ne_simcard_no,n.ne_no,n.ne_model_id,n.company_id,c.car_model,c.owner,a.company_name
+				FROM ne n,ne_command h ,(SELECT company_id,company_name FROM company WHERE company_name LIKE '%${company_name}%') a,car c 
+				WHERE n.ne_id = h.ne_id AND n.car_number=c.car_number AND  n.company_id=a.company_id and  n.hierarchy like '%${company_id}%'
+ 					 <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+				UNION ALL
+				 SELECT h.ne_id,h.command_info,h.execute_status,h.execute_time,h.remark,h.create_user,h.create_time,
+						n.car_number,n.ne_simcard_no,n.ne_no,n.ne_model_id,n.company_id,c.car_model,c.owner,a.company_name
+				FROM ne n,ne_command_his h ,(SELECT company_id,company_name FROM company WHERE company_name LIKE '%${company_name}%') a,car c 
+				WHERE n.ne_id = h.ne_id AND n.car_number=c.car_number AND  n.company_id=a.company_id and  n.hierarchy like '%${company_id}%'
+ 					 <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+			 ) x 
+	</select>
+	
+	<!-- 搜索命令 -->
+	<select id="searchCmdHisBack" parameterType="map" resultType="map">
+			 select ne_id,command_info,execute_status,execute_time,remark, car_number,ne_simcard_no,ne_no,ne_model_id,company_id,`create_time`,`create_user`,`company_name`,car_model,owner
+			 	from (
+				 SELECT h.ne_id,h.command_info,h.execute_status,h.execute_time,h.remark,h.create_user,h.create_time,
+						n.car_number,n.ne_simcard_no,n.ne_no,n.ne_model_id,n.company_id,c.car_model,c.owner,a.company_name
+				FROM ne n,ne_command h ,(SELECT company_id,company_name FROM company WHERE company_name LIKE '%${company_name}%') a,car c 
+				WHERE n.ne_id = h.ne_id AND n.car_number=c.car_number AND  n.company_id=a.company_id and  n.hierarchy like '%${company_id}%'
+ 					<if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+				UNION ALL
+				 SELECT h.ne_id,h.command_info,h.execute_status,h.execute_time,h.remark,h.create_user,h.create_time,
+						n.car_number,n.ne_simcard_no,n.ne_no,n.ne_model_id,n.company_id,c.car_model,c.owner,a.company_name
+				FROM ne n,ne_command_his h ,(SELECT company_id,company_name FROM company WHERE company_name LIKE '%${company_name}%') a,car c 
+				WHERE n.ne_id = h.ne_id AND n.car_number=c.car_number AND  n.company_id=a.company_id and  n.hierarchy like '%${company_id}%'
+					  <if test=" operator!= null and  operator != ''">
+						     AND h.create_user like '%${operator}%'
+				     </if>
+<!-- 					 <if test=" ne_no!= null and  ne_no!= ''">
+						     AND n.ne_no=#{ne_no}
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&gt;=#{ne_no_min} 
+				     </if>
+				     <if test=" ne_no_min!= null and  ne_no_min!= ''">
+						     AND n.ne_no&lt;=#{ne_no_min}
+				     </if> -->
+				     <if test="  starttime != null and  stattime!= ''">
+					     	AND h.create_time&gt;=#{starttime}
+				     </if>
+				     <if test=" endtime != null and  endtime!= ''">
+					     	AND h.create_time&lt;=#{endtime}
+				     </if>
+			 ) x order by x.create_time desc limit ${start},${limit}
+	</select>
+	<delete id="delCommand"  parameterType="list">
+				DELETE FROM `ne_command` WHERE  ne_id in  			 
+				 <foreach collection="list" item="cmd"  open="(" separator="," close=")">   
+			     	   #{cmd.ne_id} 
+			     </foreach>   
+	</delete>
+	<!-- 保险详单-->
+	<select id="findRentSalesmanHis" parameterType="map" resultType="map">
+		SELECT
+			ins.inspect_base_id AS report_id,
+			ins.report_code AS report_code,
+			ins.customer_id AS customer_id,
+			ins.inspect_date AS inspect_date,
+			ins.total_score AS total_score,
+			ins.sn_num AS ne_no,
+			n.device_name AS device_name,
+			co.company_name,
+			<!-- pu.salesman_code, -->
+			ct.related_no salesman_code,
+			ins.mobile AS mobile,
+			ins.sex gender,
+			ins.is_charge,
+		<!-- 	ct.nick_name AS nick_name, -->
+			ins.name nick_name,
+			p.pay_num,
+			ins.report_type,
+			p.pay_status,
+			ins.age,
+			ins.report_source,
+			ins.customer_type report_customer_type
+		FROM
+			inspect_base ins
+			join ne n on n.ne_id=ins.device_id
+			join company co on co.company_id=ins.dept_id
+			LEFT join pay_order p on p.inspect_code=ins.report_code 
+			LEFT join customer ct on ins.customer_id = ct.customer_id
+			LEFT JOIN plat_user pu ON pu.userId = ins.salesman_id
+		<where>
+			1=1
+			<if test="inspect_base_ids != null and inspect_base_ids != ''">
+					and ins.inspect_base_id in(${inspect_base_ids})
+			</if>
+			<if test="neIds != null and neIds != ''">
+					and ins.device_id in(${neIds})
+			</if>
+			<if test="device_name != null and device_name != ''">
+					AND (ins.sn_num like '%${device_name}%' )
+			</if>
+			
+			<if test="related_no != null and related_no != ''">and ct.related_no like '%${related_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]> #{endInspectDate}</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="user_id != null and user_id != ''">
+	    		AND pu.userId = #{user_id}
+			</if>
+			<if test="report_code_like != null and report_code_like != ''">
+	    		AND ins.report_code like concat('%',#{report_code_like},'%')
+			</if>
+			<if test="nick_name != null and nick_name != ''">
+	    		AND ins.name like concat('%',#{nick_name},'%')
+			</if>
+		</where>
+		ORDER BY ins.inspect_base_id DESC
+		<if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	<!-- 保险详单cut-->
+	<select id="findRentSalesmanHisCnt" parameterType="map" resultType="int">
+		SELECT
+			count(ins.inspect_base_id)
+		FROM
+			inspect_base ins
+			join ne n on n.ne_id=ins.device_id
+			join company co on co.company_id=ins.dept_id
+			LEFT join pay_order p on p.inspect_code=ins.report_code 
+			LEFT join customer ct on ins.customer_id = ct.customer_id
+			LEFT JOIN plat_user pu ON pu.userId = ins.salesman_id
+		<where>
+			1=1
+			<if test="inspect_base_ids != null and inspect_base_ids != ''">
+					and ins.inspect_base_id in(${inspect_base_ids})
+			</if>
+			<if test="neIds != null and neIds != ''">
+					and ins.device_id in(${neIds})
+			</if>
+			<if test="device_name != null and device_name != ''">
+					AND (ins.sn_num like '%${device_name}%' )
+			</if>
+			<if test="related_no != null and related_no != ''">and ct.related_no like '%${related_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="number != null and number != ''">and ct.reserve_field1 like '${number}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]> #{endInspectDate}</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="user_id != null and user_id != ''">
+	    		AND pu.userId = #{user_id}
+			</if>
+			<if test="report_code_like != null and report_code_like != ''">
+	    		AND ins.report_code like concat('%',#{report_code_like},'%')
+			</if>
+			<if test="nick_name != null and nick_name != ''">
+	    		AND ins.name like concat('%',#{nick_name},'%')
+			</if>
+		</where>
+		ORDER BY ins.inspect_base_id DESC
+	</select>
+	<!-- 历史报告查询-->
+	<select id="findInspectReport" parameterType="map" resultType="map">
+		SELECT
+			ins.inspect_base_id AS report_id,
+			ins.report_code AS report_code,
+			ins.customer_id AS customer_id,
+			ins.inspect_date AS inspect_date,
+			ins.total_score AS total_score,
+			ins.sn_num AS ne_no,
+			ins.is_charge,
+			ins.report_type,
+			n.device_name AS device_name,
+			n. scene1_id,
+			co.company_name,
+			n.scene2_id,
+			ct.reserve_field1,
+			ct.idcard_no,
+			ct.related_no,
+			ins.mobile AS mobile,
+			ins.sex gender,
+			<!-- ct.nick_name AS nick_name, -->
+			ins.name nick_name,
+			p.pay_num,
+			p.pay_status,
+			ins.age,ins.device_group
+		FROM
+			inspect_base ins
+			left join ne n on n.ne_id=ins.device_id
+			left join company co on co.company_id=ins.dept_id
+			left join pay_order p on p.inspect_code=ins.report_code 
+			left join customer ct on ins.customer_id = ct.customer_id
+		<where>
+			1=1
+			<if test="inspect_base_ids != null and inspect_base_ids != ''">
+					and ins.inspect_base_id in(${inspect_base_ids})
+			</if>
+			<if test="neIds != null and neIds != ''">
+					and ins.device_id in(${neIds})
+			</if>
+			<if test="device_name != null and device_name != ''">
+					AND (ins.sn_num like '%${device_name}%' )
+			</if>
+			<if test="related_no != null and related_no != ''">and ct.related_no like '%${related_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="number != null and number != ''">and ct.reserve_field1 like '${number}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]>#{endInspectDate}</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="report_id != null and report_id != ''">
+	    		AND ins.inspect_base_id = #{report_id}
+			</if>
+			<if test="report_code != null and report_code != ''">
+	    		AND ins.report_code = #{report_code}
+			</if>
+			<if test="report_code_like != null and report_code_like != ''">
+	    		AND ins.report_code like concat('%',#{report_code_like},'%')
+			</if>
+			<if test="nick_name != null and nick_name != ''">
+	    		AND ins.name like concat('%',#{nick_name},'%')
+			</if>
+			<if test="netype_group != null and netype_group != ''">
+				AND ins.device_group=#{netype_group}
+			</if>
+		</where>
+		ORDER BY ins.inspect_base_id DESC
+		<if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	
+    <!-- 历史报告查询  总条数-->
+    <select id="findInspectReportCnt" parameterType="map" resultType="int">
+		SELECT
+			count(ins.inspect_base_id )
+		FROM
+			inspect_base ins
+			left join ne n on n.ne_id=ins.device_id
+			left join customer ct on ins.customer_id = ct.customer_id
+		<where>
+			1=1
+			<if test="inspect_base_ids != null and inspect_base_ids != ''">
+					and ins.inspect_base_id in(${inspect_base_ids})
+			</if>
+			<if test="neIds != null and neIds != ''">
+					and ins.device_id in(${neIds})
+			</if>
+			<if test="device_name != null and device_name != ''">
+					AND (ins.sn_num like '%${device_name}%' )
+			</if>
+			<if test="related_no != null and related_no != ''">and ct.related_no like '%${related_no}%'</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="number != null and number != ''">and ct.reserve_field1 like '${number}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ <= ]]>#{endInspectDate}</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="report_id != null and report_id != ''">
+	    		AND ins.inspect_base_id = #{report_id}
+			</if>
+			<if test="report_code != null and report_code != ''">
+	    		AND ins.report_code = #{report_code}
+			</if>
+			<if test="report_code_like != null and report_code_like != ''">
+	    		AND ins.report_code like concat('%',#{report_code_like},'%')
+			</if>
+			<if test="nick_name != null and nick_name != ''">
+	    		AND ins.name like concat('%',#{nick_name},'%')
+			</if>
+			<if test="netype_group != null and netype_group != ''">
+				AND ins.device_group=#{netype_group}
+			</if>
+		</where>
+		
+	</select>
+	
+	<!-- 提供报告查询的API接口-->
+	<select id="findInspectReportForApi" parameterType="map" resultType="map">
+		SELECT
+			ins.inspect_base_id AS report_id,
+			ins.report_code,
+			ins.customer_id AS customer_id,
+			 DATE_FORMAT(ins.inspect_date,'%Y-%m-%d %H:%i:%s') AS inspect_date,
+			ins.total_score AS total_score,
+			ins.sn_num AS ne_no,
+			n.device_name AS device_name,
+			ins.dept_id company_id,
+			co.company_name,
+			ins.mobile AS mobile,
+			ins.sex gender,
+			p.pay_num,
+			p.pay_status,
+			ins.age,
+			ins.report_type,
+			cu.idcard_no idcard_no
+		FROM
+			inspect_base ins
+			left join customer cu on ins.customer_id=cu.customer_id
+			left join ne n on n.ne_id=ins.device_id
+			left join company co on co.company_id=ins.dept_id
+			left join pay_order p on p.inspect_code=ins.report_code 
+		<where>
+			1=1
+			<if test="customer_ids != null">
+				AND ins.customer_id in (${customer_ids})
+			</if>
+			<if test="device_name != null and device_name != ''">
+					AND (ins.sn_num like '%${device_name}%' or n.device_name like '%${device_name}%')
+			</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endInspectDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="report_id != null and report_id != ''">
+	    		AND ins.inspect_base_id = #{report_id}
+			</if>
+		</where>
+		ORDER BY ins.inspect_base_id DESC
+		<if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	 <!-- 提供报告查询的API接口  总条数-->
+    <select id="findInspectReportForApiCnt" parameterType="map" resultType="int">
+		SELECT
+			count(ins.inspect_base_id )
+		FROM
+			inspect_base ins
+			left join ne n on n.ne_id=ins.device_id
+		<where>
+			1=1
+			<if test="customer_ids != null">
+				AND ins.customer_id in (${customer_ids})
+			</if>
+			<if test="device_name != null and device_name != ''">
+				AND (ins.sn_num like '%${device_name}%' or n.device_name like '%${device_name}%')
+			</if>
+			<if test="mobile != null and mobile != ''">and ins.mobile like '${mobile}%'</if>
+			<if test="startInspectDate != null and startInspectDate != ''">and ins.inspect_date >= #{startInspectDate}</if>
+			<if test="endInspectDate != null and endInspectDate != ''">and ins.inspect_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endInspectDate},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+			<if test="inspect_base_id != null and inspect_base_id != ''">and ins.inspect_base_id = #{inspect_base_id}</if>
+			<if test="company_id != null and company_id != ''">and ins.dept_id = #{company_id}</if>
+			<if test="hierarchy != null and hierarchy != ''">and ins.`hierarchy` REGEXP '${hierarchy}'</if>
+			<if test="select_hierarchy != null and select_hierarchy != ''">
+	    		AND ins.hierarchy LIKE '${select_hierarchy}%'
+			</if>
+			<if test="report_id != null and report_id != ''">
+	    		AND ins.inspect_base_id = #{report_id}
+			</if>
+		</where>
+		
+	</select>
+	
+	<!-- 检测客户管理 -->
+	<select id="findCustomerManagement" parameterType="map" resultType="map">
+		select customer_id,nick_name,create_date,age,sex,city,province,userTel,client_type,DATE_FORMAT(birthday,'%Y-%m-%d') birthday,headimgurl,height,weight,last_inspect_date,report_code,province,city,lb_user_id from customer 
+		<where>
+		<if test="nick_name != null and nick_name !='' ">
+		and  nick_name like '%${nick_name}%'
+		</if>
+		<if test="sex != null and sex !='' ">
+		and  sex =#{sex}
+		</if>
+		<if test="province != null and province !='' ">
+			and  province =#{province}
+		</if>
+		<if test="city != null and city !='' ">
+			and  city =#{city}
+		</if>
+		<if test="ageBegin != null ">
+			and  age >=#{age}
+		</if>
+		<if test="ageEnd != null">
+			and  age <![CDATA[ <= ]]>#{age}
+		</if>
+		<if test="userTel != null and userTel !='' ">
+			and  userTel like '${userTel}%'
+		</if>
+		 <if test="starttime != null and starttime != ''">and create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="hierarchy != null and hierarchy != ''">
+		 and hierarchy REGEXP '${hierarchy}'
+		 </if>
+		 </where>
+		 ORDER BY customer_id DESC
+		 <if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	
+    <!-- 检测客户管理 总条数-->
+    <select id="findCustomerManagementCnt" parameterType="map" resultType="int">
+		select count(1) from customer 
+		<where>
+		<if test="nick_name != null and nick_name !='' ">
+		and  nick_name like '%${nick_name}%'
+		</if>
+		<if test="sex != null and sex !='' ">
+		and  sex =#{sex}
+		</if>
+		<if test="province != null and province !='' ">
+			and  province =#{province}
+		</if>
+		<if test="city != null and city !='' ">
+			and  city =#{city}
+		</if>
+		<if test="ageBegin != null and ageBegin !='' ">
+			and  age >=#{age}
+		</if>
+		<if test="ageEnd != null and ageEnd !='' ">
+			and  age <![CDATA[ <= ]]>#{age}
+		</if>
+		<if test="userTel != null and userTel !='' ">
+			and  userTel like '${userTel}%'
+		</if>
+		 <if test="starttime != null and starttime != ''">and create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="hierarchy != null and hierarchy != ''">
+		 and hierarchy REGEXP '${hierarchy}'
+		 </if>
+		 </where>
+	</select>
+	<!-- 企业用户报告 -->
+	<select id="findSpecificReport" parameterType="map" resultType="map">
+		SELECT cu.customer_id,co.company_name,cu.reserve_field1 AS number,cu.sex,cu.age,cu.height,cu.weight,cu.remark,cu.hierarchy,cu.company_id,DATE_FORMAT(cu.create_date,'%Y-%m-%d') create_date 
+		from customer cu
+		  LEFT JOIN company co ON cu.company_id = co.company_id
+		  where 1=1
+		<if test="number != null and number != ''">
+		and cu.reserve_field1 like '%${number}%'
+		</if>
+	 	<if test="company_id != null and company_id != ''">
+		and cu.company_id = ${company_id}
+		</if> 
+		 <if test="starttime != null and starttime != ''">and cu.create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and cu.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	 	<if test="hierarchy != null and hierarchy != ''">
+		 and cu.hierarchy REGEXP '${hierarchy}'
+		 </if> 
+		 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND cu.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+		 ORDER BY cu.create_date DESC
+		 <if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	<!-- 受邀用户 -->
+	<select id="findSalesmanRelation" parameterType="map" resultType="map">
+		SELECT
+		sc.username,sc.userId,
+		sc.salesman_code,cu.userTel as mobile,cu.age,cu.sex gender,cu.nick_name,sc.create_date,sc.hierarchy
+		,cu.customer_id,sc.inspect_date last_inspect_date,sc.card_number,sc.passwd_val,sc.report_code,c.company_name
+		FROM
+		salesman_customer sc
+		LEFT JOIN customer cu ON sc.customer_id = cu.customer_id
+		Left join company c on c.company_id=sc.company_id
+		where 1=1
+		<if test="mobile != null and mobile != ''">
+		and cu.userTel like '%${mobile}%'
+		</if>
+	 	<if test="company_id != null and company_id != ''">
+		and sc.company_id = #{company_id}
+		</if> 
+	 	<if test="salesman_code != null and salesman_code != ''">
+			and sc.salesman_code = #{salesman_code}
+		</if> 
+		 <if test="starttime != null and starttime != ''">and sc.create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	 	<if test="hierarchy != null and hierarchy != ''">
+		 and sc.hierarchy REGEXP '${hierarchy}'
+		 </if> 
+		 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND sc.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+		 <if test="user_id != null and user_id != ''">
+					    		AND sc.userId = #{user_id}
+				</if>
+		 ORDER BY cu.create_date DESC
+		 <if test="limit != null">limit ${start},${limit}</if>
+	</select>
+	<!-- 受邀用户 -->
+	<select id="findSalesmanRelationCnt" parameterType="map" resultType="int">
+				SELECT
+			count(*)
+		FROM
+			salesman_customer sc
+		LEFT JOIN customer cu ON sc.customer_id = cu.customer_id
+		  where 1=1
+		<if test="mobile != null and mobile != ''">
+		and cu.userTel like '%${mobile}%'
+		</if>
+	 	<if test="company_id != null and company_id != ''">
+		and sc.company_id = #{company_id}
+		</if> 
+	 	<if test="salesman_code != null and salesman_code != ''">
+			and sc.salesman_code = #{salesman_code}
+		</if> 
+		 <if test="starttime != null and starttime != ''">and sc.create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and sc.create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+	 	<if test="hierarchy != null and hierarchy != ''">
+		 and sc.hierarchy REGEXP '${hierarchy}'
+		 </if> 
+		 <if test="select_hierarchy != null and select_hierarchy != ''">
+					    		AND sc.hierarchy LIKE '${select_hierarchy}%'
+				</if>
+		 <if test="user_id != null and user_id != ''">
+					    		AND sc.userId = #{user_id}
+		</if>
+	
+	</select>
+	 <!-- 企业用户报告 总条数-->
+    <select id="findSpecificReportCnt" parameterType="map" resultType="int">
+	SELECT count(1)  from customer  where 1=1
+		<if test="company_name != null and company_name != ''">
+		and company_name like '%${company_name}%'
+		</if>
+		<if test="company_id != null and company_id != ''">
+		and company_id = ${company_id}
+		</if>
+		<if test="userTel != null and userTel !='' ">
+		and  userTel like '%${userTel}%'
+		</if>
+		 <if test="starttime != null and starttime != ''">and create_date >= DATE_FORMAT(#{starttime} ,'%Y-%m-%d') </if>
+		   <if test="endtime != null and endtime != ''">and create_date <![CDATA[ < ]]> DATE_FORMAT(DATE_SUB(#{endtime},INTERVAL -1 DAY),'%Y-%m-%d')</if>
+		<if test="hierarchy != null and hierarchy != ''">
+		 and hierarchy REGEXP '${hierarchy}'
+		 </if>
+		 ORDER BY create_date DESC
+		 <if test="limit != null">limit ${start},${limit}</if>
+	</select>
+		<!-- 此企业下是否存在此编号 -->
+	<select id="findAddSpecificCnt"  parameterType="map" resultType="int">
+	SELECT COUNT(1) FROM customer WHERE reserve_field2 = #{company_seachcode} and reserve_field1 = #{reserve_field1}
+	</select>
+
+	<!-- 添加信息 -->
+	<insert id="addSpecificCus" parameterType="map">
+		INSERT INTO customer (company_id,hierarchy,remark,user_name,nick_name,reserve_field1,sex,age,height,weight,create_date,create_user,reserve_field2) 
+		VALUES 
+		(#{company_id},#{hierarchy},#{remark},#{user_name},#{nick_name},#{reserve_field1},#{sex},#{age},#{height},#{weight},#{create_date},#{create_user},#{company_seachcode})
+	</insert>
+		
+	<!-- 修改信息 -->
+	<update id="updSpecificCus" parameterType="map">
+		UPDATE customer SET remark =#{remark},age=#{age},sex =#{sex},height=#{height},weight =#{weight},update_time =#{update_time} WHERE reserve_field1 = #{reserve_field1}
+	</update>
+	<!-- 查组织hierarchy -->
+	<select id="findHierarchyByCid" parameterType="string" resultType="map">
+ 		SELECT hierarchy from company WHERE company_id =  #{company_id}
+ 	</select>
+</mapper> 

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:util="http://www.springframework.org/schema/util"
+	xmlns:jee="http://www.springframework.org/schema/jee" xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:tx="http://www.springframework.org/schema/tx" xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:p="http://www.springframework.org/schema/p" xmlns:cache="http://www.springframework.org/schema/cache"
+	xmlns:task="http://www.springframework.org/schema/task"  xmlns:redis="http://www.springframework.org/schema/redis"  
+	xsi:schemaLocation="
+	http://www.springframework.org/schema/task 
+	http://www.springframework.org/schema/task/spring-task-3.2.xsd
+    http://www.springframework.org/schema/beans
+    http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+    http://www.springframework.org/schema/aop 
+    http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+    http://www.springframework.org/schema/tx
+    http://www.springframework.org/schema/tx/spring-tx-3.2.xsd
+    http://www.springframework.org/schema/jee
+    http://www.springframework.org/schema/jee/spring-jee-3.2.xsd
+    http://www.springframework.org/schema/context
+    http://www.springframework.org/schema/context/spring-context-3.2.xsd
+    http://www.springframework.org/schema/util 
+    http://www.springframework.org/schema/util/spring-util-3.2.xsd
+    http://www.springframework.org/schema/cache http://www.springframework.org/schema/cache/spring-cache-3.2.xsd">
+
+   <!-- org.springframework.beans.factory.config.PropertyPlaceholderConfigurer -->
+   <!-- 属性文件读入 -->
+   <bean id="sysProperty" class="com.plat.util.sys.SysProperty"  factory-method="getInstance">
+    	 <property name="locations">
+			<list>
+				<value>classpath:db-test.properties</value>
+				<value>classpath:redis-test.properties</value>
+				<value>classpath:applicationConfig-test.properties</value>
+			</list>
+		</property> 
+		<!--<property name="locations">
+			<list>
+				<value>classpath:db-pro.properties</value>
+				<value>classpath:redis-pro.properties</value>
+				<value>classpath:applicationConfig-pro.properties</value>
+			</list>
+		</property> -->
+	</bean>
+ 	 <!--<import resource="classpath:quartz.xml" /> -->
+	
+	
+	
+	<import resource="classpath:spring-redis.xml" />
+    <!-- 配置从库数据源 -->
+	<bean id="slaveDataSource" class="com.alibaba.druid.pool.DruidDataSource" init-method="init" destroy-method="close">
+	    <property name="driverClassName" value="${driverclassname}"/>
+	    <property name="url" value="${slaveurl}"/>
+	    <property name="username" value="${slaveusername}"/>
+	    <property name="password" value="${slavepassword}"/>
+	    <!--initialSize: 初始化连接-->  
+		<property name="initialSize" value="10"/>  
+		<!--minIdle: 最小空闲连接-->  
+		<property name="minIdle" value="5"/>  
+		<!--maxActive: 最大连接数量-->  
+		<property name="maxActive" value="50"/> 
+	    <!--最大连接等待时间(ms)-->
+		<property name="maxWait" value="1000"/>  
+		<!--默认从连接池取连接时检测其可用性，放回连接池时不做监测，-->
+		<property name="validationQuery" value="SELECT 1" />
+        <!-- 配置监控统计拦截的filters -->
+        <property name="filters" value="stat" />
+    </bean>		
+	
+	<!-- 配置主库数据源 -->
+	<bean id="platformDataSource" class="com.alibaba.druid.pool.DruidDataSource" init-method="init" destroy-method="close">
+	    <property name="driverClassName" value="${driverclassname}"/>
+	    <property name="url" value="${url}"/>
+	    <property name="username" value="${username}"/>
+	    <property name="password" value="${password}"/>
+	    <!--initialSize: 初始化连接-->  
+		<property name="initialSize" value="5"/>  
+		<!--minIdle: 最小空闲连接-->  
+		<property name="minIdle" value="5"/>  
+		<!--maxActive: 最大连接数量-->  
+		<property name="maxActive" value="50"/>
+		<!--最大连接等待时间(ms)-->
+		<property name="maxWait" value="1000"/>  
+		<!--默认从连接池取连接时检测其可用性，放回连接池时不做监测，-->
+		<property name="validationQuery" value="SELECT 1" /> 
+        <!-- 配置监控统计拦截的filters -->
+        <property name="filters" value="stat" /> 
+    </bean>
+    
+
+	
+	<!--动态数据源-->
+	<bean id="dynamicDataSource" class="com.plat.util.datasource.DynamicDataSource">  
+		<property name="targetDataSources">  
+			<map>
+				<entry key="plat" value-ref="platformDataSource"/>
+			    <entry key="slaveplat" value-ref="slaveDataSource"/>
+			</map>  
+		</property>  
+		<property name="defaultTargetDataSource" ref="platformDataSource" />  
+	</bean>  
+    
+	<!-- 配置SQLSessionFactory -->
+	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+		<!--     
+	   <property name="configLocation" value="classpath:sqlMapConfig.xml"/>
+	   -->
+	   <property name="dataSource" ref="dynamicDataSource" />
+	   <property name="typeAliasesPackage" value="com.plat.model" /> 
+	   <property name="configLocation" value="classpath:Mybatis_Configuration.xml"/>
+	   <property name="mapperLocations"  
+              value="classpath:com/plat/model/sqlxmls/*.xml" /> 
+	</bean>
+	
+	<!-- 配置spring的TransactionManager，名字为默认值 -->
+	<bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+		<property name="dataSource" ref="dynamicDataSource" />
+	</bean>
+	<!-- 开启事务控制的注解支持 -->
+	<tx:annotation-driven/>
+	<context:component-scan base-package="com.plat" />
+   <!-- 开启注解 -->
+	<context:annotation-config />
+	<aop:aspectj-autoproxy proxy-target-class="true"/>
+	<!-- 声明式事务管理 配置事物的注解方式注入
+    <tx:annotation-driven transaction-manager="transactionManager"/>-->
+    
+	<!--EhCache配置-->
+	<cache:annotation-driven cache-manager="cacheManager" />
+ 	<bean id="cacheManagerFactory" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean"
+		p:configLocation="classpath:ehcache.xml" />
+	<bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager"
+		p:cacheManager-ref="cacheManagerFactory" />
+		
+		
+		
+    <bean id="appContextAware" class="com.plat.util.AppContextAware" />
+ 
+  
+
+    <!-- spring定时任务的配置 -->
+ <!--     <task:scheduled-tasks>            
+         <task:scheduled ref="updateIpServiceImpl" method="updateIp" cron="0 00 03 ? * wed"/>
+         <task:scheduled ref="adEpginfoServiceImpl" method="updateOem" cron="0 35 04 ? * *"/>
+         <task:scheduled ref="updateIpServiceImpl" method="updateIpzone" cron="0 00 05 ? * tue"/>
+     </task:scheduled-tasks> -->
+     
+    
+</beans>
+

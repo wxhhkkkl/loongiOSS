@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.system.mapper.SysDepartMapper">
+
+	<select id="queryUserDeparts" parameterType="String" resultType="com.kangjia.modules.system.entity.SysDepart">
+	   select * from sys_depart where id IN ( select dept_id from sys_user_depart where user_id = #{userId} )
+	</select>
+
+    <select id="queryByDepartId" parameterType="Integer" resultType="com.kangjia.modules.system.entity.SysDepart">
+        select * from sys_depart where id = #{departId}
+    </select>
+    
+    <!--  禁用机构 -->
+	<update id="deleteByUpdateStatus" parameterType="java.util.List">
+        <if test="list!=null">
+            <foreach collection="list" item="sysDepart" index= "index" open="" close="" separator =";">
+                update sys_depart
+                <set>
+                    del_flag=1,
+                    update_by=#{sysDepart.update_by},
+                    update_time=#{sysDepart.update_time}
+                </set>
+                <where>
+                    id=#{sysDepart.id}
+                </where>
+            </foreach>
+        </if>
+    </update>
+	
+    <resultMap type="java.util.Map" id="nextIdMap">
+		<result property="nextid" column="nextid" />
+	</resultMap>
+    <!-- 生成唯一id的存储过程 -->
+	<select id="callprcGetSequence" statementType="CALLABLE"
+		parameterType="map" resultMap="nextIdMap">
+       <![CDATA[
+           {  
+           			CALL prcGetSequence('',    #{nextid,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+	</select>
+	
+	<select id="getConfigSysDepart" parameterType="String" resultType="com.kangjia.modules.system.entity.SysDepart">
+        SELECT * FROM sys_depart WHERE del_flag=0 and depart_max!=-1 and find_in_set(id, #{hierarchy}) order by id desc limit 1
+    </select>
+	<select id="getConfigUserSysDepart" parameterType="String" resultType="com.kangjia.modules.system.entity.SysDepart">
+        SELECT * FROM sys_depart WHERE del_flag=0 and account_max!=-1 and find_in_set(id, #{hierarchy}) order by id desc limit 1
+    </select>
+	
+</mapper>

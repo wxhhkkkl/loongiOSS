@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platUserResource"> 
+
+	<select id="findResourceByUserId" parameterType="string"
+		resultType="PlatUserResource"> 
+	    SELECT * FROM plat_user_resource where userId = #{user_id}  
+	      
+	</select>
+   
+   <insert id="addUserResourcesBatch" parameterType="list">
+		INSERT INTO plat_user_resource
+		(
+		userId,
+		resourceId,
+		creatTime,
+		creator
+		) VALUES
+		<foreach item="item" collection="list" separator=",">
+		(
+		#{item.userId},
+		#{item.resourceId},
+		#{item.creatTime},
+		#{item.creator}
+		)
+		</foreach>
+		
+		<!-- company(company_id,company_name,p_company_id,company_address,company_logo,connect_user,remark,create_user,create_time,domain_name)
+		VALUE(#{company_id},#{company_name},#{p_company_id},#{company_address},#{company_logo},#{connect_user},#{remark},#{create_user},#{create_time},#{domain_name}) -->
+	</insert>
+	
+	<!-- 删除用户 -->
+	<delete id="delUserResourceByUserId" parameterType="string">
+		delete from plat_user_resource where userId = #{userId}
+	</delete>
+	<!-- 删除用户 -->
+	<delete id="delSalesmanCustomerByUserId" parameterType="string">
+		delete from salesman_customer where userId = #{userId}
+	</delete>
+		<!-- 删除组织-->
+	<delete id="delUserResourceByResourceId" parameterType="string">
+		delete from plat_user_resource where resourceId = #{resourceId}
+	</delete>
+</mapper> 

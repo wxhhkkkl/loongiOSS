@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="area">
+	<sql id='area_type_sql_where'>
+		<!--v为 v_areas,c为company_area -->
+		from v_areas v,company_area c
+		where (v.provId=c.area_id or v.cityId=c.area_id or v.regId=c.area_id)  and c.company_id= #{company_id}
+	</sql>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadAreaTreeRoot" parameterType="string" resultType="map">
+		select DISTINCT v.provId,v.provName 
+		<include refid="area_type_sql_where"/>
+	</select>
+	<select id="loadAreaTree" parameterType="string" resultType="map">
+		select DISTINCT v.regId,v.regName,v.cityId,v.cityName,v.provId,v.provName 
+		<include refid="area_type_sql_where"/>
+		order by provName,cityName,regName
+	</select>
+	<select id="loadAreaTreeWithoutRegion" parameterType="string" resultType="map">
+		select DISTINCT v.cityId,v.cityName,v.provId,v.provName 
+		from v_areas v,company_area c
+		where (v.provId=c.area_id or v.cityId=c.area_id )  and c.company_id= #{company_id}
+		order by provName,cityName
+	</select>
+	
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadAreaTreeByProvince" parameterType="map" resultType="map">
+		select DISTINCT v.cityId id,v.cityName name 
+		<include refid="area_type_sql_where"/>
+			 and provId=#{area_id}
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="loadAreaTreeByCity" parameterType="map" resultType="map">
+		select DISTINCT v.regId id,v.regName name 
+		<include refid="area_type_sql_where"/>
+			and cityId=#{area_id}
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findAreaTreeName" parameterType="map" resultType="map">
+		select DISTINCT v.regId,v.regName,v.cityId,v.cityName,v.provId,v.provName 
+		<include refid="area_type_sql_where"/> 
+		and (provName like CONCAT('%','${area_name}','%') or cityName like CONCAT('%','${area_name}','%') or regName  like CONCAT('%','${area_name}','%'))
+		order by provName,cityName,regName
+	</select>
+	
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findAllAreas" resultType="PlatArea">
+		select area_id,area_name,area_type,pid from areas order by area_type,pid
+	</select>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findAreaById" parameterType="String" resultType="PlatArea">
+		select area_id,area_name,area_type,pid from areas 
+		<where>
+			area_id=#{area_id}
+		</where>
+		
+		order by area_type,pid
+	</select>
+	<!-- 批量导入 -->
+	<insert id="insertBatchCompanyArea" parameterType="IndexEntity">
+		insert into company_area(company_id,area_id,area_type,create_user,create_by,create_time) values
+		<foreach collection="list" item="ca"  open="" separator="," close="">
+	     	   (#{ca.company_id},#{ca.area_id},#{ca.area_type},#{ca.create_user},#{ca.create_by},
+	     	   #{ca.create_time}) 
+	     </foreach> 
+	     
+	</insert>
+	<delete id="delCompanyArea" parameterType="string">
+		delete from company_area where company_id=#{company_id}
+	</delete>
+	<!-- 查询给定表中给定列包含给定值得条数 -->
+	<select id="findCompanyArea" parameterType="string" resultType="PlatArea">
+		select a.area_id,a.area_name,a.pid,a.area_type from areas a join company_area ca on ca.area_id=a.area_id where ca.company_id=#{company_id}
+	</select>
+</mapper> 

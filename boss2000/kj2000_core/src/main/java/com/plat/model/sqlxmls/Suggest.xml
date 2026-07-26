@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="suggest">
+	<select id="findSuggestList" parameterType="map" resultType="map">
+		SELECT
+			tit.index_type_id,tit.index_type,tit.index_code,tit.index_name,tit.proposal,tit.personality,tit.simple_description
+		FROM
+			ts_index_type tit 
+			<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="indexType != null and indexType != ''">AND tit.index_type = #{indexType}</if>
+			</where>
+			GROUP BY tit.index_type_id
+			<!-- limit ${firstIndex},${pageSize} -->
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+		
+	</select>
+	<select id="findcountdown" parameterType="map" resultType="map">
+		select e.LAST_EXECUTED,e.INTERVAL_VALUE from information_schema.`EVENTS` e where e.EVENT_SCHEMA='platform' and e.EVENT_NAME='entReportNeComapny'
+	</select>
+	<!-- 收入明细  分页数量-->
+	<select id="findSuggestCount" parameterType="map" resultType="int">
+			SELECT count(1) from ts_index_type tit 
+				<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="indexType != null and indexType != ''">AND tit.index_type = #{indexType}</if>
+				</where>
+	</select>
+	<!-- 生成唯一id的存储过程 -->
+	<select id="callprcGetSequence" statementType="CALLABLE"
+		parameterType="map" resultType="map">
+       <![CDATA[
+           {  
+           			CALL prcGetSequence('',    #{nextid,mode=OUT,jdbcType=VARCHAR}) 
+    		}    
+       ]]>
+	</select>
+	<!-- 添加组织信息 -->
+	<insert id="addSugInfo" parameterType="map">
+		INSERT INTO
+		ts_index_type(index_type_id,index_type,index_code,index_name,proposal,personality,simple_description)
+		VALUE(#{index_type_id},#{index_type},#{index_code},#{index_name},#{proposal},#{personality},#{simple_description})
+	</insert>
+	<!-- 删除组织 -->
+	<delete id="delSugById" parameterType="string">
+		delete from ts_index_type where index_type_id = #{index_type_id}
+	</delete>
+	<!-- 修改组织信息 -->
+	<update id="updateSugInfo" parameterType="map">
+		update ts_index_type set
+		  <if test="index_type != null">index_type=#{index_type},</if>
+		  <if test="index_code != null">index_code=#{index_code},</if>
+		  <if test="index_name != null">index_name=#{index_name},</if>
+		  <if test="proposal != null">proposal=#{proposal},</if>
+		  <if test="personality != null">personality=#{personality},</if>
+	    <if test="simple_description != null">simple_description=#{simple_description}</if>
+		where index_type_id =#{index_type_id}
+	</update>
+	<!-- 修改组织信息 -->
+	<update id="updateIndex" parameterType="map">
+		update inspect_target set
+		  <if test="another_name != null and another_name != ''">another_name=#{another_name},</if>
+		  <if test="inspect_explain != null  and inspect_explain != ''">inspect_explain=#{inspect_explain},</if>
+		where target_id =#{target_id}
+	</update>
+	<!-- 修改组织信息 -->
+	<update id="updateIndexs" parameterType="map">
+		update inspect_guide set
+		  <if test="improvement_program != null and improvement_program != ''">improvement_program=#{improvement_program},</if>
+		  <if test="suggest_content != null and suggest_content != ''">suggest_content=#{suggest_content},</if>
+		  <if test="guide_content != null and guide_content != ''">guide_content=#{guide_content}</if>
+		where target_id =#{target_id}
+	</update>
+	
+	<!-- Index 指标 -->
+	<!-- 查询指标 -->
+	<select id="findIndexSList" parameterType="map" resultType="map">
+		SELECT it.another_name,it.inspect_level,it.inspect_explain,ig.guide_content,ig.suggest_content,ig.improvement_program,it.target_id,it.parent_id,it.sort,ig.inspect_guide_id FROM inspect_target it LEFT JOIN inspect_guide ig ON it.target_id = ig.target_id
+			<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="indexType != null and indexType != ''">AND tit.index_type = #{indexType}</if>
+			</where>
+		
+			<!-- limit ${firstIndex},${pageSize} -->
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+		
+	</select>
+	<!-- 收入明细  分页数量-->
+	<select id="findIndexCount" parameterType="map" resultType="int">
+			SELECT count(1) from inspect_target 
+				<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="indexType != null and indexType != ''">AND tit.index_type = #{indexType}</if>
+				</where>
+	</select>
+	<!-- Index 指标 -->
+	<!-- 查询指标 -->
+	<select id="findIndexsugMain" parameterType="map" resultType="map">
+	SELECT * FROM ts_relation tre LEFT JOIN inspect_target ita ON tre.target_id = ita.target_id LEFT JOIN ts_index_type tit ON tre.index_type_id = tit.index_type_id
+			<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="classify != null and classify != ''">AND tre.classify = #{classify}</if>
+					<if test="inspect_standard != null and inspect_standard != ''">AND tre.inspect_standard = #{inspect_standard}</if>
+					<if test="target_id != null and target_id != ''">AND tre.target_id = #{target_id}</if>
+					AND tre.target_id = ${targetId}
+			</where>
+		
+			<!-- limit ${firstIndex},${pageSize} -->
+			<if test="pageSize != null">LIMIT ${firstIndex},${pageSize}</if>
+		
+	</select>
+	<!-- 收入明细  分页数量-->
+	<select id="findIndexsugMainCut" parameterType="map" resultType="int">
+			SELECT count(1)  FROM ts_relation tre LEFT JOIN inspect_target ita ON tre.target_id = ita.target_id LEFT JOIN ts_index_type tit ON tre.index_type_id = tit.index_type_id
+				<where>
+					<if test="indexCode != null and indexCode != ''">AND tit.index_code like '${indexCode}%'</if>
+					<if test="indexName != null and indexName != ''">AND tit.index_name like '%${indexName}%'	</if>
+					<if test="proposal != null and proposal != ''">AND tit.proposal like '%${proposal}%'</if>
+					<if test="personality != null and personality != ''">AND tit.personality like '%${personality}%'</if>
+					<if test="simpleDescription != null and simpleDescription != ''">AND tit.simple_description like '%${simpleDescription}%'</if>
+					<if test="indexType != null and indexType != ''">AND tit.index_type = #{indexType}</if>
+				</where>
+	</select>
+	<select id="findIndexTree" parameterType="IndexEntity"
+		resultType="IndexEntity"> 
+	     select * from  inspect_target it LEFT JOIN inspect_guide ig  ON it.target_id = ig.target_id
+	     where it.del_flag=1 and inspect_level>0
+		ORDER BY
+		it.inspect_level asc,it.parent_id,it.sort
+	</select>
+	
+</mapper>  

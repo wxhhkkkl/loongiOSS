@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.kangjia.modules.service.companyPackage.mapper.CompanyPackageMapper">
+	<select id="queryPageList"  resultType="com.kangjia.modules.service.companyPackage.entity.CompanyPackage">
+		select p.*,c.company_name from
+		(
+			select cp.*,rc.company_name res_name
+			from company_package cp
+			join company rc on rc.company_id=cp.res_id and cp.res_type=1
+			union
+			select cp.*,rn.device_name res_name
+			from company_package cp
+			join ne rn on rn.ne_id=cp.res_id and cp.res_type=2
+		) p
+		left join company c on p.company_id=c.company_id
+		<where>
+			<if test="hierarchy != null and hierarchy != ''">
+					AND p.hierarchy LIKE concat(#{hierarchy},'%')
+			 </if>
+		</where>
+		order by p.hierarchy asc, p.create_date desc
+			 <if test="start != null">
+				limit #{start},#{limit}
+			</if>
+	</select>
+	
+	
+	<select id="queryPageListCount"  resultType="int">
+			select count(p.id) from
+		(
+			select cp.*,rc.company_name res_name
+			from company_package cp
+			join company rc on rc.company_id=cp.res_id and cp.res_type=1
+			union
+			select cp.*,rn.device_name res_name
+			from company_package cp
+			join ne rn on rn.ne_id=cp.res_id and cp.res_type=2
+		) p
+		left join company c on p.company_id=c.company_id
+		<where>
+			<if test="hierarchy != null and hierarchy != ''">
+					AND p.hierarchy LIKE concat(#{hierarchy},'%')
+			 </if>
+		</where>
+	</select>
+</mapper>

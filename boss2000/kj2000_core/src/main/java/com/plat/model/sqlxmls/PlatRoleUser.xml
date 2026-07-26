@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+  <mapper namespace="platRoleUser">
+  
+	<insert id="insertRoleUser" parameterType="PlatRoleUser" useGeneratedKeys="true" keyProperty="roleUserId">
+	    INSERT INTO plat_role_user(roleId,userId) VALUES 
+	    <foreach collection="roleUserMap" item="item" index="index" separator=",">
+	       (#{item.roleId},#{item.userId})
+	    </foreach>
+	</insert>
+	
+	<select id="queryRoleUser" parameterType="PlatRoleUser" resultType="PlatRoleUser">
+          SELECT * FROM plat_role_user 
+          <where>
+            <if test="roleId != null and roleId != ''">
+                   roleId = #{roleId}
+            </if>
+            <if test="userId != null and userId != ''">
+                 AND  userId = #{userId}
+            </if>
+          </where>	
+	</select>
+	
+	<delete id="delRoleUser" parameterType="java.util.List">
+	    DELETE FROM plat_role_user WHERE roleUserId IN 
+	   <foreach item="ids" index="index" collection="list" open="(" separator="," close=")">
+            #{ids}
+       </foreach>
+	</delete>
+	
+</mapper> 

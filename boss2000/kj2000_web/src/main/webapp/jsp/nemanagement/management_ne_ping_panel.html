@@ -1,0 +1,55 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta charset="UTF-8">
+<meta content="initial-scale=1.0,user-scalable=no,maximum-scale=1,width=device-width" name="viewport" />
+<meta content="yes" name="apple-mobile-web-app-capable" />
+<meta content="black" name="apple-mobile-web-app-status-bar-style" /> 
+<meta content="telephone=no" name="format-detection" />
+<title>123</title>
+<style type="text/css">
+*{border: none; margin: 0; padding: 0;}
+.containbox{ margin: 0 auto; width: 400px; border: #cccccc solid 0px; padding:0 20px; font-size: 14px;}
+.containbox .b-tit{ height: 60px; line-height: 60px; border-bottom: #eeeeee solid 1px;}
+.containbox .b-tit .lab{}
+.containbox .b-tit span.on{ color: #008000;}
+.containbox .b-tit span.off{color: #F10000;}
+.containbox .b-tit .sta{ float: right; font-size: 16px;}
+.containbox .b-con{}
+.containbox .b-con .txt{ line-height: 46px;}
+</style>
+
+
+</head>
+<body>
+
+<div class="containbox">
+	<div class="b-tit">
+		<span id="panel_ne_id" class="lab">设备：KJ102222fsdkf</span>
+		<span class="sta off">离线</span>
+	</div>
+	<div class="b-con">
+		<p class="txt">正在连接设备...</p>
+		<p class="txt">第一次链接：成功，耗时1秒</p>
+		<p class="txt">第二次链接：成功，耗时1秒</p>
+		<p class="txt">第三次链接：成功，耗时1秒</p>
+	</div>
+	
+</div>
+
+</body>
+
+<script type="text/javascript">
+
+
+function changeNe(){
+	console.log(window.parent.ne_no);
+	document.getElementById('panel_ne_id').innerHtml = "设备：";
+}
+
+window.onload=function (){
+	changeNe();
+}
+	
+</script>
+</html>

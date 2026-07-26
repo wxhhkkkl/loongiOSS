@@ -1,0 +1,37 @@
+/* 
+ * To change this template, choose Tools | Templates
+ * and open the template in the editor.
+ */
+
+{
+    "name": "Administrator"
+}
+
+{"id":"apidocs","iconCls":"icon-docs","text":"VRM管理","singleClickExpand":true,"children":[
+                {"id":"mv-Ext","text":"充值卡管理","iconCls":"icon-pkg","cls":"package","singleClickExpand":true, children:[
+                {"id":"mv-Ext.chart","text":"充值卡管理子菜单测试","iconCls":"icon-pkg","cls":"package","singleClickExpand":true, children:[
+                {"href":"welcome.html","text":"充值卡管理","id":"充值卡管理","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true}
+				,
+                {"href":"welcome.html","text":"充值卡管理增加","id":"充值卡管理增加","isClass":true,"iconCls":"icon-cmp","cls":"cls","leaf":true}
+				,
+                {"href":"welcome.html","text":"充值卡管理查询","id":"充值卡管理查询","isClass":true,"iconCls":"icon-cmp","cls":"cls","leaf":true}
+				]}
+				,
+                {"href":"v3a.php","text":"充值卡管理","id":"充值卡管理sub","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true}
+				,
+                {"href":"v3a.php","text":"生成充值卡","id":"生成充值卡sub","isClass":true,"iconCls":"icon-static","cls":"cls","leaf":true}
+				,
+                {"href":"v3a.php","text":"充值卡查询","id":"充值卡查询sub","isClass":true,"iconCls":"icon-cmp","cls":"cls","leaf":true}
+				]}
+				,
+                {"id":"submv-Ext","text":"订购管理","iconCls":"icon-pkg","cls":"package","singleClickExpand":true, children:[
+                {"href":"welcome.html","text":"订购管理A","id":"订购管理A","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true}
+				,
+                {"href":"welcome.html","text":"订购管理B","id":"订购管理B","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true}
+				]}
+				]}
+
+
+
+{"id":"apidocs","iconCls":"icon-docs","text":"VRM管理","singleClickExpand":true,"children":[ {"id":"submv-Ext","text":"订购管理","iconCls":"icon- pkg","cls":"package","singleClickExpand":true, children: [ {"href":"welcome.html","text":"订购管理A","id":"订购管理 A","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true}, {"href":"welcome.html","text":"订购管理B","id":"订购管理 B","isClass":true,"iconCls":"icon-cls","cls":"cls","leaf":true} ] }, {"id":"subabb-Ext","text":"其他管理","iconCls":"icon- pkg","cls":"package","singleClickExpand":true, children:[]} ]};
+{"id":"apidocs","iconCls":"icon-docs","text":"VRM管理","singleClickExpand":true,"children":[ {"id":"submv-Ext","iconCls":"icon-pkg","text":"订购管理","singleClickExpand":true,                  "children":[ {"id":"\u8ba2\u8d2d\u7ba1\u7406A","iconCls":"icon-pkg","isClass":true,"text":"\u8ba2\u8d2d\u7ba1\u7406A","cls":"cls","leaf":true},{"id":"\u8ba2\u8d2d\u7ba1\u7406B","iconCls":"icon-pkg","isClass":true,"text":"\u8ba2\u8d2d\u7ba1\u7406B","cls":"cls","leaf":true}]},{"id":"subabb-Ext","iconCls":"icon-pkg","isClass":true,"text":"\u5176\u4ed6\u7ba1\u7406","cls":"package","singleClickExpand":true,"children":[]}]}

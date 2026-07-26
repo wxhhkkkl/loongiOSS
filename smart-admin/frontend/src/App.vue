@@ -6,7 +6,7 @@
     <aside class="sidebar">
       <div class="logo">
         <span class="logo-icon">◆</span>
-        <span>SmartAdmin</span>
+        <span>LOONGQIAdmin</span>
       </div>
       <SidebarMenu />
     </aside>

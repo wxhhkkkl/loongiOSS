@@ -12,7 +12,7 @@ import router from './router';
 
 const i18n = createI18n({
   legacy: false,
-  locale: localStorage.getItem('lang') || 'zh-CN',
+  locale: localStorage.getItem('lang') || 'es',
   fallbackLocale: 'zh-CN',
   messages: { 'zh-CN': zhCN, en, es },
 });

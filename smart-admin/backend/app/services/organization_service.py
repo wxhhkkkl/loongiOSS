@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.new.sa_organization import SAOrganization
-from ..security.org_filter import get_user_authorized_orgs
+from ..security.org_filter import get_user_authorized_orgs, is_admin
 
 
 async def seed_root_org(db: AsyncSession) -> None:
@@ -23,7 +23,7 @@ async def get_org_tree(db: AsyncSession, user_id: int | None = None) -> list[dic
     result = await db.execute(select(SAOrganization).order_by(SAOrganization.sort_order))
     orgs = result.scalars().all()
 
-    if user_id is not None and user_id != 1:  # admin 不过滤，显示全部组织
+    if user_id is not None and not await is_admin(user_id, db):  # admin 不过滤，显示全部组织
         authorized_ids, _ = await get_user_authorized_orgs(user_id, db)
         if authorized_ids:
             authorized_set = set(authorized_ids)

@@ -45,6 +45,7 @@ const authStore = useAuthStore();
 const { locale } = useI18n();
 
 watch(() => appStore.language, (lang) => { locale.value = lang; });
+locale.value = appStore.language; // sync on init in case defaults differ
 
 onMounted(async () => {
   if (authStore.token && !authStore.user) {

@@ -16,7 +16,7 @@ from ..models.new.sa_device_config import SADeviceConfig
 from ..models.new.sa_device_org import SADeviceOrg
 from ..models.new.sa_organization import SAOrganization
 from ..models.old.ne import ne_table
-from ..security.org_filter import get_org_descendants, get_user_authorized_orgs
+from ..security.org_filter import get_org_descendants, get_user_authorized_orgs, is_admin
 
 
 async def list_devices(
@@ -33,8 +33,21 @@ async def list_devices(
     - 未选组织或选中根节点 → 全量（仅 COMPANY_ID 过滤）
     - 选中非根节点 → 通过 sa_device_org 筛选该节点及子孙下的设备
     """
+    print(f"[DEBUG] list_devices: ne_table={ne_table is not None}, COMPANY_ID={settings.COMPANY_ID}, user_id={user_id}")
+
     if ne_table is None:
+        print("[DEBUG] list_devices: ne_table is None — returning empty")
         return {"records": [], "total": 0, "page": page, "page_size": page_size}
+
+    # DEBUG: 检查 ne 表中 company_id 列的实际值分布
+    debug_count = await db.execute(
+        select(func.count()).select_from(ne_table)
+    )
+    print(f"[DEBUG] list_devices: ne total rows (no filter) = {debug_count.scalar()}")
+    debug_company = await db.execute(
+        select(func.count()).select_from(ne_table).where(ne_table.c.company_id == settings.COMPANY_ID)
+    )
+    print(f"[DEBUG] list_devices: ne rows with company_id={settings.COMPANY_ID} = {debug_company.scalar()}")
 
     base = (
         select(
@@ -52,7 +65,7 @@ async def list_devices(
 
     # 数据权限：admin 跳过限制；普通用户只能看到授权组织范围内的设备
     authorized_org_ids = None  # None = 无限制 (admin)
-    if user_id != 1:
+    if not await is_admin(user_id, db):
         authorized_org_ids, _ = await get_user_authorized_orgs(user_id, db)
         if authorized_org_ids:
             authorized_device_ids = (
@@ -99,6 +112,7 @@ async def list_devices(
     # 分页
     subq = base.subquery()
     total = (await db.execute(select(func.count()).select_from(subq))).scalar() or 0
+    print(f"[DEBUG] list_devices: final total after all filters = {total}")
 
     result = await db.execute(
         select(subq).order_by(subq.c.create_date.desc())
@@ -106,10 +120,11 @@ async def list_devices(
         .limit(page_size)
     )
     rows = [dict(r._mapping) for r in result]
+    print(f"[DEBUG] list_devices: returned {len(rows)} rows")
     if rows:
-        import logging
-        logger = logging.getLogger("uvicorn")
-        logger.info(f"list_devices: first row keys={list(rows[0].keys())}, _org_id={rows[0].get('_org_id')}, _org_name={rows[0].get('_org_name')}")
+        print(f"[DEBUG] list_devices: first row keys={list(rows[0].keys())}, _org_id={rows[0].get('_org_id')}, _org_name={rows[0].get('_org_name')}")
+    else:
+        print("[DEBUG] list_devices: zero rows returned — check COMPANY_ID filter and outer joins")
     return {"records": rows, "total": total, "page": page, "page_size": page_size}
 
 
@@ -133,7 +148,7 @@ async def update_device(db: AsyncSession, device_id: str, data, user_id: int):
     # org_id → upsert sa_device_org
     if data.org_id is not None:
         # 权限校验：非 admin 用户只能分配到授权组织范围内
-        if user_id != 1:
+        if not await is_admin(user_id, db):
             authorized_ids, _ = await get_user_authorized_orgs(user_id, db)
             if data.org_id not in authorized_ids:
                 raise ValueError("device.org_not_authorized")

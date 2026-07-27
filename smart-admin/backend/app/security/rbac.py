@@ -9,6 +9,7 @@ from ..database import get_db
 from ..models.new.sa_junctions import SARoleMenu, SAUserRole
 from ..models.new.sa_user import SAUser
 from .jwt import decode_token
+from .org_filter import is_admin
 
 security_scheme = HTTPBearer()
 
@@ -46,8 +47,8 @@ async def check_permission(
     method_map = {"GET": "view", "POST": "add", "PUT": "edit", "DELETE": "delete"}
     action = method_map.get(request.method, "view")
 
-    # Super admin (user_id=1) bypasses all permission checks
-    if user.id == 1:
+    # Admin role bypasses all permission checks
+    if await is_admin(user.id, db):
         return user
 
     # Get user's menu permissions through roles

@@ -4,7 +4,7 @@
 1. 通过 sa_user_role 获取用户角色
 2. 通过 sa_role_org 获取角色授权的组织 ID 列表
 3. 结合 sa_organization 获取 org_code 用于 ne.company_id 过滤
-Super admin (user_id=1) 跳过过滤，返回所有数据。
+管理员检测通过 sa_role.role_code = 'admin' 判断，不再依赖 user_id==1。
 """
 
 from sqlalchemy import select
@@ -12,15 +12,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..models.new.sa_junctions import SARoleOrg, SAUserRole
 from ..models.new.sa_organization import SAOrganization
+from ..models.new.sa_role import SARole
+
+
+async def is_admin(user_id: int, db: AsyncSession) -> bool:
+    """检查用户是否拥有 admin 角色（role_code='admin'）。"""
+    result = await db.execute(
+        select(SARole).join(SAUserRole, SARole.id == SAUserRole.role_id)
+        .where(SAUserRole.user_id == user_id, SARole.role_code == "admin", SARole.status == 1)
+    )
+    return result.scalar_one_or_none() is not None
 
 
 async def get_user_authorized_orgs(user_id: int, db: AsyncSession) -> tuple[list[int], list[str]]:
     """返回用户授权范围内的 (org_id 列表, org_code 列表)。
 
-    Super admin (user_id=1) 返回空列表表示无过滤限制。
+    Admin 角色返回空列表表示无过滤限制。
     普通用户通过 sa_user_role → sa_role_org 获取角色级数据权限。
     """
-    if user_id == 1:
+    if await is_admin(user_id, db):
         return [], []
 
     # 获取用户角色

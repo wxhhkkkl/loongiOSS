@@ -11,6 +11,7 @@ from ..models.new.sa_menu import SAMenu
 from ..models.new.sa_role import SARole
 from ..models.new.sa_user import SAUser
 from ..security.jwt import create_token
+from ..security.org_filter import is_admin
 from ..security.password import hash_password, validate_password_complexity, verify_password
 
 
@@ -90,8 +91,8 @@ async def get_me(db: AsyncSession, user_id: int) -> dict:
             permissions[str(p.menu_id)] = []
         permissions[str(p.menu_id)].extend(p.actions.split(","))
 
-    # Build menu tree (super admin sees all, others see permitted)
-    if user_id == 1:
+    # Build menu tree (admin sees all, others see permitted)
+    if await is_admin(user_id, db):
         visible_menus = [m for m in all_menus]
     else:
         permitted_ids = {int(k) for k in permissions.keys()}

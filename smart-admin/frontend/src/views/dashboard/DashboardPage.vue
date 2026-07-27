@@ -130,7 +130,16 @@ function makeChartOption(title: string, key: 'report_count' | 'customer_count') 
     grid: { left: 40, right: 16, top: 16, bottom: 24 },
     xAxis: { type: 'category' as const, data: labels, axisLabel: { rotate: labels.length > 15 ? 45 : 0 } },
     yAxis: { type: 'value' as const, minInterval: 1 },
-    series: [{ name: title, type: 'bar', data, itemStyle: { color: key === 'report_count' ? '#6366f1' : '#06b6d4' } }],
+    series: [{
+      name: title,
+      type: 'bar',
+      data,
+      barMaxWidth: 28,
+      itemStyle: {
+        color: key === 'report_count' ? '#6969e8' : '#18a999',
+        borderRadius: [7, 7, 0, 0],
+      },
+    }],
   };
 }
 
@@ -144,15 +153,21 @@ onMounted(fetchData);
 .dashboard { max-width: 1400px; }
 .page-title { font-size: 22px; font-weight: 600; color: #1e293b; margin-bottom: 24px; }
 .stats { margin-bottom: 24px; }
-.stat-card { background: #fff; border-radius: 12px; padding: 24px; cursor: pointer; transition: transform .15s, box-shadow .15s; box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04); }
-.stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.1); }
-.stat-value { font-size: 32px; font-weight: 700; color: #1e293b; }
+.stat-card { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 26px 24px; cursor: pointer; transition: transform .3s var(--ease), box-shadow .3s var(--ease); box-shadow: var(--shadow-sm); }
+.stat-card::after { position: absolute; right: -28px; bottom: -42px; width: 125px; height: 125px; border-radius: 50%; background: currentColor; opacity: .055; content: ""; transition: transform .35s var(--ease); }
+.stat-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.stat-card:hover::after { transform: scale(1.2); }
+.stat-value { font-size: 34px; font-weight: 760; color: #24263b; letter-spacing: -.04em; }
 .stat-label { font-size: 14px; color: #64748b; margin-top: 4px; }
-.stat-card.dev { border-left: 4px solid #6366f1; }
-.stat-card.ins { border-left: 4px solid #06b6d4; }
-.stat-card.cust { border-left: 4px solid #f59e0b; }
+.stat-card.dev { color: #6969e8; border-top: 3px solid #6969e8; }
+.stat-card.ins { color: #18a999; border-top: 3px solid #18a999; }
+.stat-card.cust { color: #e59b35; border-top: 3px solid #e59b35; }
 .filter-bar { background: #fff; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); display: flex; align-items: center; }
 .charts { margin-top: 16px; }
 .chart-card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
 .chart-title { font-size: 15px; font-weight: 600; color: #1e293b; margin: 0 0 12px 0; }
+@media (max-width: 900px) {
+  .stats .el-col, .charts .el-col { max-width: 100%; flex: 0 0 100%; margin-bottom: 14px; }
+  .filter-bar { overflow-x: auto; padding: 12px !important; }
+}
 </style>

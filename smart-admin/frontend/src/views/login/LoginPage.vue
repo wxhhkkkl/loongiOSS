@@ -48,7 +48,8 @@ async function handleLogin() {
 </script>
 
 <style scoped>
-.login-page { display: flex; justify-content: center; align-items: center; height: 100vh; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 40%, #4338ca 70%, #6366f1 100%); position: relative; overflow: hidden; }
+.login-page { display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 24px; background: radial-gradient(circle at 15% 15%, #3d3d78 0, transparent 28%), radial-gradient(circle at 85% 80%, #4b477f 0, transparent 26%), #17172f; position: relative; overflow: hidden; }
+.login-page::before { position: absolute; inset: 0; opacity: .25; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 42px 42px; content: ""; mask-image: radial-gradient(circle at center, black, transparent 72%); }
 .bg-animation { position: absolute; inset: 0; pointer-events: none; }
 .blob { position: absolute; border-radius: 50%; opacity: .12; animation: float 12s ease-in-out infinite; }
 .blob-1 { width: 400px; height: 400px; background: #818cf8; top: -100px; left: -80px; animation-delay: 0s; }
@@ -61,9 +62,10 @@ async function handleLogin() {
   50% { transform: translate(-20px, 20px) scale(.95); }
   75% { transform: translate(-40px, -10px) scale(1.08); }
 }
-.login-card { width: 400px; background: rgba(255,255,255,.95); backdrop-filter: blur(12px); border-radius: 16px; padding: 48px 40px; box-shadow: 0 20px 60px rgba(0,0,0,.25); position: relative; z-index: 1; }
+.login-card { width: min(420px, 100%); background: rgba(255,255,255,.96); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.65); border-radius: 24px; padding: 46px 40px; box-shadow: 0 30px 90px rgba(0,0,0,.32); position: relative; z-index: 1; animation: card-in .7s var(--ease) both; }
 .brand { text-align: center; margin-bottom: 32px; }
-.brand-icon { font-size: 36px; color: #6366f1; }
+.brand-icon { display: inline-grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; color: white; background: linear-gradient(145deg, #7373e6, #4e4ebd); box-shadow: 0 10px 26px rgba(91,91,214,.3); font-size: 0; }
+.brand-icon::after { content: "LQ"; font-size: 13px; font-weight: 800; letter-spacing: .06em; }
 .brand h1 { font-size: 24px; color: #1e1b4b; margin: 8px 0 4px; }
 .brand p { color: #64748b; font-size: 14px; }
 .login-form { display: flex; flex-direction: column; gap: 4px; }
@@ -71,4 +73,6 @@ async function handleLogin() {
 .login-btn { width: 100%; height: 44px; font-size: 16px; margin-top: 8px; background: #6366f1; border-color: #6366f1; }
 .login-btn:hover { background: #4f46e5; border-color: #4f46e5; }
 .error { color: #ef4444; text-align: center; margin-top: 12px; font-size: 13px; }
+@keyframes card-in { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (max-width: 520px) { .login-card { padding: 36px 24px; } }
 </style>

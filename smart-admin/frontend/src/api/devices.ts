@@ -35,7 +35,7 @@ export async function getDevices(params: DeviceListParams) {
 
 /** 更新设备信息（组织、报告语言）。非 200 则抛出错误 */
 export async function updateDevice(deviceId: string, data: DeviceUpdateData) {
-  const r = await api.put(`/devices/${deviceId}`, data);
+  const r: any = await api.put(`/devices/${deviceId}`, data);
   if (r.code !== 200) {
     throw new Error(r.message || '操作失败');
   }

@@ -39,12 +39,13 @@ function menuName(menu: any): string {
 <style>
 .side-menu { border-right: none !important; padding: 8px 0; flex: 1; overflow-y: auto; }
 .side-menu .el-menu-item,
-.side-menu .el-sub-menu__title { height: 44px; line-height: 44px; margin: 2px 12px; border-radius: 8px; font-size: 14px; padding-left: 20px !important; }
+.side-menu .el-sub-menu__title { position: relative; height: 46px; line-height: 46px; margin: 3px 12px; border-radius: 11px; font-size: 13px; font-weight: 550; padding-left: 16px !important; transition: color .2s ease, background .2s ease, transform .25s var(--ease); }
 .side-menu .el-menu-item:hover,
-.side-menu .el-sub-menu__title:hover { background: rgba(255,255,255,.08) !important; }
-.side-menu .el-menu-item.is-active { background: var(--sidebar-active) !important; color: #fff !important; }
+.side-menu .el-sub-menu__title:hover { background: rgba(255,255,255,.07) !important; transform: translateX(2px); }
+.side-menu .el-menu-item.is-active { background: linear-gradient(100deg, var(--sidebar-active), #7a70df) !important; color: #fff !important; box-shadow: 0 8px 20px rgba(80,75,190,.3); }
+.side-menu .el-menu-item.is-active::before { position: absolute; left: 0; width: 3px; height: 18px; border-radius: 0 4px 4px 0; background: white; content: ""; }
 .side-menu .el-menu { background: transparent !important; }
-.side-menu .el-menu .el-menu-item { padding-left: 52px !important; font-size: 13px; }
+.side-menu .el-menu .el-menu-item { padding-left: 42px !important; font-size: 12px; }
 .menu-title, .sub-title { display: inline-block; }
 .side-popper { background: #312e81 !important; border: none !important; }
 .side-popper .el-menu-item { background: transparent !important; color: #c7d2fe !important; }
